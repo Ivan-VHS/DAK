@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090A">
+<meta name="description" content="DAK Anthem mobile shell preview using BLACKLINE v1.1.">
+<title>DAK Anthem · BLACKLINE</title>
+<link rel="stylesheet" href="theme.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="device-shell">
+<header class="system-rail" aria-label="Состояние устройства">
+<span class="wordmark">DAK <b>ANTHEM</b></span>
+<span class="provider-state"><i aria-hidden="true"></i> LOCAL PREVIEW · PROVIDERS OFFLINE</span>
+<time id="clock">--:--</time>
+</header>
+<div class="shell-grid">
+<aside class="capability-rail" aria-label="Навигация Anthem">
+<div class="brand-block"><span class="brand-slash" aria-hidden="true"></span><div><strong>BLACKLINE</strong><small>MOBILE SYSTEM / 01</small></div></div>
+<nav class="primary-nav" aria-label="Главная навигация">
+<button class="nav-item is-active" data-screen="today" aria-current="page"><span>01</span> Сегодня</button>
+<button class="nav-item" data-screen="apps"><span>02</span> Приложения</button>
+<button class="nav-item" data-screen="control"><span>03</span> Контроль</button>
+<button class="nav-item" data-screen="settings"><span>04</span> Настройки</button>
+</nav>
+<div class="rail-foot"><span>OS CONTRACT</span><strong>DAK.SHELL / V1</strong><small>Capabilities are service-owned.</small></div>
+</aside>
+<main class="main-stage">
+<section class="screen is-visible" id="screen-today" aria-labelledby="today-title">
+<div class="section-kicker">MOBILE SESSION / TODAY</div>
+<div class="hero-row">
+<div><h1 id="today-title">Твой день.<br><em>Твой ритм.</em></h1><p class="lede">Самостоятельная мобильная система для телефона, планшета и складных устройств.</p></div>
+<div class="session-stamp"><span>SESSION</span><strong>LOCAL</strong><small>NO KERNEL LINK</small></div>
+</div>
+<div class="status-grid">
+<article class="instrument"><span class="instrument-label">DEVICE PROFILE</span><strong>UNKNOWN</strong><small>Waiting for trusted device provider</small></article>
+<article class="instrument"><span class="instrument-label">POWER / BATTERY</span><strong>UNAVAILABLE</strong><small>No battery provider connected</small></article>
+<article class="instrument"><span class="instrument-label">CONNECTIVITY</span><strong>NOT CONNECTED</strong><small>Radio service not attached</small></article>
+</div>
+<section class="panel">
+<div class="panel-heading"><div><span class="section-kicker">01 / WORKSPACE</span><h2>Рабочая область</h2></div><span class="state-tag">USER SPACE</span></div>
+<div class="quick-grid">
+<button class="app-tile" data-app="reaper"><span class="tile-icon">&lt;/&gt;</span><strong>Reaper</strong><small>Язык и инструменты</small></button>
+<button class="app-tile" data-app="pytyliki"><span class="tile-icon">CPU</span><strong>Pytyliki</strong><small>Диагностика</small></button>
+<button class="app-tile" data-app="ventusample"><span class="tile-icon">≈</span><strong>VentuSample</strong><small>Звук и сэмплы</small></button>
+<button class="app-tile" data-app="noi"><span class="tile-icon">▣</span><strong>Noi</strong><small>Медиа и просмотр</small></button>
+</div>
+</section>
+<section class="panel"><div class="panel-heading"><div><span class="section-kicker">02 / SYSTEM EVENTS</span><h2>Недавняя активность</h2></div><span class="state-tag muted">LOCAL ONLY</span></div><p class="empty-state">Нет событий от системных служб. История появится после подключения доверенного event provider.</p></section>
+</section>
+
+<section class="screen" id="screen-apps" aria-labelledby="apps-title" hidden>
+<div class="section-kicker">APP CABINET / REPOSITORY FEDERATION</div><h1 id="apps-title">Каталог <em>приложений.</em></h1>
+<p class="lede">Один каталог, отдельные приложения и собственные разрешения.</p>
+<label class="search-box"><span aria-hidden="true">⌕</span><input id="app-search" type="search" placeholder="Найти приложение или проект…" autocomplete="off"><kbd>/</kbd></label>
+<div class="app-cabinet" id="app-cabinet">
+<button class="app-tile" data-app="reaper"><span class="tile-icon">&lt;/&gt;</span><strong>Reaper</strong><small>Язык и IDE</small></button>
+<button class="app-tile" data-app="pytyliki"><span class="tile-icon">CPU</span><strong>Pytyliki</strong><small>Измерения и диагностика</small></button>
+<button class="app-tile" data-app="oplague"><span class="tile-icon">◇</span><strong>OPlague</strong><small>Устройства и аудит</small></button>
+<button class="app-tile" data-app="ventusample"><span class="tile-icon">≈</span><strong>VentuSample</strong><small>Офлайн-рендер звука</small></button>
+<button class="app-tile" data-app="kaskad"><span class="tile-icon">∴</span><strong>Kaskad</strong><small>Математика</small></button>
+<button class="app-tile" data-app="sam"><span class="tile-icon">↗</span><strong>SAM</strong><small>Поставка и релизы</small></button>
+<button class="app-tile" data-app="kungen"><span class="tile-icon">▤</span><strong>Kungen</strong><small>Обучение</small></button>
+<button class="app-tile" data-app="potreby"><span class="tile-icon">✣</span><strong>Potreby</strong><small>Игра</small></button>
+<button class="app-tile" data-app="dind"><span class="tile-icon">▧</span><strong>DIND</strong><small>Видео и анимация</small></button>
+<button class="app-tile" data-app="noi"><span class="tile-icon">▣</span><strong>Noi</strong><small>Медиа</small></button>
+<button class="app-tile" data-app="builder-upt"><span class="tile-icon">□</span><strong>Builder-UPT</strong><small>Сборки и доставка</small></button>
+<button class="app-tile" data-app="hopeyou rise"><span class="tile-icon">⬡</span><strong>HopeYouRise</strong><small>Игровой движок</small></button>
+</div>
+<p class="footnote">Каталог показывает зарегистрированные проекты. Наличие плитки не подтверждает установку или запуск приложения на этом устройстве.</p>
+</section>
+
+<section class="screen" id="screen-control" aria-labelledby="control-title" hidden>
+<div class="section-kicker">CONTROL CENTER / PROVIDER BOUNDARY</div><h1 id="control-title">Быстрые <em>настройки.</em></h1>
+<div class="control-grid">
+<article class="control-card"><span>RADIO</span><strong>UNAVAILABLE</strong><small>Network provider not connected</small></article>
+<article class="control-card"><span>DISPLAY</span><strong>PREVIEW ONLY</strong><small>Brightness control awaits display service</small></article>
+<article class="control-card"><span>POWER</span><strong>UNAVAILABLE</strong><small>Power service not connected</small></article>
+<article class="control-card"><span>PRIVACY</span><strong>LOCAL POLICY</strong><small>No external permissions are granted here</small></article>
+</div>
+<div class="panel"><div class="panel-heading"><h2>Доступность служб</h2><span class="state-tag muted">LIVE PROVIDERS</span></div><p class="empty-state">Службы пока не подключены. Эта панель не изменяет аппаратные переключатели в preview-режиме.</p></div>
+</section>
+
+<section class="screen" id="screen-settings" aria-labelledby="settings-title" hidden>
+<div class="section-kicker">SYSTEM / PREFERENCES</div><h1 id="settings-title">Настройки <em>Anthem.</em></h1>
+<div class="panel preference-panel">
+<label class="preference-row"><span><strong>Внешний вид</strong><small>Независимая палитра мобильной ОС</small></span><select id="theme-choice"><option value="dark">BLACKLINE Dark</option><option value="light">BLACKLINE Light</option></select></label>
+<div class="preference-row"><span><strong>Уменьшить движение</strong><small>Настройка операционной системы пользователя</small></span><span id="motion-state">AUTO</span></div>
+<div class="preference-row"><span><strong>Размер касания</strong><small>Минимум для основных элементов</small></span><strong>44 × 44 dp</strong></div>
+</div>
+<div class="panel"><div class="panel-heading"><h2>О системе</h2><span class="state-tag">DAK ANTHEM</span></div><p class="empty-state">Мобильная ОС имеет отдельную оболочку, жизненный цикл приложений и аппаратные профили. Это локальная UI-сборка, не прошивка.</p></div>
+</section>
+</main>
+</div>
+<nav class="bottom-nav" aria-label="Нижняя навигация">
+<button class="bottom-item is-active" data-screen="today" aria-current="page"><span>⌂</span><small>Сегодня</small></button>
+<button class="bottom-item" data-screen="apps"><span>▦</span><small>Приложения</small></button>
+<button class="bottom-item" data-screen="control"><span>⊞</span><small>Контроль</small></button>
+<button class="bottom-item" data-screen="settings"><span>⚙</span><small>Настройки</small></button>
+</nav>
+</div>
+</body>
+</html>
