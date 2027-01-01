@@ -1,10 +1,12 @@
-# DAK ANTHEM Mobile — BLACKLINE visual system v1.1
+# DAK Anthem Mobile — Lanthem visual system v1.2
 
-**Product boundary:** this profile is exclusively for the DAK ANTHEM mobile operating-system experience. It does not restyle the DAK / MORA desktop shell, kernel UI contracts or unrelated Ivan-VHS products.
+**Product boundary:** Lanthem is the user-facing shell for the DAK Anthem mobile operating system. It does not inherit Mora's desktop composition or desktop windowing model. BLACKLINE remains a legacy industrial visual profile within Lanthem, not the name of the mobile shell.
 
 ## Design thesis
 
-BLACKLINE is DAK ANTHEM's industrial instrument-panel language: graphite chassis, chalk-white information, a restrained red command signal and olive operational indicators. It combines the directness of late-1990s instrumentation with compact 2003 PDA command bars, contemporary responsive composition and 2026 accessibility / privacy expectations.
+This v1.2 contract supersedes the earlier BLACKLINE-specific red/olive/amber palette and 44px control-size guidance for active Lanthem surfaces. Legacy identifiers and ABI fields remain intact during migration.
+
+Lanthem uses DAK's shared black / white / signal-yellow brand: black structural surfaces, white information, a restrained `#FFE600` action/focus signal and neutral greys. BLACKLINE contributes its industrial instrument-panel geometry, condensed headings, monospaced metadata and compact PDA command grammar as an optional Lanthem material profile. Lanthem combines those references with contemporary responsive composition and accessibility/privacy expectations.
 
 The supplied BLACKLINE reference is the visual target: dense but legible modules, strong horizontal rules, squared frames, large condensed headings, small monospaced metadata, clear active tabs and an intentionally tactile hardware-console character. Recreate its design principles, not its exact device artwork or proprietary assets. This visual system belongs to the standalone DAK Anthem mobile operating system; it is not a media-player skin or an extension of the Mora desktop shell.
 
@@ -12,25 +14,22 @@ The supplied BLACKLINE reference is the visual target: dense but legible modules
 
 | Token | Value | Meaning |
 |---|---|---|
-| chassis | `#08090A` | outer hardware / graphite field |
-| screen | `#101112` | primary display canvas |
-| panel | `#191A1B` | module surface |
-| panel-raised | `#242527` | selected / elevated controls |
-| red | `#E12C28` | brand slash, active tab and primary command |
-| olive | `#A0A672` | available / local / healthy status, only when provider-backed |
-| amber | `#D2A34C` | attention and pending state |
-| steel | `#A5A7A6` | neutral signal / metadata |
-| primary text | `#F0ECE4` | high-contrast copy |
-| secondary text | `#C9C5BC` | supporting copy |
-| muted text | `#999791` | tertiary labels |
-| border | `#414245` | structural separation |
+| chassis | `#080808` | outer mobile frame and primary dark field |
+| screen | `#101010` | primary display canvas |
+| panel | `#151515` | module surface |
+| panel-raised | `#202020` | selected / elevated controls |
+| signal | `#FFE600` | active navigation, primary action, focus and selected state |
+| neutral | `#FFFFFF` | primary text and inverse control foreground |
+| secondary text | `#D8D8D8` | supporting copy |
+| muted text | `#A6A6A6` | tertiary labels |
+| border | `#3A3A3A` | structural separation |
 
-Use red sparingly: one active command, selected tab, title slash or critical action at a time. Olive and amber are semantic, not decoration. Never use color as the only status cue. Light appearance is a paper / graphite alternative; it preserves the same semantic red, olive and amber roles.
+The light profile reverses the neutral surfaces and uses dark text; signal yellow remains an action/focus colour and must not be used as small text on a white background. The former red/olive/amber BLACKLINE values remain documented for archival reference only; the v1.2 Lanthem adapter maps their legacy ABI slots to signal/neutral semantics without changing the struct layout.
 
 ## Geometry and typography
 
 - Use a near-black, lightly textured chassis around an opaque charcoal screen.
-- Prefer square-cornered panels, thin neutral borders, horizontal rules and occasional red corner ticks. Avoid oversized rounded cards and large-area glass effects.
+- Prefer square-cornered panels, thin neutral borders, horizontal rules and occasional yellow corner ticks. Avoid oversized rounded cards and large-area glass effects.
 - Use a condensed heavy display face for module titles; use a neutral UI sans for paragraphs; reserve monospaced type for timestamps, IDs, status labels, resource values and terminal text.
 - Establish hierarchy with scale, weight, alignment and spacing rather than shadows or gradients.
 - Use CSS-only low-opacity grain / grid texture. It must not interfere with legibility, increase scrolling cost or animate continuously.
@@ -38,7 +37,7 @@ Use red sparingly: one active command, selected tab, title slash or critical act
 ## Screen anatomy
 
 1. **System rail:** current local clock plus explicit preview / provider state. Battery, connectivity and power values appear only when supplied by a real provider.
-2. **Command header:** product identity, module name, red slash marker and a concise responsibility label.
+2. **Command header:** product identity, module name, signal-yellow slash marker and a concise responsibility label.
 3. **Command dashboard:** glanceable session state and provider-backed metrics. Missing metrics render as UNKNOWN / UNAVAILABLE, never as zero or plausible demo values.
 4. **Module surface:** four primary modules — Command, Archive, Evidence and Terminal — with compact navigation and consistent headers.
 5. **Command bar:** bottom-reachable primary actions with visible selected state and minimum touch targets.
@@ -55,11 +54,11 @@ Use red sparingly: one active command, selected tab, title slash or critical act
 
 DAK Anthem owns its mobile shell, navigation, lifecycle and system experience. It may consume versioned, portable DAK design-preference values through an explicit adapter (theme, layout, density, navigation, material, motion, icons, typography and input mode), but it does not inherit Mora's desktop shell or desktop windowing model. Anthem preferences remain independently persisted and are adapted to phone, tablet, foldable and other mobile profiles.
 
-The default mobile profile uses a dark, high-contrast BLACKLINE surface, touch-first input, a bottom-reachable command bar and compact information density while preserving touch targets of at least 44 × 44 CSS px. Tablet and foldable layouts reflow according to viewport, posture, input devices and accessibility scale rather than stretching a phone screen. Optional visual profiles may be shared as design references; they do not change Anthem's operating-system identity.
+The default mobile profile uses Lanthem's black/white/yellow semantic palette; BLACKLINE is an optional industrial geometry/material profile, touch-first input, a bottom-reachable command bar and compact information density while preserving touch targets of at least 48 × 48 dp on native mobile surfaces. Tablet and foldable layouts reflow according to viewport, posture, input devices and accessibility scale rather than stretching a phone screen. Optional visual profiles may be shared as design references; they do not change Anthem's operating-system identity.
 
 ## Components and interaction contracts
 
-- Controls target at least 44 × 44 CSS px on touch surfaces; compact visual density must not shrink hit areas.
+- Primary controls target at least 48 × 48 dp on touch surfaces; compact visual density must not shrink hit areas.
 - All focusable controls provide keyboard focus, pressed, selected, disabled, busy and error states.
 - Press acknowledgement is immediate; panel changes are short and non-blocking.
 - Hold gestures expose an equivalent accessible context-menu action.
@@ -72,7 +71,7 @@ The default mobile profile uses a dark, high-contrast BLACKLINE surface, touch-f
 
 ## Product maturity and truth
 
-The BLACKLINE artwork, command-deck preview and semantic mobile scene definitions are design and host-side UI artifacts. They do not establish a native compositor, booted kernel session, filesystem mount, evidence database, command interpreter, radio controller or privileged device operation. Bind every live-looking indicator to a real service before shipping it; otherwise show an explicit unavailable state.
+The Lanthem PWA, BLACKLINE artwork, command-deck preview and semantic mobile scene definitions are design and host-side UI artifacts. They do not establish a native compositor, booted kernel session, filesystem mount, evidence database, command interpreter, radio controller or privileged device operation. Bind every live-looking indicator to a real service before shipping it; otherwise show an explicit unavailable state.
 
 ## Acceptance
 
