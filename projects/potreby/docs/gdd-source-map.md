@@ -2,7 +2,7 @@
 
 `projects/potreby/` — единственная точка сборки файтинга. Рабочие книги и production library используются как источники требований и референсов; шаблонные placeholder-значения не превращаются в игровой контент.
 
-## Fighting_Game_Design_48x272.xlsx — 48 листов
+## `Fighting_Game_Design_48x272.xlsx` — 48 листов
 
 | Темы | Сведение в Potreby |
 |---|---|
@@ -14,7 +14,7 @@
 | 38–45: sprite import, naming, performance, telemetry, QA, regression, content queue | `docs/visual-standard.md`, `tests/`, workflow CI; art/runtime gates остаются |
 | 46–48: save schema, mod hooks, release checklist | контракт и будущая работа, не объявлены готовыми |
 
-## Fighting_Game_Master_GDD_45x272.xlsx — 45 листов
+## `Fighting_Game_Master_GDD_45x272.xlsx` — 45 листов
 
 - 01–10: combat, frame data, collision boxes, input buffer, cancel/combo, movement, defense — сопоставлены с C17 combat API; throws/parry/advanced movement остаются backlog.
 - 11–18: grappling/style, meter, archetypes, movesets, matchup, AI — roster and CPU foundations exist; full style kits and balance chart не завершены.
