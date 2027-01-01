@@ -45,7 +45,7 @@ make experienceSpec := await read("docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md")
     # mjs: assert.match(page, /Lanthem · DAK Anthem/);
   # mjs: }
   # mjs: assert.ok(mobileEntry.lastIndexOf("lanthem.tokens.css") > mobileEntry.indexOf("dviz.css"));
-  # mjs: assert.match(mobileWorker, /lanthem-shell-v2/);
+  # mjs: assert.match(mobileWorker, /lanthem-shell-v3/);
   # mjs: assert.match(mobileWorker, /"\.\/lanthem\.tokens\.css"/);
 # mjs: });
 
