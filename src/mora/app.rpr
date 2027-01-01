@@ -1,5 +1,6 @@
 # Converted from JavaScript: mora/app.js
 # Target language: Reaper (.rpr)
+# js: import { SUITE_MODULES, SUITE_LEGACY_ALIASES } from "./suite-catalog.mjs";
 
 # js: import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 # js: import { readLocalDocument, writeLocalDocument } from "./local-store.js";
@@ -21,6 +22,7 @@ make DAK_ACCENT := "#FFD700"
 
 make appDefinitions := {
   # js: "dak-system": { name: "DAK System", subtitle: "Единый центр управления ОС", color: DAK_ACCENT, glyph: "D" },
+  # js: "duck-suite": { name: "Mora Unified Workspace", subtitle: "20 больших разделов · 184 внутренних модуля", color: DAK_ACCENT, glyph: "◫" },
   # js: cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
   # js: kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
   # js: kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
@@ -1058,7 +1060,18 @@ craft focusWindow(appWindow) {
   # js: updateActiveApp();
 }
 
-craft openApp(appId) {
+craft openApp(appId, initialModule) {
+  # js: const suiteModuleId = SUITE_MODULES.some((module) => module.id === appId)
+    # js: ? appId
+    # js: : (SUITE_LEGACY_ALIASES.find((route) => route.legacy_id === appId)?.module_id || null);
+  # js: if (appId !== "duck-suite" && appId !== "dak-system" && suiteModuleId) {
+    # js: const existingSuite = windowLayer.querySelector('[data-window="duck-suite"]');
+    # js: if (existingSuite && typeof existingSuite.__openSuiteSection === "function") {
+      # js: if (existingSuite.__openSuiteSection(suiteModuleId)) { focusWindow(existingSuite); return; }
+    # js: }
+    # js: openApp("duck-suite", suiteModuleId);
+    # js: return;
+  }
   make definition := appDefinitions[appId]
   # js: if (!definition) return;
   vary appWindow := windowLayer.querySelector('[data-window="' + appId + '"]')
@@ -1079,6 +1092,7 @@ craft openApp(appId) {
     # js: '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     # js: '<div class="window-body">' + panelMarkup(appId) + '</div>';
   # js: windowLayer.appendChild(appWindow);
+  make windowBody := appWindow.querySelector(".window-body")
   # js: renderExtensionEntries(appWindow);
   # js: if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   # js: if (appId === "mora-commons") initializeCommonsPanel(appWindow);

@@ -1,18 +1,13 @@
 # Converted from JavaScript: mora/concept-apps.js
 # Target language: Reaper (.rpr)
+# js: import { SUITE_GROUPS, SUITE_MODULES } from "./suite-catalog.mjs";
 
 make STORE_PREFIX := "duck.mora.concept."
 make MAX_ROWS := 250
 make MAX_TEXT_BYTES := 128 * 1024
 make OPENABLE_APPS := new Set([
-  # js: "files", "terminal", "git", "projects", "documents", "trash",
-  # js: "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
-  # js: "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
-  # js: "love-il", "red-sparrow", "potreby", "mora-workspaces",
-  # js: "mora-monitor", "vhs-visual-studio", "dak-cloud",
-  # js: "mora-ai", "security", "updates", "workspace", "abriganza", "provenance",
-  # js: "desktop", "dak-store", "reaper-terminal", "expedition", "mora-control-center", "settings",
-  # js: "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+  # js: ...SUITE_MODULES.map((module) => module.id),
+  # js: "duck-suite", "dak-system"
 # js: ]);
 
 make CONCEPT_APP_IDS := new Set([
@@ -25,8 +20,12 @@ make CONCEPT_APP_IDS := new Set([
 # js: ]);
 
 make LEGACY_SUITE_MODULE_IDS := new Set([
-  # js: "mora-ai", "security", "updates", "workspace", "abriganza",
-  # js: "provenance", "desktop"
+  # js: "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
+  # js: "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
+  # js: "kabon", "gloverty", "po", "illidia", "unify", "mora-boost", "desktop",
+  # js: "mora-commons", "dak-system", "mora-ai", "system-tools", "security",
+  # js: "updates", "runtime", "workspace", "red-sparrow", "provenance",
+  # js: "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 # js: ]);
 
 make _ := (selector, root) => root.querySelector(selector)
@@ -1378,63 +1377,6 @@ craft copyText(value) {
   yield false
 }
 
-make SUITE_GROUPS := [
-  # js: {
-    # js: title: "РАБОЧЕЕ ПРОСТРАНСТВО",
-    # js: items: [
-      # js: ["files", "Файлы", "▤"], ["projects", "Проекты", "▣"],
-      # js: ["mora-workspaces", "Пространства", "◫"], ["documents", "Документы", "▤"],
-      # js: ["downloads", "Экспорт", "↓"], ["dak-cloud", "Duck Cloud", "☁"],
-      # js: ["trash", "Корзина", "⌫"]
-    # js: ]
-  # js: },
-  # js: {
-    # js: title: "ИНСТРУМЕНТЫ",
-    # js: items: [
-      # js: ["terminal", "Терминал", ">_"], ["git", "Git", "⑂"],
-      # js: ["disk", "Хранилище", "▱"], ["duckbridge", "DuckBridge", "⇄"],
-      # js: ["abriganza", "Архивы", "▤"], ["provenance", "Proof", "⌁"],
-      # js: ["mora-monitor", "Mora Monitor", "⌁"], ["kaskad-studio", "Kaskad Mat Studio", "∑"]
-    # js: ]
-  # js: },
-  # js: {
-    # js: title: "ПРИЛОЖЕНИЯ",
-    # js: items: [
-      # js: ["kavun", "Kavun", "◒"], ["kabon", "Ka-bon", "₴"],
-      # js: ["gloverty", "Gloverty", "ϟ"], ["illidia", "Illidia", "⌘"],
-      # js: ["unify", "Unify", "∞"], ["po", "Po · Маршруты", "⌖"],
-      # js: ["potreby", "Potreby · Fighting", "⚔"], ["vhs-visual-studio", "VHS Visual Studio", "▨"]
-    # js: ]
-  # js: },
-  # js: {
-    # js: title: "ЗАМЕТКИ И КОЛЛЕКЦИИ",
-    # js: items: [
-      # js: ["poi", "Быстрые заметки", "✎"], ["poi-2", "База знаний", "▧"],
-      # js: ["love-il", "Личный дневник", "♡"], ["seu-beu", "Проверка обмена", "◇"],
-      # js: ["red-sparrow", "Red Sparrow", "雀"]
-    # js: ]
-  # js: },
-  # js: {
-    # js: title: "СИСТЕМА И ДОСТУП",
-    # js: items: [
-      # js: ["mora-ai", "Duck AI", "✦"], ["security", "Sentinel", "◇"],
-      # js: ["updates", "Restore", "↶"], ["workspace", "Control", "⌘"],
-      # js: ["desktop", "Duck Desktop", "▦"]
-    # js: ]
-  # js: },
-  # js: {
-    # js: title: "WORKBENCHES",
-    # js: items: [
-      # js: ["reaper-workbench", "Reaper", "R"], ["pytyliki-workbench", "Pytyliki", "P"],
-      # js: ["oplague-workbench", "OPlague", "O"], ["ventusample-workbench", "VentuSample", "V"]
-    # js: ]
-  }
-# js: ];
-
-make SUITE_MODULES := SUITE_GROUPS.flatMap((group) =>
-  # js: group.items.map(([id, name, glyph]) => ({ id, name, glyph, group: group.title }))
-# js: );
-
 craft suiteOverviewMarkup() {
   make projects := readState("projects", [])
   make expenses := readState("kabon", [])
@@ -1451,7 +1393,7 @@ craft suiteOverviewMarkup() {
     # js: ["duckbridge", "Проверить файл", "Безопасная инспекция PE и ELF"]
   # js: ];
   yield '<div class="duck-suite-overview">' +
-    # js: '<section class="duck-suite-welcome"><div><span class="duck-suite-eyebrow">DUCK OS · MORA WORKSPACE</span>' +
+    # js: '<section class="duck-suite-welcome"><div><span class="duck-suite-eyebrow">DAK · MORA WORKSPACE</span>' +
     # js: '<h2>Одна среда. Все инструменты.</h2><p>Рабочее пространство объединяет файлы, проекты, вычисления и приложения в одном окне.</p></div>' +
     # js: '<span class="duck-suite-mark">D</span></section>' +
     # js: '<div class="duck-suite-stats">' +
@@ -1470,6 +1412,25 @@ craft suiteOverviewMarkup() {
     # js: '</div>';
 }
 
+craft suiteModuleMarkup(module) {
+  make owner := module.owner_repository || "Ivan-VHS/DAK"
+  make status := module.status || "provider-required"
+  make summary := module.summary || "Этот пункт сохранён как внутренний модуль экосистемы. Его исходная реализация остаётся у владельца."
+  make capabilities := Array.isArray(module.capabilities) ? module.capabilities : []
+  make capabilityMarkup := capabilities.length
+    # js: ? '<ul class="duck-suite-module-capabilities">' + capabilities.map((item) => '<li>' + escapeHTML(item) + '</li>').join("") + '</ul>'
+    # js: : '<p class="duck-concept-notice">Отдельные capability-записи не заявлены.</p>'
+  yield heading(module.group || "MORA / SUITE", module.name, summary) +
+    # js: '<div class="duck-suite-module-card">' +
+    # js: '<div class="duck-suite-module-meta"><span>СОСТОЯНИЕ</span><strong>' + escapeHTML(status) + '</strong></div>' +
+    # js: '<div class="duck-suite-module-meta"><span>ВЛАДЕЛЕЦ ИСХОДНИКОВ</span><strong>' + escapeHTML(owner) + '</strong></div>' +
+    # js: (module.runtime_boundary ? '<p>' + escapeHTML(module.runtime_boundary) + '</p>' : '') +
+    # js: capabilityMarkup +
+    # js: '<a class="duck-suite-owner-link" href="https://github.com/' + encodeURIComponent(owner).replace("%2F", "/") + '" target="_blank" rel="noopener noreferrer">Открыть проект владельца ↗</a>' +
+    # js: '<p class="duck-concept-notice">Включение в пакет не означает, что нативный модуль установлен или запущен. Действие доступно только через подтверждённый провайдер.</p>' +
+    # js: '</div>';
+}
+
 craft mountConceptSuite(target, options) {
   # js: if (!target) return null;
   make openApp := typeof options.openApp === "function" ? options.openApp : () => {}
@@ -1484,7 +1445,7 @@ craft mountConceptSuite(target, options) {
   # js: target.innerHTML =
     # js: '<div class="duck-suite">' +
       # js: '<aside class="duck-suite-sidebar">' +
-        # js: '<div class="duck-suite-brand"><span class="duck-suite-brand-mark">D</span><div><strong>Duck Suite</strong><small>MORA WORKSPACE</small></div></div>' +
+        # js: '<div class="duck-suite-brand"><span class="duck-suite-brand-mark">D</span><div><strong>Mora Unified</strong><small>DAK / APPLICATION SUITES</small></div></div>' +
         # js: '<label class="duck-suite-search"><span>⌕</span><input data-suite-search type="search" placeholder="Найти приложение…" autocomplete="off" aria-label="Найти приложение"></label>' +
         # js: '<nav class="duck-suite-nav" aria-label="Разделы Duck Suite">' +
           # js: '<button type="button" class="duck-suite-nav-item overview active" data-suite-id="overview" aria-current="page"><span>⌂</span><strong>Обзор</strong></button>' +
@@ -1498,7 +1459,7 @@ craft mountConceptSuite(target, options) {
             # js: ).join("") + '</div>'
           # js: ).join("") +
         # js: '</nav>' +
-        # js: '<div class="duck-suite-sidebar-foot"><span class="duck-suite-live-dot"></span><span>Локальная среда Duck</span></div>' +
+        # js: '<div class="duck-suite-sidebar-foot"><span class="duck-suite-live-dot"></span><span>Локальная среда DAK</span></div>' +
       # js: '</aside>' +
       # js: '<main class="duck-suite-main">' +
         # js: '<header class="duck-suite-topbar"><div><span class="duck-suite-topbar-kicker">MORA / WORKSPACE</span><strong data-suite-title>Обзор</strong></div>' +
@@ -1536,6 +1497,10 @@ craft mountConceptSuite(target, options) {
       # js: renderLegacyPanel(moduleId, content);
     # js: } else {
       # js: disposeModule = mountConceptAppPanel(moduleId, content, { openApp, notify });
+      # js: if (typeof disposeModule !== "function") {
+        # js: content.innerHTML = suiteModuleMarkup(selected);
+        # js: disposeModule = null;
+      }
     }
     yield true
   }
