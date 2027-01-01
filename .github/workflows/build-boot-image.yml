@@ -28,7 +28,7 @@ jobs:
     env:
       LIMINE_VERSION: "12.11.3"
       LIMINE_SHA256: "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6"
-      REAPER_COMPILER_COMMIT: "e2f9376934ebeff0191a88b535c3cd7e279a86cd"
+      REAPER_COMPILER_COMMIT: "3c74b4206a2234ae6a31b4e36704e7e6128931f2"
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -152,7 +152,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ctest --test-dir build/reaper --output-on-failure \
-            -R '^(native-elf64-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))$'
+            -R '^(native-elf64-linker|native-elf64-limine-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))$'
 
       - name: Preflight
         shell: bash
