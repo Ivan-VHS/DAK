@@ -6,14 +6,34 @@
   # js: resolveLocaleMessages
 # js: } from "../i18n/locale-runtime.v1.js";
 
-make SUPPORTED_LOCALES := ["en", "ru", "uk", "zh-Hans", "ar"]
+make SUPPORTED_LOCALES := ["en", "uk", "ru", "zh-Hans", "es", "fr", "de", "pt-BR", "ja", "ko", "ar", "hi", "tr", "it", "pl"]
 make LEGACY_TEXT := {
   # js: "Рабочий стол": {
     # js: en: "Desktop",
     # js: ru: "Рабочий стол",
     # js: uk: "Робочий стіл",
     # js: "zh-Hans": "桌面",
-    # js: ar: "سطح المكتب"
+    # js: ar: "سطح المكتب",
+    # js: es: "Escritorio",
+    # js: fr: "Bureau",
+    # js: de: "Desktop",
+    # js: "pt-BR": "Área de trabalho",
+    # js: ja: "デスクトップ",
+    # js: ko: "데스크톱",
+    # js: hi: "डेस्कटॉप",
+    # js: tr: "Masaüstü",
+    # js: it: "Desktop",
+    # js: pl: "Pulpit",
+    # js: es: "Escritorio",
+    # js: fr: "Bureau",
+    # js: de: "Desktop",
+    # js: "pt-BR": "Área de trabalho",
+    # js: ja: "デスクトップ",
+    # js: ko: "데스크톱",
+    # js: hi: "डेस्कटॉप",
+    # js: tr: "Masaüstü",
+    # js: it: "Desktop",
+    # js: pl: "Pulpit"
   # js: },
   # js: "Desktop": {
     # js: en: "Desktop",
@@ -45,12 +65,12 @@ craft detectLocale(savedLocale, browserLocale) {
   make browser := normalizeLocaleTag(browserLocale, SUPPORTED_LOCALES)
   # js: if (browser) return browser;
 
-  yield "ru"
+  yield "en"
 }
 
 craft translateText(text, locale) {
   # js: if (typeof text !== "string") return text;
-  make normalized := normalizeLocaleTag(locale, SUPPORTED_LOCALES) || "ru"
+  make normalized := normalizeLocaleTag(locale, SUPPORTED_LOCALES) || "en"
   make entry := LEGACY_TEXT[text]
   yield entry?.[normalized] ?? text
 }
