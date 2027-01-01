@@ -265,7 +265,7 @@
     "es": {
       "name": "Español",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Escritorio",
         "system": "Sistema",
@@ -317,7 +317,7 @@
     "fr": {
       "name": "Français",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Bureau",
         "system": "Système",
@@ -369,7 +369,7 @@
     "de": {
       "name": "Deutsch",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Desktop",
         "system": "System",
@@ -421,7 +421,7 @@
     "pt-BR": {
       "name": "Português (Brasil)",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Área de trabalho",
         "system": "Sistema",
@@ -473,7 +473,7 @@
     "ja": {
       "name": "日本語",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "デスクトップ",
         "system": "システム",
@@ -525,7 +525,7 @@
     "ko": {
       "name": "한국어",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "데스크톱",
         "system": "시스템",
@@ -577,7 +577,7 @@
     "hi": {
       "name": "हिन्दी",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "डेस्कटॉप",
         "system": "सिस्टम",
@@ -629,7 +629,7 @@
     "tr": {
       "name": "Türkçe",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Masaüstü",
         "system": "Sistem",
@@ -681,7 +681,7 @@
     "it": {
       "name": "Italiano",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Desktop",
         "system": "Sistema",
@@ -733,7 +733,7 @@
     "pl": {
       "name": "Polski",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "desktop": "Pulpit",
         "system": "System",
