@@ -7,7 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 add_library(dak_reaper_provider SHARED app_request.c)
-target_include_directories(dak_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(dak_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../../../sdk/reaper/include)
 target_compile_definitions(dak_reaper_provider PRIVATE DAK_REAPER_PROVIDER_BUILD=1)
 if(MSVC)
     target_compile_options(dak_reaper_provider PRIVATE /W4 /WX /sdl)
