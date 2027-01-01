@@ -2507,6 +2507,20 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-agent-task-queue COMMAND dak_agent_task_queue_tests)
 
+    add_executable(dak_app_session_tests tests/test_app_session.c)
+    target_link_libraries(dak_app_session_tests PRIVATE dak_app_session)
+    set_target_properties(dak_app_session_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_app_session_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_app_session_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-kernel-app-sessions COMMAND dak_app_session_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
