@@ -16,9 +16,9 @@ from typing import Any
 
 SCHEMA = "duck.language-matrix.v1"
 STATES = {"specified", "source-present", "host-tested", "target-tested", "hardware-qualified"}
-LANGUAGES = {"assembly", "c11", "reaper", "rust", "cpp20", "pytyliki", "python"}
+LANGUAGES = {"assembly", "c", "c11", "reaper", "rust", "cpp20", "pytyliki", "python"}
 EXPECTED = {
-    "bootloader": ({"assembly"}, {"c11"}),
+    "bootloader": ({"assembly"}, {"c"}),
     "cpu-context": ({"assembly"}, {"reaper"}),
     "hal": ({"c11"}, {"reaper"}),
     "monolithic-kernel": ({"reaper"}, {"c11"}),
@@ -27,7 +27,7 @@ EXPECTED = {
     "memory-manager": ({"reaper"}, {"c11", "assembly"}),
     "syscalls": ({"reaper"}, {"assembly"}),
     "usb-pcie-nvme": ({"c11", "rust"}, {"reaper"}),
-    "gpu-drivers": ({"c11", "rust"}, {"assembly"}),
+    "gpu-drivers": ({"c", "rust"}, {"assembly"}),
     "filesystems": ({"reaper"}, {"c11"}),
     "network-stack": ({"reaper", "rust"}, {"c11"}),
     "processes-services": ({"reaper", "rust"}, {"cpp20"}),
@@ -178,7 +178,11 @@ def self_test() -> None:
             else:
                 raise AssertionError(f"unsafe evidence path accepted: {bad!r}")
     assert len(EXPECTED) == 19
+    assert EXPECTED["bootloader"] == ({"assembly"}, {"c"})
+    assert "c" in LANGUAGES and "c11" in LANGUAGES
     assert EXPECTED["usb-pcie-nvme"] == ({"c11", "rust"}, {"reaper"})
+    assert EXPECTED["gpu-drivers"] == ({"c", "rust"}, {"assembly"})
+    assert "c" in LANGUAGES and "c11" in LANGUAGES
     assert EXPECTED["ai-infrastructure"] == ({"cpp20", "rust"}, {"python"})
     print("Duck language matrix self-test: PASS")
 

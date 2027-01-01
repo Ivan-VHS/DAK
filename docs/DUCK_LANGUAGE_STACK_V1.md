@@ -32,41 +32,7 @@ The C API is in `include/dak/platform/language_stack.h`; both immutable catalogu
 | Game runtime | C++, Rust | — |
 | AI infrastructure | C++, Rust | Python |
 
-
-## Graphics, compositor and Mora desktop language ownership
-
-| Subsystem | Primary language(s) | Additional language(s) |
-|---|---|---|
-| GPU abstraction layer | C11 | C++, Reaper |
-| Display Manager | Rust | C11 |
-| Graphics Renderer | C++ | Rust, Zig |
-| 2D Rendering Engine | C++ | Rust |
-| 3D Rendering Engine | C++ | Rust, Odin |
-| Compositor | Rust | C++, C11 |
-| Window Manager | Rust | Reaper, C++ |
-| Desktop Shell Mora | Reaper | C++, TypeScript |
-| Desktop Widgets | C++ | Reaper, QML |
-| Animation Engine | C++ | Rust, Dart |
-| Theme Engine | Reaper | TypeScript |
-| Font Engine | C | C++ |
-| Input Manager | C11 | Rust |
-| Touchscreen Manager | C11 | Rust |
-| Accessibility Engine | C++ | Rust |
-| Notification Center | Reaper | C++ |
-| Settings Center | Reaper | C#, C++ |
-| File Manager | C++ | Reaper |
-| System Monitor | C11 | Rust |
-| Application Launcher | Reaper | C++ |
-| App SDK | Reaper | C, C++ |
-| GUI scripting | Lua | Reaper |
-| UI automation | Python | Reaper |
-| Visual Effects | C++ | GLSL, Odin |
-| 3D Desktop | C++ | Rust, Odin |
-
-The C catalogue uses stable language-mask identifiers for Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua. These identifiers record planned implementation boundaries only; they do not install or qualify any compiler or runtime.
-
-
-The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language.
+The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language. In particular, GPU drivers use plain C plus Rust as their primary language allocation, with Assembly as an additional language; this is not interchangeable with a C11 assignment.
 
 
 ## Graphics and desktop subsystem language matrix
