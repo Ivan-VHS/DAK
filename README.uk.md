@@ -6,6 +6,9 @@
 
 [English (US)](README.md) · **Українська** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+<p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
+<p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
+
 Duck розробляється як цілісна архітектура системи з можливістю простежити кожен компонент, а не як набір непов’язаних утиліт. Репозиторій `DAK` є канонічним інтеграційним деревом для експериментального шляху завантаження x86_64, основи ядра, нативних інтерфейсів, сервісів на етапі інтеграції, системних інструментів і **Mora** — оболонки робочого столу.
 
 ## Що містить проєкт
