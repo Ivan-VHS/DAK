@@ -36,6 +36,18 @@ The security API is linked into the freestanding kernel image and initialized, b
 
 Not yet implemented as a complete kernel subsystem: owned GDT/IDT lifecycle across CPUs, APIC/interrupt routing, reusable physical/virtual memory management, SMP startup, scheduler, syscall boundary, process loader, VFS, filesystem drivers, PCI/USB enumeration, storage/network stack, power management, module loader, IOMMU and firmware services. BAV lacks complete kernel event sources, pre-operation journaling, process termination/isolation and hardware memory isolation.
 
+## AI compute primitives
+
+The host-side `dak_neuro_runtime` library provides bounded F32 matrix multiplication,
+stable row-wise softmax, layer normalization, single-query scaled dot-product attention,
+valid 1D convolution and max pooling. It is built and tested with the root CMake/CTest
+targets. Reaper's `stdlib/ai_primitives.rpr` source is mirrored at
+`native/reaper/stdlib/ai_primitives.rpr`.
+
+This library is not linked into the freestanding kernel and does not imply an NPU,
+GPU, DMA, ONNX loader, model scheduler or syscall service. See
+`docs/DAK_NEURO_RUNTIME_V1.md` for ABI, limits and the complete boundary.
+
 ## Security and release rules
 
 - Package archives are not executed during installation.
