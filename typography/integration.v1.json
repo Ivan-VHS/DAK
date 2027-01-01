@@ -34,5 +34,28 @@
     "Keep script-appropriate platform fallbacks and shaping support.",
     "Preserve upstream licenses and attribution for third-party fonts.",
     "Do not replace product-specific display or game-art assets indiscriminately."
-  ]
+  ],
+  "package_release": {
+    "canonical_repository": "Ivan-VHS/DAK",
+    "tag": "vhs-typography-1.0.0",
+    "archive": "unified-15-language-foundry.zip",
+    "asset_target": "assets/fonts/unified-15",
+    "registry": "assets/fonts/unified-15/registry.json",
+    "locale_families": 15,
+    "face_records": 50,
+    "native_files": 46,
+    "native_formats": {
+      "ttf": 40,
+      "otf": 4,
+      "ttc": 2
+    },
+    "woff2_files": 44,
+    "cjk_native_collection_files": 2,
+    "upstream_license_notices": 11,
+    "status": "BUILDER_WORKFLOW_ACTIVE_RELEASE_PENDING"
+  },
+  "build_workflow": ".github/workflows/build-unified-typography.yml",
+  "build_workflow_url": "https://github.com/Ivan-VHS/DAK/actions/workflows/build-unified-typography.yml",
+  "local_build_status": "BUILT_AND_VERIFIED",
+  "release_status": "GITHUB_ACTIONS_QUEUED_NOT_YET_PUBLISHED"
 }
