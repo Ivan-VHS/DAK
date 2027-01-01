@@ -1,0 +1,163 @@
+{
+  "schema": "ivhs.system-core.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "product": "Duck",
+  "domain": "native operating-system kernel, device ABI, services, storage, compositor and recovery",
+  "runtime": "Native C kernel and qualified platform code with Reaper policy/contract surfaces",
+  "architecture": {
+    "entrypoint": "composition",
+    "modules": [
+      {
+        "id": "boot-and-platform",
+        "kind": "native-kernel",
+        "maturity": "partial",
+        "sources": [
+          "DAK/kernel/boot.rpr",
+          "DAK/kernel/boot_info.rpr",
+          "DAK/kernel/arch/x86_64.rpr"
+        ],
+        "tests": [
+          "DAK/kernel/native_stack_contract_tests.rpr"
+        ],
+        "depends": [],
+        "owns": "Boot contract, boot information and architecture-specific entry boundary."
+      },
+      {
+        "id": "memory-and-process",
+        "kind": "native-kernel",
+        "maturity": "partial",
+        "sources": [
+          "DAK/kernel/physical.rpr",
+          "DAK/kernel/memory.rpr",
+          "DAK/kernel/vm.rpr",
+          "DAK/kernel/process.rpr"
+        ],
+        "tests": [
+          "DAK/system/application_core_tests.rpr"
+        ],
+        "depends": [
+          "boot-and-platform"
+        ],
+        "owns": "Physical/virtual memory, process address spaces and ownership."
+      },
+      {
+        "id": "execution-and-ipc",
+        "kind": "native-kernel",
+        "maturity": "partial",
+        "sources": [
+          "DAK/kernel/scheduler.rpr",
+          "DAK/kernel/threads.rpr",
+          "DAK/kernel/ipc.rpr",
+          "DAK/kernel/syscall.rpr"
+        ],
+        "tests": [
+          "DAK/kernel/native_stack_contract_tests.rpr"
+        ],
+        "depends": [
+          "memory-and-process"
+        ],
+        "owns": "Scheduling, threads, bounded IPC and syscall admission."
+      },
+      {
+        "id": "system-services",
+        "kind": "system-composition",
+        "maturity": "partial",
+        "sources": [
+          "DAK/system/onecore.rpr",
+          "DAK/kernel/sovereign_kernel_v1.rpr",
+          ".architecture/kernel-subsystems.v1.json"
+        ],
+        "tests": [
+          "DAK/system/onecore_tests.rpr"
+        ],
+        "depends": [
+          "execution-and-ipc"
+        ],
+        "owns": "VFS, device services, compositor, supervisor and recovery integration."
+      },
+      {
+        "id": "composition",
+        "kind": "composition",
+        "maturity": "implemented",
+        "sources": [
+          "DAK/system/onecore.rpr",
+          "DAK/kernel/sovereign_kernel_v1.rpr"
+        ],
+        "tests": [
+          "DAK/system/application_core_tests.rpr"
+        ],
+        "depends": [
+          "system-services"
+        ],
+        "owns": "Duck OS composition root and capability-gated native service assembly."
+      }
+    ],
+    "lifecycle": {
+      "initial": "cold",
+      "states": [
+        "cold",
+        "validating",
+        "ready",
+        "degraded",
+        "stopping",
+        "stopped",
+        "failed"
+      ],
+      "transitions": {
+        "cold": [
+          "validating",
+          "failed"
+        ],
+        "validating": [
+          "ready",
+          "degraded",
+          "failed"
+        ],
+        "ready": [
+          "degraded",
+          "stopping",
+          "failed"
+        ],
+        "degraded": [
+          "ready",
+          "stopping",
+          "failed"
+        ],
+        "failed": [
+          "validating",
+          "stopping"
+        ],
+        "stopping": [
+          "stopped"
+        ],
+        "stopped": []
+      },
+      "readiness_rule": "ready is emitted only after every required dependency has completed its own initialization and verification"
+    }
+  },
+  "invariants": [
+    "The operating system is named Duck; DAK remains the Git repository identifier only.",
+    "Privileged execution is owned by native kernel code and qualified drivers; declarative policy never substitutes for it.",
+    "Boot, memory ownership, scheduling, IPC, syscalls and VFS transitions are explicit and testable.",
+    "A subsystem is ready only after its native initialization succeeds; declaration or manifest presence is not runtime readiness."
+  ],
+  "boundaries": [
+    "The composition root orchestrates owned modules; it does not duplicate their domain algorithms.",
+    "Cross-repository capabilities are consumed through versioned contracts and explicit adapters, never shared mutable state.",
+    "A declared capability is not evidence of execution, hardware access, safety, or production readiness."
+  ],
+  "migration": {
+    "supersedes": [
+      "docs/ARCHITECTURAL_CONSOLIDATION_100_V1.md",
+      ".vhs/architecture-consolidation-100.v1.json",
+      ".architecture/kernel-subsystems.v1.json"
+    ],
+    "policy": "The architecture graph is the active source of subsystem ownership and dependency truth. Legacy numeric registers remain historical evidence only; they are not runtime backlogs, completion scores, or independent authorities."
+  },
+  "verification": {
+    "validator": "tools/validate_system_core.py",
+    "command": "python tools/validate_system_core.py",
+    "ci_status": "pending"
+  }
+}
