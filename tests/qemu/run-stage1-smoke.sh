@@ -71,6 +71,18 @@ stop_qemu() {
     wait "$pid" 2>/dev/null || true
 }
 
+validate_kernel_boot_stages() {
+    local serial_log="$1"
+    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$serial_log"; then
+        echo "FAIL: missing DAK buddy allocator boot self-test evidence" >&2
+        return 1
+    fi
+    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$serial_log"; then
+        echo "FAIL: missing DAK bootstrap scheduler initialization evidence" >&2
+        return 1
+    fi
+}
+
 cleanup() {
     if [[ -n "$QEMU_PID" ]] && kill -0 "$QEMU_PID" 2>/dev/null; then
         kill -TERM "$QEMU_PID" 2>/dev/null || true

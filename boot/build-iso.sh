@@ -113,6 +113,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/process"
     -I "$ROOT/kernel/arch/x86_64"
+    -I "$ROOT/kernel/processor"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/kernel/net"
     -I "$ROOT/kernel/process"
@@ -186,6 +187,8 @@ gcc -m64 -c "$embed_source" -o "$WORK_DIR/objects/dabi64-smoke-embedded.o"
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/context.S" -o "$WORK_DIR/objects/x86_64-context-switch.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \

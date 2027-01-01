@@ -36,6 +36,7 @@
 
 **Maturity:** source, host contract tests and a BSP page-table adapter are submitted in PR review. The active PID 1 loader still eagerly maps its ELF image; the page-fault resolver is not yet called by the live exception path. This is not yet a claim of booted demand paging or complete process fork.
 
+See [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) for the architecture, implemented boundaries and verification commands.
 
 ## DAK Service Recovery Guard v1 — 2026-12-22
 

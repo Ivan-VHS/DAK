@@ -2305,6 +2305,27 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
 
+    add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
+    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)
+    if(MSVC)
+        target_compile_options(dak_buddy_allocator_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_buddy_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-buddy-allocator COMMAND dak_buddy_allocator_tests)
+
+    if(TARGET dak_kernel_scheduler)
+        add_executable(dak_processor_scheduler_tests tests/test_processor_scheduler.c)
+        target_link_libraries(dak_processor_scheduler_tests PRIVATE dak_kernel_scheduler)
+        target_compile_options(dak_processor_scheduler_tests PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME dak-processor-scheduler COMMAND dak_processor_scheduler_tests)
+
+        add_executable(dak_x86_64_context_tests tests/test_x86_64_context.c)
+        target_link_libraries(dak_x86_64_context_tests PRIVATE dak_kernel_scheduler)
+        target_compile_options(dak_x86_64_context_tests PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME dak-x86-64-context COMMAND dak_x86_64_context_tests)
+    endif()
+
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
     target_include_directories(dakos_idt_tests PRIVATE

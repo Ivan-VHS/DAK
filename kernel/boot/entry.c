@@ -5,6 +5,7 @@
 #include "product_identity.h"
 #include "idt.h"
 #include "frame_allocator.h"
+#include "buddy_allocator.h"
 #include "invariants.h"
 #include "capability_ledger.h"
 #include "event_journal.h"
@@ -1004,6 +1005,13 @@ void _start(void) {
     if (!boot_mark_subsystem_ready(DAK_KSUB_VIRTUAL_MEMORY_MANAGER)) {
         boot_failure("could not register the active virtual memory manager");
     }
+
+    if (!initialize_boot_scheduler()) {
+        boot_failure("x86_64 scheduler core initialization failed");
+    }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_SCHEDULER_READY,
+        "BSP scheduler state and x86_64 context switch core initialized");
 
     serial_write("firmware=");
     serial_decimal(info.flags);
