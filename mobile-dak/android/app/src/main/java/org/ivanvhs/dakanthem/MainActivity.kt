@@ -59,8 +59,14 @@ private val modules = listOf(
     Module("INSTALL CENTER", "OS SELECTOR PREVIEW", "Review DAK ANTHEM, the installed Android system and recovery options. Selection is local to this app; the native boot manager and device-specific installer are not connected."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
     Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
-    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host."),
-    Module("CHRONO-SYNAPSE", "OPT-IN LOCAL MOTION", "Foreground-only accelerometer and gyroscope magnitudes in a bounded memory ring. No text, keys, coordinates, persistence, network or telemetry.")
+    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.", "https://github.com/Ivan-VHS/VentuSample"),
+    Module("PYTYLIKI WORKBENCH", "READ-ONLY HOST SNAPSHOT", "Pytyliki currently supplies logical CPU topology and memory totals through its public C API. Benchmark plans, utilization sampling and temperature readings are not part of this mobile adapter.", "https://github.com/Ivan-VHS/Pytyliki"),
+    Module("OPLAGUE INSPECTOR", "READ-ONLY IMPORT PENDING", "OPlague owns device inventory and driver lifecycle. DAK accepts only a typed read-only evidence summary today; the Android content importer, package signature verification and all device-changing operations remain disabled.", "https://github.com/Ivan-VHS/OPlague"),
+    Module("KASKAD WORKBENCH", "BOUNDED K3 INT64", "Evaluate canonical K3 integer notation with exact signed-int64 arithmetic. Full arbitrary-precision research, proof records and claim review remain in the Kaskad project.", "https://github.com/Ivan-VHS/Kaskad"),
+    Module("MEMENTO POCKET", "NATIVE RIFT + CAPSULE", "Create tasks, memos and alerts in the Android app-private directory using MEMENTO's upstream C11 RIFT and Capsule implementation. Records persist locally; there is no cloud sync or push delivery."),
+    Module("YNIFED DECISIONS", "CANONICAL WORKSPACE LINK", "Open Ynifed's authoritative decision and evidence workspace. DAK does not duplicate the decision database or pretend the current project catalogue preview is a full mobile Workbench.", "https://github.com/Ivan-VHS/Ynifed"),
+    Module("SAM / GATEHOUSE", "POLICY REFERENCE ONLY", "Review the canonical merge-policy project. This mobile surface does not connect to GitHub checks, request auto-merge, merge pull requests or modify repository protection.", "https://github.com/Ivan-VHS/SAM"),
+    Module("KUNGEN HANDBOOK", "READ-ONLY CURRICULUM", "Open the published Kungen Handbook for its curriculum, technique references and learning paths. DAK does not fork or silently edit the canonical curriculum.", "https://ivan-vhs.github.io/Kungen/")
 )
 
 class MainActivity : ComponentActivity() {
@@ -87,9 +93,7 @@ class MainActivity : ComponentActivity() {
             if (snapshot != null) {
                 AnthemHome(
                     initialSnapshot = snapshot,
-                    catalogModules = catalogueModules,
-                    mementoStore = mementoStore,
-                    mementoOpenError = mementoOpenError,
+                    mementoStorePath = getFileStreamPath("memento.rift").absolutePath,
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -271,9 +275,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
-    catalogModules: List<Module>,
-    mementoStore: MementoRiftStore?,
-    mementoOpenError: String?,
+    mementoStorePath: String,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit,
@@ -630,7 +632,13 @@ private fun AnthemHome(
                     }
                     ventuError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
-                if (selected!!.title != "MEMENTO") Spacer(Modifier.weight(1f))
+                if (selected!!.title == "MEMENTO POCKET") {
+                    MementoPocketScreen(
+                        storagePath = mementoStorePath,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (selected!!.title != "MEMENTO POCKET") Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
                     Text("RETURN TO MODULES")
                 }
