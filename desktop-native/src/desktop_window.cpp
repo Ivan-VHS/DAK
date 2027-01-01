@@ -81,6 +81,38 @@ QString shellStyle()
         "QPushButton#launchButton:hover { background:#FFE6A3; }"
         "QPushButton#launchButton:focus { border:2px solid #FFE6A3; }");
 }
+
+bool applicationBelongsToWorkspace(const ApplicationInfo &application, const QString &workspaceId)
+{
+    const QString category = application.category.toCaseFolded();
+    const QString id = application.id.toCaseFolded();
+
+    if (workspaceId == QStringLiteral("home")) return true;
+    if (workspaceId == QStringLiteral("studio")) {
+        return category == QStringLiteral("productivity")
+            || category == QStringLiteral("multimedia")
+            || category == QStringLiteral("developer tools")
+            || id.contains(QStringLiteral("reaper"))
+            || id.contains(QStringLiteral("pytyliki"))
+            || id.contains(QStringLiteral("oplague"))
+            || id.contains(QStringLiteral("ventusample"));
+    }
+    if (workspaceId == QStringLiteral("play")) {
+        return category == QStringLiteral("games")
+            || id.contains(QStringLiteral("illidia"))
+            || id.contains(QStringLiteral("game"));
+    }
+    if (workspaceId == QStringLiteral("system")) {
+        return category == QStringLiteral("system")
+            || category == QStringLiteral("tools")
+            || category == QStringLiteral("utilities")
+            || id.contains(QStringLiteral("security"))
+            || id.contains(QStringLiteral("hardware"))
+            || id.contains(QStringLiteral("driver"))
+            || id.contains(QStringLiteral("settings"));
+    }
+    return false;
+}
 }
 
 QString desktopStyle()
@@ -806,6 +838,27 @@ void DesktopWindow::buildUi()
         });
     }
 
+    const QList<QPair<int, QString>> workspaceShortcuts{
+        {Qt::Key_1, QStringLiteral("home")},
+        {Qt::Key_2, QStringLiteral("studio")},
+        {Qt::Key_3, QStringLiteral("play")},
+        {Qt::Key_4, QStringLiteral("system")}
+    };
+    for (const auto &entry : workspaceShortcuts) {
+        auto *shortcut = new QShortcut(QKeySequence(Qt::ALT | entry.first), this);
+        connect(shortcut, &QShortcut::activated, this, [this, id = entry.second] {
+            setWorkspace(id);
+        });
+    }
+    auto *focusShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F), this);
+    connect(focusShortcut, &QShortcut::activated, this, [this] {
+        setFocusMode(!focusMode_);
+    });
+    auto *escapeFocus = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(escapeFocus, &QShortcut::activated, this, [this] {
+        if (focusMode_) setFocusMode(false);
+    });
+
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
         if (clock_ != nullptr) {
@@ -1003,8 +1056,7 @@ void DesktopWindow::refreshContinuumContext()
     default: break;
     }
 
-    const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
-    gridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
+    continuumGridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
     layoutLabel_ = nextLayout;
     QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
     if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
@@ -1019,14 +1071,15 @@ void DesktopWindow::refreshContinuumContext()
         if (!processorParts.isEmpty()) processorSummary = processorParts.join(QStringLiteral(" · "));
     }
     continuumStatus_->setText(
-        QStringLiteral("CONTINUUM / %1 · K3 DEPTH %2 · %3 FPS POLICY · %4")
+        QStringLiteral("CONTINUUM / %1 · %2 · K3 DEPTH %3 · %4 FPS POLICY · %5")
             .arg(layoutLabel_)
+            .arg(layoutProfileLabel_)
             .arg(snapshot->layout.max_expanded_k3_depth)
             .arg(snapshot->render_budget.target_frame_rate_hz)
             .arg(processorSummary));
 
     (void)dak_global_state_release(&view);
-    if (gridChanged && grid_ != nullptr) rebuildGrid();
+    applyLayoutProfile();
 }
 
 void DesktopWindow::rebuildGrid()
