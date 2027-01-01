@@ -2583,8 +2583,8 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-desktop-core COMMAND dak_desktop_core_tests)
 
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
-    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    add_executable(dak_mora_kernel_shell_tests tests/test_mora_kernel_shell.c)
+    target_link_libraries(dak_mora_kernel_shell_tests PRIVATE dak_mora_kernel_shell)
     if(MSVC)
         target_compile_options(dak_frame_allocator_tests PRIVATE /W4 /sdl)
     else()

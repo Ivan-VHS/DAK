@@ -79,6 +79,9 @@ jobs:
             python -m reaper --engine vm "$test"
           done
 
+      - name: Check DAK boot-console Reaper policy module
+        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/kernel/boot_console.rpr"
+
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
