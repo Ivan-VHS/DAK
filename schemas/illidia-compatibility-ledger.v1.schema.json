@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/schemas/illidia-compatibility-ledger.v1.schema.json",
+  "title": "Illidia compatibility evidence ledger",
+  "type": "object",
+  "required": [
+    "schema",
+    "game_id",
+    "plan_digest",
+    "overall",
+    "areas",
+    "claims",
+    "evidence_timestamp",
+    "network_access_performed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.illidia-compatibility-ledger.v1"
+    },
+    "game_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "overall": {
+      "const": "NOT_VERIFIED"
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "area",
+          "status",
+          "provider",
+          "reason",
+          "evidence_scope"
+        ],
+        "properties": {
+          "area": {
+            "enum": [
+              "cpu",
+              "os_abi",
+              "graphics",
+              "runtime",
+              "anti_cheat",
+              "gameplay"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence_scope": {
+            "const": "static-or-local-inventory"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "object",
+      "required": [
+        "binary_inspected",
+        "runtime_found",
+        "process_started",
+        "gameplay_verified",
+        "anti_cheat_verified"
+      ],
+      "properties": {
+        "binary_inspected": {
+          "type": "boolean"
+        },
+        "runtime_found": {
+          "type": "boolean"
+        },
+        "process_started": {
+          "const": false
+        },
+        "gameplay_verified": {
+          "const": false
+        },
+        "anti_cheat_verified": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "network_access_performed": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}

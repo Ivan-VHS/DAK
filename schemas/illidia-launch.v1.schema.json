@@ -4,25 +4,104 @@
   "title": "DAK Illidia executable launch result",
   "type": "object",
   "required": [
-    "schema", "status", "game_id", "game_name", "target", "backend",
-    "pid", "started_at", "compatibility_data", "waited_for_exit",
-    "exit_code", "execution_started", "shell_used", "warnings"
+    "schema",
+    "status",
+    "game_id",
+    "game_name",
+    "target",
+    "backend",
+    "pid",
+    "started_at",
+    "compatibility_data",
+    "waited_for_exit",
+    "exit_code",
+    "execution_started",
+    "shell_used",
+    "warnings"
   ],
   "properties": {
-    "schema": { "const": "dak.illidia-launch.v1" },
-    "status": { "enum": ["started", "finished"] },
-    "game_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
-    "game_name": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "target": { "type": "string", "minLength": 1 },
-    "backend": { "enum": ["native", "wine", "proton", "crossover", "bottles"] },
-    "pid": { "type": "integer", "minimum": 1 },
-    "started_at": { "type": "string", "format": "date-time" },
-    "compatibility_data": { "type": ["string", "null"] },
-    "waited_for_exit": { "type": "boolean" },
-    "exit_code": { "type": ["integer", "null"] },
-    "execution_started": { "const": true },
-    "shell_used": { "const": false },
-    "warnings": { "type": "array", "items": { "type": "string" } }
+    "schema": {
+      "const": "dak.illidia-launch.v1"
+    },
+    "status": {
+      "enum": [
+        "started",
+        "finished"
+      ]
+    },
+    "game_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "game_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "backend": {
+      "enum": [
+        "native",
+        "wine",
+        "proton",
+        "crossover",
+        "bottles",
+        "box64",
+        "qemu-x86",
+        "qemu-x86_64",
+        "qemu-arm",
+        "qemu-aarch64",
+        "qemu-riscv64",
+        "qemu-ppc",
+        "qemu-ppc64",
+        "qemu-s390x"
+      ]
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "compatibility_data": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "waited_for_exit": {
+      "type": "boolean"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "execution_started": {
+      "const": true
+    },
+    "shell_used": {
+      "const": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_scope": {
+      "const": "executable-and-runtime-plan"
+    }
   },
   "additionalProperties": false
 }

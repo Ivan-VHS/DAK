@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/contracts/illidia/dak-game-substrate.v1.json",
+  "schema": "dak.illidia-game-substrate.v1",
+  "owner": "DAK kernel team",
+  "boundary": "kernel-primitives-only; all Windows compatibility and graphics translation remain user-space",
+  "maturity": "specified-not-integrated",
+  "interfaces": [
+    {
+      "id": "game-sync",
+      "abi": "DABI-GAME-SYNC/1",
+      "maturity": "specified-not-integrated",
+      "operations": [
+        "event_create",
+        "event_set",
+        "event_reset",
+        "mutex_create",
+        "mutex_release",
+        "semaphore_create",
+        "semaphore_release",
+        "wait_one",
+        "wait_many",
+        "wait_timeout"
+      ],
+      "invariants": [
+        "bounded_wait_handles",
+        "owner_death_is_explicit",
+        "wait_many_is_atomic",
+        "per-process_object_authority"
+      ]
+    },
+    {
+      "id": "game-qos",
+      "abi": "DABI-GAME-QOS/1",
+      "maturity": "specified-not-integrated",
+      "profiles": [
+        "balanced",
+        "low-latency",
+        "frame-stable",
+        "background",
+        "compilation"
+      ],
+      "operations": [
+        "set_process_hints",
+        "set_thread_hints",
+        "query_effective_policy"
+      ],
+      "invariants": [
+        "unprivileged_hints_only",
+        "scheduler_authority_remains_kernel_owned",
+        "fairness_and_budget_caps",
+        "no_global_priority_escalation"
+      ]
+    },
+    {
+      "id": "game-ipc",
+      "abi": "DABI-GAME-IPC/1",
+      "maturity": "specified-not-integrated",
+      "operations": [
+        "shared_ring_create",
+        "shared_ring_map",
+        "event_signal",
+        "handle_transfer",
+        "telemetry_publish"
+      ],
+      "invariants": [
+        "capability_checked_handles",
+        "bounded_ring_capacity",
+        "process_exit_cleanup",
+        "no_pointer_sharing_across_address_spaces"
+      ]
+    },
+    {
+      "id": "gpu-submit",
+      "abi": "DABI-GPU-SUBMIT/1",
+      "maturity": "not-implemented",
+      "operations": [
+        "memory_object_create",
+        "command_submit",
+        "fence_create",
+        "fence_wait",
+        "resource_accounting"
+      ],
+      "invariants": [
+        "user_space_driver_stack",
+        "gpu_memory_accounting",
+        "fence_lifetime_validation",
+        "device_reset_recovery"
+      ]
+    }
+  ],
+  "non_goals": [
+    "kernel PE loader",
+    "kernel DirectX implementation",
+    "Wine or Proton replacement",
+    "anti-cheat bypass",
+    "privileged launcher"
+  ],
+  "conformance": {
+    "required": [
+      "ABI_layout_tests",
+      "permission_denial_tests",
+      "overflow_and_timeout_tests",
+      "process_exit_cleanup_tests",
+      "scheduler_fairness_tests",
+      "GPU_lifecycle_tests"
+    ],
+    "hardware_qualification_required": true
+  }
+}
