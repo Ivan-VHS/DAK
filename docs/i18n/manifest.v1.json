@@ -203,7 +203,7 @@
     ],
     "status": "partial",
     "completeTranslation": false,
-    "policy": "The native catalog has aligned keys across 15 locales. The five legacy packs retain prior reviewed coverage; ten added locale packs translate core workspace, navigation and home messages and use explicit English fallback for other messages. Other native applications and remaining system surfaces still require extraction, translation and review.",
+    "policy": "All 118 stable native Mora message IDs now have non-empty values in every bundled locale. Ten newly added native packs are marked machine-draft until reviewed by native speakers; product surfaces outside the declared native Mora catalog still require extraction and translation.",
     "messageCount": 118,
     "coreLocales": [
       "en",
