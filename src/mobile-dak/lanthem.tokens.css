@@ -115,6 +115,18 @@ html[data-shell="lanthem"] body.light {
   overflow-x: clip;
 }
 
+html[data-shell="lanthem"] body[data-shell="lanthem"] {
+  /* Override the earlier BLACKLINE adapter at the body scope too. */
+  --lanthem-signal: #FFE600;
+  --red: #FFE600;
+  --olive: #FFFFFF;
+  --amber: #FFE600;
+  --cyan: #FFFFFF;
+  --ink: #FFFFFF;
+  --panel: #151515;
+  --panel2: #202020;
+}
+
 html[data-shell="lanthem"] body {
   min-width: 320px;
   max-width: 100%;
@@ -161,6 +173,13 @@ html[data-shell="lanthem"] .app-tile,
 html[data-shell="lanthem"] .action-btn,
 html[data-shell="lanthem"] .toggle,
 html[data-shell="lanthem"] .back {
+  min-height: var(--lanthem-hit-target);
+  touch-action: manipulation;
+}
+
+html[data-shell="lanthem"] button,
+html[data-shell="lanthem"] [role="button"] {
+  min-width: var(--lanthem-hit-target);
   min-height: var(--lanthem-hit-target);
   touch-action: manipulation;
 }
