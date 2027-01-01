@@ -1,0 +1,45 @@
+name: DuckID Native Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "projects/duckid/**"
+      - "native/services/**"
+      - ".github/workflows/duckid-native-integration.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "projects/duckid/**"
+      - "native/services/**"
+      - ".github/workflows/duckid-native-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-services:
+    name: DuckOS services with DuckID adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install DuckID and its secure-store / JWT dependencies
+        run: python -m pip install ./projects/duckid
+      - name: Compile DuckOS service package
+        run: python -m compileall -q native/services/duckos_services
+      - name: Run DuckOS service and DuckID integration tests
+        env:
+          PYTHONPATH: native/services
+        run: python -m unittest discover -s native/services/tests -v
+      - name: Verify service and identity command entry points
+        env:
+          PYTHONPATH: native/services
+        run: |
+          python -m duckos_services --help
+          python -m duckos_services identity --help

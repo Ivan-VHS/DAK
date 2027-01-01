@@ -43,6 +43,26 @@ Never print or persist the returned token. It is an in-memory capability for
 trusted applications. DuckID fails closed if no secure OS credential store is
 available; there is no plaintext fallback.
 
+To configure a non-interactive GitHub App identity, first create a GitHub App,
+install it on the selected repositories, and generate its private key. Then
+import it once into the OS credential manager:
+
+    duckos-services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
+
+Alternatively use the user-attributed OAuth device flow:
+
+    duckos-services identity login github
+
+Native Duck applications can use the in-memory SDK bridge:
+
+    from duckos_services.identity import get_access_token
+
+    token = get_access_token("github")
+
+Never print or persist the returned token. It is an in-memory capability for
+trusted applications. DuckID fails closed if no secure OS credential store is
+available; there is no plaintext fallback.
+
 Run tests:
 
 ```sh
