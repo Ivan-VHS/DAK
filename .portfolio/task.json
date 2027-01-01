@@ -10,8 +10,9 @@
     "docs/DAK_RIFT_WARDEN_REAPER_ONLY_V1.md",
     "config/catalogs/games.v1.json",
     "src/applications/illidia/games/README.md",
-    ".portfolio/task.json"
+    ".portfolio/task.json",
+    ".gitmodules"
   ],
-  "evidence": "Reaper gameplay source and acceptance fixture are committed on feat/rift-warden-reaper-2027-01-01. The implementation includes a three-frame bounded input buffer, integer Q16.16 orbit, parry windows, phase-aligned Pulse Vault and six-strike victory. Catalog status stays in_review and launchable=false. Static syntax-surface checks and an independent six-hit arithmetic simulation passed; Reaper VM execution, native host presentation, assets and device qualification remain pending.",
+  "evidence": "Reaper gameplay source and acceptance fixture are committed on feat/rift-warden-reaper-2027-01-01. The implementation includes a three-frame bounded input buffer, integer Q16.16 orbit, parry windows, phase-aligned Pulse Vault and six-strike victory. Catalog status stays in_review and launchable=false. Static syntax-surface checks and an independent six-hit arithmetic simulation passed; Reaper VM execution, native host presentation, assets and device qualification remain pending. Restored missing root .gitmodules mappings for existing Reaper submodule gitlinks and the existing Kaskad submodule gitlink. The referenced commit IDs were verified in their canonical repositories; this repairs source checkout metadata only and does not count as an engine build or runtime test.",
   "status": "implemented"
 }
