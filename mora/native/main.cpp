@@ -96,16 +96,23 @@ const char* nativeLocaleLookup(void* opaque, const char* locale, const char* mes
     return context->value.constData();
 }
 
-QColor kPage("#050505");
-QColor kSurface("#141414");
-QColor kRaised("#1F1F1F");
-QColor kText("#FFFFFF");
-QColor kSecondary("#E4E4E4");
-QColor kMuted("#B8B8B8");
-QColor kBrand("#FFD600");
-QColor kBrandHover("#FFE66E");
-QColor kBorder("#3A3A3A");
-QColor kSelection("#514400");
+QColor kPage("#080A0C");
+QColor kSurface("#11161A");
+QColor kRaised("#1B2226");
+QColor kText("#F4F6F3");
+QColor kSecondary("#D8DFDA");
+QColor kMuted("#A2ABA4");
+QColor kBrand("#FFD84D");
+QColor kBrandHover("#FFE78A");
+QColor kBorder("#414B4D");
+QColor kSelection("#3D3518");
+
+QString kUiFontFamily = QStringLiteral("Lato");
+int kWindowRadius = 20;
+int kCardRadius = 17;
+int kControlRadius = 12;
+int kMinimumTargetPx = 44;
+bool kThemeTokensLoaded = false;
 
 void loadThemeTokens()
 {
