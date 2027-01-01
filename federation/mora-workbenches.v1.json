@@ -67,19 +67,16 @@
       "documentation": "projects/ventusample/README.md"
     },
     {
-      "id": "potreby",
-      "name": "Potreby",
-      "project": "potreby",
-      "path": "projects/potreby",
-      "entrypoint": "release/bin/potreby",
-      "license": "NOASSERTION",
-      "runtime_boundary": "Native C++20/X11 tactical fighting-game prototype. Complete text-source bundle is committed at projects/potreby/source-package-v0.3.0.tar.xz. Reaper 60 Hz combat source is included but its runtime tests are not yet executed and the simulation is not connected to native renderer/input.",
-      "build": "tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
-      "test": "ctest --test-dir build/potreby --output-on-failure",
-      "documentation": "projects/potreby/README.md",
-      "domain": "fighting-game",
-      "category": "Games",
-      "source_bundle": "projects/potreby/source-package-v0.3.0.tar.xz"
+      "id": "hope-you-rise-workbench",
+      "name": "HopeYouRise",
+      "project": "reaper",
+      "path": "projects/reaper/applications/hope_you_rise",
+      "engine": "HYR standalone C17 runtime",
+      "runtime_boundary": "unprivileged user-space application; never kernel-loaded",
+      "build": "cmake -S projects/reaper -B build/hope-you-rise -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON && cmake --build build/hope-you-rise --target hyr reaper_hope_you_rise_combat reaper_hope_you_rise_presentation",
+      "test": "ctest --test-dir build/hope-you-rise --output-on-failure",
+      "documentation": "projects/reaper/docs/HYR_ENGINE_V1.md",
+      "auto_execute": false
     }
   ]
 }
