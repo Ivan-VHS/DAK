@@ -170,6 +170,7 @@ typedef struct RwState {
     uint8_t echo_afterimage;
     uint8_t empty_guard_active;
     uint8_t defeated;
+    uint8_t strike_pending;
     RwInput input_queue[RW_INPUT_BUFFER_CAPACITY];
     uint8_t input_count;
     uint8_t reserved[7];
