@@ -947,6 +947,16 @@ def build_parser() -> argparse.ArgumentParser:
     register.add_argument("--root", type=Path)
     build = commands.add_parser("build-potreby", help="explicitly build and test the native Potreby target")
     build.add_argument("--root", type=Path)
+    graph_compile = commands.add_parser(
+        "compile-graph", help="compile PE/ELF metadata and an explicit RPR pact into IGG1"
+    )
+    graph_compile.add_argument("executable", type=Path)
+    graph_compile.add_argument("--output", type=Path, required=True)
+    graph_compile.add_argument("--pact", type=Path, required=True)
+    graph_inspect = commands.add_parser(
+        "inspect-graph", help="verify IGG1 hash, tables and dependency DAG without execution"
+    )
+    graph_inspect.add_argument("graph", type=Path)
     return parser
 
 
@@ -1004,6 +1014,13 @@ def main(argv: list[str] | None = None) -> int:
             _print(register_potreby(args.root))
         elif args.action == "build-potreby":
             _print(build_potreby(args.root))
+        elif args.action == "compile-graph":
+            _print(compile_igg(
+                args.executable, args.output, pact_path=args.pact,
+                inspector=inspect_executable,
+            ))
+        elif args.action == "inspect-graph":
+            _print(inspect_igg(args.graph))
         else:
             parser.error("unknown Illidia action")
     except (IllidiaError, OSError, ValueError) as error:
