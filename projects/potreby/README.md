@@ -59,3 +59,36 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
 - Matchup and frame-data review of provisional v1 values.
+
+## Playable browser host preview
+
+A playable browser-host prototype is available at `apps/potreby/preview/playable-arena.html`. It reads the canonical fifteen-fighter roster, all fifteen 64-frame SVG atlases and the thirteen-arena Final Ray list. The current host provides CPU and local-versus matches, a fixed 60 Hz JavaScript loop, round timer, three attack classes, guard, combo/meter feedback, hitstop, round transitions, pause/restart and debug overlays.
+
+Start a repository-root static server with `python3 -m http.server 8000` and open `/apps/potreby/preview/playable-arena.html`.
+
+This is a playable presentation prototype, not the native DAK runtime and not yet frame-data-parity qualified against `dak_potreby_combat`. The browser loop is currently separate JavaScript. The native C17 simulation remains authoritative; a shared WebAssembly/native host adapter, runtime sprite dispatch, arena rendering in the native host, golden gameplay screenshots and browser/native deterministic parity remain release gates.
+
+## Technique runtime and fighter-specific frame data
+
+The browser host validates the complete forty-technique catalogue and each fighter's exact 40/40 inheritance. The in-game archive displays each technique family and the fighter's individual mastery. A bounded event layer connects the inherited systems to attack startup, defense, blocks, confirmed hits, whiffs and passive windows; per-technique cooldowns prevent repeated free procs.
+
+The browser match reads startup/active/recovery frames, damage, hitstun, blockstun, hitstop, chip percentage, pushback and hitbox source geometry from the selected fighter's own `moves` array in `data/fighters.v1.json`. This unifies authored move data between the prototype and project catalogues. The JavaScript tick remains separate from the C17 deterministic core, so actual simulation parity still requires a shared WebAssembly/native adapter and snapshot comparison tests.
+
+### Fighter selection and combat feedback
+
+The setup screen includes a portrait-backed gallery for the exact fifteen fighters, independent P1 and P2/CPU slots and a live arena preview. Match HUD portraits use the source atlas; locally synthesized WebAudio cues can be muted.
+
+The browser host now resolves contact using a two-dimensional intersection between the selected move's authored hitbox and the opponent's hurtbox. Both players' guard intent is prepared before either fighter advances; KO and trade decisions happen after both fighter steps so committed attacks can trade on the same frame. Restart clears the round's hitstop, shake, flash and transient effects.
+
+### Browser regression
+
+CI includes a dedicated Playwright/Chromium smoke test. It serves the repository locally, verifies the fifteen-card selector and forty-technique archive, starts a local-versus match, checks pause and sound controls, and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact. A configured test is not reported as passed until the corresponding workflow run returns a successful conclusion.
+
+
+## Final Ray zone — 13 arenas
+
+The browser preview loads the Final Ray catalog with thirteen distinct arena scenes and palettes. All arenas share one flat two-fighter combat plane. The environment is frozen; only fighters, combat and HUD advance.
+
+This remains a JavaScript 1×1 preview. The legacy native X11 host still uses the old tactical presentation, nine hard-coded arenas and a legacy fighter table. Native renderer integration and browser/native simulation parity remain release gates.
+
+Potreby excludes archive audio assets and audio modules.

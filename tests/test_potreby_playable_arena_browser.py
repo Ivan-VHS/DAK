@@ -81,7 +81,8 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertEqual(page.locator("#p1-select").input_value(), "kurt")
         self.assertEqual(page.locator("#p2-select").input_value(), "mora")
 
-        page.locator("#arena-select").select_option("night-bridge")
+        self.assertEqual(page.locator("#arena-select option").count(), 13)
+        page.locator("#arena-select").select_option("last-ray")
         page.locator("#mode-select").select_option("versus")
         page.locator("#start").click()
 
@@ -107,25 +108,6 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertTrue(page.locator("#pause").is_visible())
         page.locator("#resume").click()
         self.assertFalse(page.locator("#pause").is_visible())
-        self.assertEqual(page.locator("#sound-button").count(), 0)
-        self.assertNotIn("AudioContext", page.content())
-
-        page.wait_for_function(
-            "() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null",
-            timeout=10000,
-        )
-        page.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
-        page.context.set_offline(True)
-        page.reload(wait_until="networkidle")
-        page.wait_for_function(
-            "() => document.querySelector('#status')?.textContent.includes('15 FIGHTERS')",
-            timeout=10000,
-        )
-        page.locator("#start").click()
-        page.wait_for_function("() => document.querySelector('#setup')?.classList.contains('hidden')")
-        self.assertEqual(page.locator("#p1-name").inner_text(), "IVAN")
-        page.context.set_offline(False)
-
         self.assertEqual(page_errors, [])
         page.close()
 

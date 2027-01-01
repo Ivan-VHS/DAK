@@ -95,7 +95,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
 <div class="shell">
  <header class="topbar">
   <div><div class="brand">DAK <b>///</b> POTREBY</div><div class="kicker">ARCADE FIGHTING SYSTEM · PLAYABLE HOST PREVIEW</div></div>
-  <div class="build" id="build-status">15 FIGHTERS · 9 ARENAS · 60 HZ</div>
+  <div class="build">15 FIGHTERS · 13 ARENAS · 60 HZ</div>
  </header>
  <main class="frame">
   <div class="canvas-wrap">
@@ -147,8 +147,8 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
    </div>
   </div>
   <div class="controls">
-   <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart<br><b>SIGNATURE</b> enter your fighter's SIG code · <b>DESPERATION</b> DES code at ≤25% HP + full meter</div>
-   <div class="control-actions"><button class="small-btn" id="install-button" hidden>INSTALL GAME</button><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
+   <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart</div>
+   <div class="control-actions"><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
   </div>
   <div class="touch" id="touch">
    <div class="touch-side"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">JUMP</button><button data-key="s">GUARD</button></div>
@@ -167,19 +167,17 @@ const keys=new Set();
 let deferredInstallPrompt=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const palette={
- 'factory-yard':['#111723','#263342','#495564','#e1a53b','#8a5731'],
- 'night-bridge':['#0d1428','#202d50','#45577e','#48c6d9','#f5ba59'],
- 'arcade-hall':['#17112b','#302254','#644b8a','#ff5ca8','#6cf5e8'],
- 'harbor-crane':['#111d27','#28414d','#62717a','#e3a94d','#f07852'],
- 'underground-ring':['#17151b','#2d2834','#514755','#c66a45','#e6d5bc'],
- 'tower-rooftop':['#13172c','#28375e','#57668e','#f3a25d','#e4d7bc'],
- 'neon-dock':['#0b1020','#222344','#514071','#d98fbd','#ffe45a'],
- '16-bit-rooftop':['#1b1734','#3a2c67','#715b9c','#f6d35c','#f17c98'],
- 'metro-depot':['#131820','#28313d','#4c5964','#d4a65e','#8ab8c5']
+ 'suburb-zero':['#17172d','#33334a','#686477','#f17b77','#ffd36d'],'market-district':['#22162c','#50304a','#9a6052','#ffbd54','#f06b63'],
+ 'factory-halt':['#171522','#312738','#6c4d57','#ff835c','#ffd36d'],'railway-end':['#101a32','#1f3150','#596d8d','#9ac8e8','#f9d28d'],
+ 'river-freeze':['#17213a','#324b6b','#7896b8','#b8e8ef','#ed9bb0'],'museum-of-time':['#1d1b24','#383643','#82746c','#f2bf69','#fff0b5'],
+ 'tv-tower':['#1b153d','#37265e','#7257a0','#d36dff','#70ecf4'],'archive-404':['#101c20','#1b3538','#38615d','#79e5bf','#ff6868'],
+ 'sleeping-city':['#121c2f','#22334c','#495c75','#a8b4c6','#ffcc8a'],'mirror-zone':['#18152d','#2f2a58','#756ca9','#ec9dff','#79e7ed'],
+ 'memory-plant':['#0e2628','#13494a','#277977','#65f2c5','#a8ffdc'],'final-block':['#2a1727','#55283c','#984457','#ff6d55','#ffc06a'],
+ 'last-ray':['#30111f','#612638','#ad3f4d','#ff735c','#ffcf83']
 };
 const game={
  loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,mode:'cpu',
- fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),matchProfile:null,pickSlot:0,timer:99*60,
+ fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),pickSlot:0,timer:99*60,
  round:1,wins:[0,0],hitstop:0,shakeFrames:0,shakePower:0,flashFrames:0,
  frame:0,lastTime:0,accumulator:0,raf:0,visualSeed:0x51f15e,
  message:'READY',messageFrames:0,superFlash:0,roundWinner:-1,matchWinner:-1
@@ -218,6 +216,7 @@ async function boot(){
   ]);
   if(!Array.isArray(roster.fighters)||roster.fighters.length!==15)throw new Error('Canonical roster must contain exactly fifteen fighters.');
   if(!Array.isArray(manifest.sprites)||manifest.sprites.length!==15)throw new Error('Expected fifteen fighter atlases.');
+  if(!Array.isArray(arenas.arenas)||arenas.arenas.length!==13)throw new Error('Final Ray requires thirteen arenas.');
   if(!Array.isArray(arsenal.techniques)||arsenal.techniques.length!==40)throw new Error('Expected the complete forty-technique catalogue.');
   const techniqueIds=arsenal.techniques.map(item=>item.id),techniqueSet=new Set(techniqueIds);
   if(techniqueSet.size!==40)throw new Error('Technique catalogue contains duplicate identifiers.');
@@ -241,7 +240,7 @@ function populateSelects(){
  });
  p1.value='ivan';p2.value='mora';
  game.arenas.forEach((item,index)=>{const option=document.createElement('option');option.value=item.id;option.textContent=String(index+1).padStart(2,'0')+'  '+item.name;arena.appendChild(option);});
- arena.value='neon-dock';
+ arena.value='last-ray';
  const archiveSelect=$('archive-fighter');
  game.fighters.forEach(fighter=>{const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;archiveSelect.appendChild(option);});
  archiveSelect.value='ivan';
@@ -338,7 +337,7 @@ function startMatch(){
  $('setup').classList.add('hidden');$('pause').classList.add('hidden');$('result').classList.add('hidden');
  $('p1-name').textContent=getFighter(a).name;$('p2-name').textContent=getFighter(b).name;
  setHudPortrait('p1',a);setHudPortrait('p2',b);
- $('p1-sub').textContent='P1 · SIG '+getFighter(a).signature_input+' · DES '+getFighter(a).desperation_input;$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · SIG '+getFighter(b).signature_input+' · DES '+getFighter(b).desperation_input;
+ $('p1-sub').textContent='P1 · '+getFighter(a).signature_name+' · 40/40';$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · '+getFighter(b).signature_name+' · 40/40';
  $('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';
  updateHud();game.message='ROUND 1 · FIGHT!';game.messageFrames=90;lastTick=0;game.accumulator=0;
  if(!game.raf)game.raf=requestAnimationFrame(loop);
@@ -717,160 +716,27 @@ function drawScene(){
  if(!game.started&&!game.loaded){ctx.fillStyle='#f4f6f9';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('LOADING FIGHTER ATLASES…',240,140);}
 }
 function drawArena(){
- const id=game.arena?.id||'neon-dock';
- const p=palette[id]||palette['neon-dock'];
- const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
- const line=(x1,y1,x2,y2,color,width=1)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
- const glow=(x,y,r,color,alpha=.18)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();};
- const dark=['night-bridge','neon-dock','tower-rooftop','16-bit-rooftop'].includes(id);
- const sky=ctx.createLinearGradient(0,0,0,178);
- sky.addColorStop(0,p[0]);sky.addColorStop(.72,p[1]);sky.addColorStop(1,p[2]);
- ctx.fillStyle=sky;ctx.fillRect(0,0,480,178);
- rect(0,150,480,28,p[0]);
- for(let i=0;i<32;i++){
-  const x=(i*73+17)%480,y=(i*37+11)%142;
-  if((i%3)!==0||dark)rect(x,y,1+(i%2),1,p[4]);
- }
- // Three skyline depths establish distance without competing with the fighters.
- for(let layer=0;layer<3;layer++){
-  const base=145-layer*18,shift=layer*13;
-  for(let i=0;i<13;i++){
-   const x=i*41-12+shift,w=22+(i*11+layer*7)%19,h=27+(i*23+layer*17)%48;
-   rect(x,base-h,w,h,layer===0?p[2]:layer===1?p[1]:p[0]);
-   for(let wy=base-h+7;wy<base-4;wy+=9){
-    for(let wx=x+5;wx<x+w-3;wx+=8){
-     if(((wx+wy+i*3)%5)<3)rect(wx,wy,2,3,layer===0?p[4]:p[3]);
-    }
-   }
-  }
- }
- if(id==='factory-yard'){
-  // Heavy foundry silhouette, stacks, pipes and a warning-lit loading bay.
-  rect(25,82,112,76,'#18232d');rect(36,91,90,66,'#26333b');
-  for(let x=42;x<125;x+=18){rect(x,105,8,52,'#101923');rect(x+2,111,4,4,p[4]);}
-  rect(52,42,16,51,'#313d45');rect(48,38,24,5,p[3]);rect(82,56,13,37,'#3b4650');rect(79,51,19,5,p[4]);
-  line(68,42,68,24,p[3],3);line(91,55,91,31,p[3],2);
-  line(170,53,170,154,'#64717b',4);line(170,53,290,53,'#64717b',4);line(277,53,277,101,'#64717b',3);
-  line(184,59,264,112,p[4],1);line(264,59,184,112,p[4],1);
-  rect(337,94,102,64,'#222d37');rect(350,105,76,53,'#35404a');
-  for(let x=352;x<430;x+=12)rect(x,113,6,4,p[3]);
-  for(let x=0;x<480;x+=18){rect(x,168,9,4,p[4]);}
-  glow(60,113,34,p[3],.13);glow(392,113,28,p[3],.12);
- }else if(id==='night-bridge'){
-  // Suspended bridge, cable geometry, moon and distant waterline.
-  glow(380,37,22,'#d9eeff',.13);rect(371,28,18,18,'#c3d8e7');
-  rect(0,110,480,48,'#0b1428');line(0,118,480,118,p[3],2);
-  line(0,75,480,75,'#7186a5',3);line(0,79,480,79,'#131d38',3);
-  for(let x=20;x<480;x+=38){line(x,79,x+18,118,'#7a91ad',1);rect(x+15,116,4,42,'#161e35');}
-  line(0,65,480,65,p[4],1);line(0,69,480,69,p[3],1);
-  for(let i=0;i<15;i++){const x=(i*47+game.frame*.6)%480;rect(x,132+(i%4)*5,16+(i%3)*5,1,p[3]);}
-  for(let i=0;i<8;i++){const x=i*62+15;glow(x,91,10,p[4],.12);rect(x-2,87,4,9,p[4]);}
- }else if(id==='arcade-hall'){
-  // Rows of cabinets, marquee lamps and checkerboard floor.
-  rect(18,65,444,93,'#19132d');rect(27,74,426,76,'#302254');
-  for(let i=0;i<7;i++){
-   const x=32+i*60,col=i%2?p[3]:'#6cf5e8';
-   rect(x,78,43,73,'#111321');rect(x+3,81,37,7,col);rect(x+5,93,33,28,'#171a2c');
-   rect(x+8,97,27,20,i%2?'#4a326e':'#24515e');rect(x+8,124,27,4,p[4]);
-   rect(x+14,135,15,3,'#c2c7d8');glow(x+22,105,13,col,.14);
-  }
-  rect(0,154,480,5,p[3]);
-  for(let x=0;x<480;x+=32)line(x,158,x+16,178,'#5f4a82',1);
- }else if(id==='harbor-crane'){
-  // Container port with a gantry crane, ship deck and sodium lamps.
-  rect(0,126,480,32,'#101e2b');rect(20,103,126,54,'#334650');rect(28,111,110,39,'#7d5a3a');
-  for(let x=30;x<140;x+=18){line(x,111,x,149,'#282d36',1);line(x,124,x+14,124,'#d7a05a',1);}
-  rect(318,119,145,39,'#253744');rect(330,108,117,14,'#53616b');
-  line(74,27,74,117,p[3],5);line(74,30,286,30,p[3],5);line(276,30,276,91,p[3],4);
-  line(87,39,252,105,p[4],2);line(252,39,87,105,p[4],2);
-  rect(260,90,36,32,'#394a58');rect(265,95,26,21,p[3]);
-  for(let x=40;x<460;x+=84){line(x,54,x,95,p[4],2);glow(x,58,12,p[4],.13);rect(x-3,54,6,7,p[4]);}
-  for(let i=0;i<16;i++){const x=(i*43+game.frame*.3)%480;rect(x,161+(i%3)*3,18,1,'#57a8b4');}
- }else if(id==='underground-ring'){
-  // Fight-club ring, ropes, crowd blocks and overhead spotlights.
-  rect(14,82,452,76,'#17131d');rect(24,91,432,67,'#2b2532');
-  for(let i=0;i<45;i++){const x=18+i*10,h=4+(i%3)*3;rect(x,135-h,5,h,i%4===0?p[3]:p[4]);}
-  for(let y=105;y<=145;y+=17){line(14,y,466,y,y===105?p[4]:p[3],2);}
-  line(20,79,20,153,'#d3c1a9',3);line(460,79,460,153,'#d3c1a9',3);
-  for(let x=72;x<440;x+=112){glow(x,42,28,p[4],.16);ctx.save();ctx.globalAlpha=.5;ctx.fillStyle=p[4];ctx.beginPath();ctx.moveTo(x-5,43);ctx.lineTo(x+5,43);ctx.lineTo(x+36,153);ctx.lineTo(x-36,153);ctx.closePath();ctx.fill();ctx.restore();rect(x-4,26,8,12,'#d8d4cf');}
-  rect(0,158,480,4,p[4]);
- }else if(id==='tower-rooftop'){
-  // High roofline, aerial mast, satellite dishes and distant skyline.
-  glow(395,34,20,'#d9e5ff',.12);rect(387,26,16,16,'#d9e5ff');
-  rect(206,42,68,116,'#1b2039');rect(214,52,52,106,'#2d3652');
-  for(let y=62;y<140;y+=16){rect(219,y,8,5,p[3]);rect(251,y,8,5,p[4]);}
-  line(240,43,240,12,p[3],2);line(228,20,252,20,p[4],2);glow(240,12,10,p[3],.2);
-  rect(54,120,62,37,'#171d32');rect(61,113,46,7,'#6c7892');line(83,113,83,94,p[4],2);
-  rect(352,126,75,31,'#1a2037');rect(361,119,58,7,p[3]);
-  for(let i=0;i<7;i++){const x=i*73+17;line(x,158,x+16,146,p[2],2);}
- }else if(id==='neon-dock'){
-  // Signature night dojo: torii, central DAK crest, lanterns, sakura and wet stone.
-  rect(0,72,480,87,'#171529');rect(24,103,432,54,'#2a2449');rect(42,116,396,41,'#120f20');
-  rect(88,45,8,120,p[2]);rect(384,45,8,120,p[2]);
-  rect(67,39,346,9,p[3]);rect(79,31,322,7,p[3]);rect(99,53,282,4,p[3]);
-  rect(82,48,316,3,p[4]);rect(91,56,5,7,p[4]);rect(384,56,5,7,p[4]);
-  rect(205,77,70,80,'#0a0b12');rect(211,83,58,48,p[4]);rect(215,87,50,40,'#11111a');
-  ctx.save();ctx.fillStyle=p[4];ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('DAK',240,112);ctx.restore();
-  [46,426].forEach(x=>{glow(x+3,92,22,p[4],.18);rect(x,84,8,17,p[4]);rect(x-2,81,12,3,p[3]);rect(x-2,101,12,3,p[3]);rect(x+2,88,2,8,'#fff0b8');});
-  [[27,91],[452,89]].forEach(([x,y],index)=>{
-   rect(x-3,y+8,6,63,'#171326');rect(x-22,y+24,42,4,'#171326');
-   [[0,0],[8,-5],[-9,-6],[17,3],[-17,4],[0,10],[10,12],[-10,13]].forEach(([dx,dy])=>rect(x+dx-3,y+dy-3,7,7,p[3]));
-   rect(x+(index?7:-8),y+1,3,3,p[4]);
-  });
-  for(let i=0;i<18;i++){const x=(i*71+Math.floor(game.frame*(.12+(i%3)*.035)))%480;const y=(i*29+Math.floor(game.frame*(.08+(i%4)*.02)))%165;rect(x,y,2,2,p[3]);}
- }else if(id==='16-bit-rooftop'){
-  // Warm sunset bands, chunky water tower, HVAC blocks and rooftop vents.
-  const sunset=ctx.createLinearGradient(0,20,0,155);sunset.addColorStop(0,'#31244c');sunset.addColorStop(.55,'#9c5967');sunset.addColorStop(1,'#df9860');
-  ctx.fillStyle=sunset;ctx.fillRect(0,30,480,124);
-  rect(45,70,390,72,'#32264d');rect(62,86,356,56,'#4b315d');
-  glow(378,53,23,'#f4d06b',.14);rect(366,42,24,22,'#f5d16a');
-  rect(68,48,64,36,'#1c1b30');rect(76,42,48,10,'#6c5066');rect(81,32,38,10,'#5e566b');
-  rect(228,86,75,61,'#191b2d');rect(237,94,57,50,'#435067');rect(246,101,38,35,'#19213b');
-  rect(16,131,88,27,'#2c2940');rect(372,128,92,30,'#27253a');
-  for(let x=0;x<480;x+=48){rect(x,149,24,3,p[3]);}
- }else if(id==='metro-depot'){
-  // Underground tube tunnel, parked train, rails and signal beacons.
-  rect(0,66,480,94,'#111a24');
-  ctx.strokeStyle='#566575';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,150);ctx.lineTo(-20,108);ctx.quadraticCurveTo(240,-10,500,108);ctx.lineTo(500,150);ctx.stroke();
-  rect(36,99,408,59,'#303c49');rect(45,108,390,45,'#1b2937');
-  for(let x=55;x<430;x+=46){rect(x,112,34,26,'#43515e');rect(x+4,116,26,18,p[3]);rect(x+6,119,22,12,'#15202a');}
-  line(0,158,480,158,p[4],3);line(0,167,480,167,'#92918a',2);
-  for(let x=12;x<480;x+=36){line(x,168,x+18,178,'#66737c',1);}
-  [30,448].forEach(x=>{glow(x,79,17,p[3],.16);rect(x-3,70,6,17,p[3]);rect(x-1,74,2,7,'#ff6f66');});
- }
- // The two concept studies remain in the world as distant, non-playable set dressing.
- ctx.save();ctx.globalAlpha=.52;
- if(['factory-yard','night-bridge','underground-ring','metro-depot'].includes(id)){
-  ctx.translate(240,111);ctx.fillStyle='#080b12';ctx.strokeStyle=p[3];ctx.lineWidth=2;
-  const shards=[[-28,-34,-16,-53,-4,-36],[-6,-48,8,-64,19,-43],[17,-28,34,-43,31,-18],[-33,-8,-48,-23,-36,7],[0,-7,13,-28,25,-4]];
-  shards.forEach(points=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill();ctx.stroke();});
-  line(-0,-62,0,19,p[4],1);
- }else{
-  ctx.translate(240,111);ctx.strokeStyle=p[3];ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,46,16,-.25,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle=p[4];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,29,10,.55,0,Math.PI*2);ctx.stroke();
-  [[-36,-5],[25,-14],[8,19]].forEach(([x,y])=>{ctx.fillStyle=p[3];ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+5,y);ctx.lineTo(x,y+6);ctx.lineTo(x-5,y);ctx.closePath();ctx.fill();});
- }
- ctx.restore();
- // A restrained atmospheric pass and a common readable combat floor.
- ctx.save();ctx.globalAlpha=.12;ctx.fillStyle=p[3];ctx.fillRect(236,0,8,174);ctx.restore();
- rect(0,178,480,92,'#141721');rect(0,178,480,2,p[2]);
- rect(0,184,480,3,'#1b202a');
- for(let y=194;y<270;y+=13){ctx.save();ctx.globalAlpha=.5;rect(0,y,480,1,'#080b11');ctx.restore();}
- for(let x=0;x<480;x+=48){rect(x,180,1,90,'#343642');}
- if(['night-bridge','harbor-crane','neon-dock'].includes(id)){
-  ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=p[3];
-  for(let x=22;x<472;x+=29){rect(x,181,3,50+(x%4)*12,p[3]);}
-  ctx.globalAlpha=.13;ctx.fillStyle=p[4];for(let x=46;x<452;x+=47)rect(x,188,2,42,p[4]);
-  ctx.restore();
- }
- // Scattered floor glints and stage-specific edge markings.
- for(let i=0;i<22;i++){const x=(i*61+game.frame*.22)%480;const y=185+(i*17%78);if(i%3===0)rect(x,y,3,1,p[3]);}
- if(id==='factory-yard'||id==='underground-ring'){for(let x=4;x<480;x+=30){rect(x,264,14,3,p[4]);rect(x+14,264,14,3,'#171b23');}}
- if(id==='arcade-hall'||id==='16-bit-rooftop'){for(let x=0;x<480;x+=24){line(x,180,x+18,270,'#373147',1);}}
- rect(0,263,480,7,'#080a10');
- // Tiny scene callout: the selector and fight share the same finished art direction.
- ctx.save();ctx.font='bold 6px monospace';ctx.textAlign='left';ctx.fillStyle='#f4f6f9';ctx.globalAlpha=.55;
- ctx.fillText((game.arena?.name_en||'NEON DOCK').toUpperCase(),8,174);ctx.restore();
+ const id=game.arena?.id||'last-ray',p=palette[id]||palette['last-ray'];
+ ctx.fillStyle=p[0];ctx.fillRect(0,0,480,270);ctx.fillStyle=p[1];ctx.fillRect(0,94,480,104);
+ ctx.fillStyle=p[2];for(let i=0;i<15;i++){const x=i*34-5,w=20+i*17%18,h=42+i*29%58;ctx.fillRect(x,138-h,w,h);ctx.fillStyle=p[0];for(let y=145-h;y<136;y+=10)for(let xx=x+4;xx<x+w-3;xx+=8)ctx.fillRect(xx,y,3,4);ctx.fillStyle=p[2];}
+ if(id==='suburb-zero'){ctx.fillStyle='#111421';ctx.fillRect(28,56,96,104);ctx.fillRect(348,68,88,92);ctx.fillStyle=p[3];ctx.fillRect(65,73,3,72);ctx.fillRect(106,73,3,72);ctx.strokeStyle=p[4];ctx.beginPath();ctx.moveTo(87,84);ctx.lineTo(81,120);ctx.lineTo(95,120);ctx.stroke();}
+ else if(id==='market-district'){for(let i=0;i<5;i++){let x=18+i*94;ctx.fillStyle=i%2?p[3]:p[4];ctx.fillRect(x,82,78,9);ctx.fillStyle='#211a24';ctx.fillRect(x+5,91,68,56);ctx.fillStyle=p[2];ctx.fillRect(x+12,104,13,10);ctx.fillRect(x+32,107,10,8);ctx.fillRect(x+49,101,13,12);}}
+ else if(id==='factory-halt'){ctx.fillStyle='#11131c';ctx.fillRect(34,75,60,83);ctx.fillRect(112,52,72,106);ctx.fillRect(354,68,90,90);ctx.fillStyle=p[3];ctx.fillRect(52,45,10,30);ctx.fillRect(132,23,13,29);ctx.fillRect(398,40,11,28);for(let i=0;i<6;i++){ctx.fillStyle=p[4];ctx.fillRect(102+i*42,56+(i%3)*19,3,3);}}
+ else if(id==='railway-end'){ctx.fillStyle='#0e1522';ctx.fillRect(0,112,480,47);ctx.fillStyle=p[2];ctx.fillRect(34,92,132,49);ctx.fillRect(166,103,108,38);ctx.fillStyle=p[3];for(let i=0;i<4;i++)ctx.fillRect(50+i*32,100,21,14);ctx.strokeStyle=p[4];ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,67);ctx.lineTo(450,67);ctx.moveTo(52,67);ctx.lineTo(52,110);ctx.moveTo(420,67);ctx.lineTo(420,110);ctx.stroke();}
+ else if(id==='river-freeze'){ctx.fillStyle='#182a45';ctx.fillRect(0,108,480,51);ctx.strokeStyle=p[3];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,106);ctx.quadraticCurveTo(120,67,240,106);ctx.quadraticCurveTo(360,145,480,106);ctx.stroke();ctx.fillStyle=p[4];ctx.beginPath();ctx.moveTo(95,144);ctx.lineTo(133,116);ctx.lineTo(163,146);ctx.closePath();ctx.fill();}
+ else if(id==='museum-of-time'){for(let i=0;i<7;i++){let x=27+i*70;ctx.fillStyle='#282630';ctx.fillRect(x,64,22,94);ctx.fillStyle=p[2];ctx.fillRect(x-4,60,30,8);}ctx.fillStyle=p[3];ctx.fillRect(210,69,60,6);ctx.fillRect(220,75,40,63);ctx.strokeStyle=p[4];ctx.beginPath();ctx.moveTo(230,83);ctx.lineTo(250,111);ctx.lineTo(230,130);ctx.stroke();}
+ else if(id==='tv-tower'){ctx.fillStyle='#131126';ctx.fillRect(219,41,42,118);ctx.fillStyle=p[3];ctx.fillRect(237,20,7,21);ctx.strokeStyle=p[4];for(let r=34;r<=92;r+=29){ctx.beginPath();ctx.arc(240,67,r,Math.PI*1.12,Math.PI*1.88);ctx.stroke();}}
+ else if(id==='archive-404'){for(let i=0;i<8;i++){let x=15+i*58;ctx.fillStyle='#14262a';ctx.fillRect(x,69,44,89);ctx.fillStyle=p[2];for(let y=79;y<148;y+=13)ctx.fillRect(x+5,y,34,3);}ctx.fillStyle='#220f17';ctx.fillRect(185,81,110,43);ctx.strokeStyle=p[3];ctx.strokeRect(185,81,110,43);ctx.fillStyle=p[4];ctx.font='bold 20px monospace';ctx.textAlign='center';ctx.fillText('404',240,110);}
+ else if(id==='sleeping-city'){ctx.fillStyle='#101726';ctx.fillRect(0,104,480,55);ctx.fillStyle=p[2];ctx.fillRect(47,94,112,58);ctx.fillRect(319,89,112,63);ctx.fillStyle=p[3];for(let i=0;i<6;i++)ctx.fillRect(60+i*15,108,5,7);ctx.fillStyle='#151d2b';ctx.fillRect(17,150,116,20);}
+ else if(id==='mirror-zone'){for(let i=0;i<5;i++){let x=27+i*93;ctx.fillStyle='#151529';ctx.fillRect(x,63,58,95);ctx.strokeStyle=p[3];ctx.lineWidth=3;ctx.strokeRect(x,63,58,95);ctx.strokeStyle=p[4];ctx.beginPath();ctx.moveTo(x+8,146);ctx.lineTo(x+47,76);ctx.stroke();}}
+ else if(id==='memory-plant'){for(let i=0;i<5;i++){let x=32+i*96;ctx.fillStyle='#092b2d';ctx.fillRect(x,55,48,103);ctx.strokeStyle=p[3];ctx.strokeRect(x,55,48,103);ctx.fillStyle='#4bd6b1';ctx.globalAlpha=.27;ctx.fillRect(x+5,65,38,85);ctx.globalAlpha=1;ctx.fillStyle=p[4];ctx.fillRect(x+19,78,10,33);}}
+ else if(id==='final-block'){ctx.fillStyle='#20131d';ctx.fillRect(0,93,480,66);ctx.fillStyle=p[2];ctx.fillRect(34,81,72,78);ctx.fillRect(115,104,51,55);ctx.fillRect(315,90,64,69);ctx.fillRect(389,72,58,87);ctx.fillStyle=p[3];ctx.beginPath();ctx.arc(240,65,31,0,Math.PI*2);ctx.fill();ctx.fillStyle='#251321';ctx.beginPath();ctx.arc(240,65,23,0,Math.PI*2);ctx.fill();}
+ else {ctx.fillStyle='#21111c';ctx.fillRect(0,112,480,47);ctx.fillStyle=p[2];for(let i=0;i<7;i++){let x=22+i*72;ctx.fillRect(x,32+(i%2)*12,9,127);ctx.fillRect(x-8,30+(i%2)*12,25,7);}ctx.fillStyle=p[3];ctx.beginPath();ctx.arc(240,62,56,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1b0b13';ctx.beginPath();ctx.arc(240,62,44,0,Math.PI*2);ctx.fill();}
+ // Frozen background details: stage art never animates during the duel.
+ ctx.fillStyle=p[3];ctx.fillRect(0,156,480,2);ctx.fillStyle='#141721';ctx.fillRect(0,178,480,92);ctx.fillStyle=p[2];ctx.fillRect(0,178,480,2);
+ for(let y=194;y<270;y+=13){ctx.fillStyle='#080b11';ctx.globalAlpha=.5;ctx.fillRect(0,y,480,1);ctx.globalAlpha=1;}
+ for(let x=0;x<480;x+=48){ctx.fillStyle='#343642';ctx.fillRect(x,180,1,90);}
+ ctx.fillStyle=p[3];ctx.globalAlpha=.2;ctx.fillRect(0,205,480,2);ctx.globalAlpha=1;ctx.fillStyle='#080a10';ctx.fillRect(0,263,480,7);
 }
 
 function frameFor(p){
@@ -977,6 +843,7 @@ $('close-archive').addEventListener('click',()=>{$('technique-archive').classLis
 $('debug').addEventListener('click',()=>{game.debug=!game.debug;$('debug').setAttribute('aria-pressed',String(game.debug));});
 $('shake').addEventListener('click',()=>{game.shake=!game.shake;$('shake').setAttribute('aria-pressed',String(game.shake));$('shake').textContent='SHAKE '+(game.shake?'ON':'OFF');});
 $('flash').addEventListener('click',()=>{game.flash=!game.flash;$('flash').setAttribute('aria-pressed',String(game.flash));$('flash').textContent='FLASH '+(game.flash?'ON':'OFF');});
+
 ctx.fillStyle='#0b0d13';ctx.fillRect(0,0,480,270);ctx.fillStyle='#f4f6f9';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('LOADING POTREBY',240,138);
 registerOfflineHost();
 boot();
