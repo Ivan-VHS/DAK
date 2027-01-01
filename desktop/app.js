@@ -1,5 +1,4 @@
 import * as ExperienceShell from "./experience-shell.js";
-import * as AgentTrustCenter from "./agent-trust-center.mjs";
 
 (() => {
   const shell = document.getElementById('shell');
@@ -21,7 +20,6 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
   const ownerStorageKey = "dak.local-owner.v1";
   let stateRevision = 0;
   let activeApp = "Обзор";
-  let agentTrustCenterDispose = null;
   let activeIntentPlan = null;
   let brightnessStart = null;
 
@@ -444,8 +442,6 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
   function openApp(name, description) {
     activeApp = name === "Обзор" ? "Обзор" : name;
     stateRevision += 1;
-    unmountSystemIntelligence();
-    unmountAgentTrustCenter();
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
@@ -469,12 +465,10 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
       : isWardrobe ? 'Moi'
       : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DuckOS Newsroom · live RSS/Atom'
-      : (isPomni
-        ? 'Pomni · local notes and tasks'
-        : (coreServiceApps.has(name)
-          ? 'DuckOS Core Services · пользовательский прототип'
-          : 'Приложение DuckOS'));
+      ? 'DAK Newsroom · live RSS/Atom'
+      : (coreServiceApps.has(name)
+        ? 'DAK Core Services · пользовательский прототип'
+        : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -487,8 +481,6 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
     renderEphemeralActions(name);
-    if (isSystemIntelligence) mountSystemIntelligence();
-    if (isAgentTrustCenter) mountAgentTrustCenter();
 
     document.querySelectorAll('.nav-item').forEach((item) => {
       item.classList.toggle('active', item.dataset.app === name);
@@ -857,26 +849,18 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
     button.addEventListener('click', () => {
       const setting = button.dataset.toggle;
       const enabled = button.getAttribute('aria-pressed') !== 'true';
-
-      if (setting === 'dark') {
-        setTheme(enabled ? 'dark' : 'light');
-      } else if (setting === 'motion') {
-        if (window.DAKShellUX && typeof window.DAKShellUX.setReducedMotion === 'function') {
-          window.DAKShellUX.setReducedMotion(enabled);
-        } else {
+      recordViewChange("Настройка " + setting, () => {
+        if (setting === 'dark') {
+          setTheme(enabled ? 'dark' : 'light');
+        } else if (setting === 'motion') {
           shell.dataset.reducedMotion = String(enabled);
-        }
-        button.classList.toggle('selected', enabled);
-        button.setAttribute('aria-pressed', String(enabled));
-        showToast(enabled ? 'Уменьшение анимации включено.' : 'Обычная анимация включена.');
-      } else {
-        button.classList.toggle('selected', enabled);
-        button.setAttribute('aria-pressed', String(enabled));
-        const note = button.querySelector('small');
-        if (note) {
-          const label = setting === 'wifi' ? 'Wi-Fi' : 'Bluetooth';
-          note.textContent = enabled ? 'Включён' : 'Выключен';
-          showToast(label + ': ' + (enabled ? 'включён' : 'выключен') + ' в демонстрации.');
+          button.classList.toggle('selected', enabled);
+          button.setAttribute('aria-pressed', String(enabled));
+        } else {
+          button.classList.toggle('selected', enabled);
+          button.setAttribute('aria-pressed', String(enabled));
+          const note = button.querySelector('small');
+          if (note) note.textContent = enabled ? 'Включён' : 'Выключен';
         }
       });
       if (setting === "motion") {
@@ -975,23 +959,6 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
 
   updateClock();
   window.setInterval(updateClock, 15000);
-  filterCommands('');
-  installFileWorkbench();
-
-  // Local-only wallpaper preference. The accepted IDs come from this shell's catalogue.
-  const wallpaperPicker=document.getElementById('wallpaperSelect');
-  if(wallpaperPicker&&shell){
-    const wallpaperKey='dak.mora.wallpaper.v1';
-    const allowedWallpapers=new Set(Array.from(wallpaperPicker.options,option=>option.value));
-    const applyWallpaper=(value,persist)=>{
-      if(!allowedWallpapers.has(value))return;
-      shell.dataset.wallpaper=value;wallpaperPicker.value=value;
-      if(persist){try{localStorage.setItem(wallpaperKey,value)}catch(_){showToast('Обои применены только на эту сессию.')}}
-    };
-    let savedWallpaper='quiet-orbit';
-    try{const stored=localStorage.getItem(wallpaperKey);if(stored&&allowedWallpapers.has(stored))savedWallpaper=stored}catch(_){}
-    applyWallpaper(savedWallpaper,false);
-    wallpaperPicker.addEventListener('change',()=>applyWallpaper(wallpaperPicker.value,true));
-  }
-
+  filterCommands("");
+  refreshJournalControls();
 })();
