@@ -9,7 +9,7 @@ const suiteRegistry = readJson("src/mora/application-suites.v1.json");
 const mobileText = readFileSync("src/mobile-dak/catalog/mobile-app-catalog.v1.json", "utf8");
 const androidText = readFileSync("src/mobile-dak/android/app/src/main/assets/mobile-app-catalog.v1.json", "utf8");
 const mobile = JSON.parse(mobileText);
-const reaperManifest = readJson("source-portfolio/Reaper/reaper/apps/manifest.json");
+const reaperManifest = readJson("config/source-portfolio/Reaper/reaper/apps/manifest.json");
 
 const suiteById = new Map(suiteRegistry.suites.map((suite) => [suite.id, suite]));
 const routeById = new Map(suiteRegistry.legacy_aliases.map((route) => [route.legacy_id, route]));
