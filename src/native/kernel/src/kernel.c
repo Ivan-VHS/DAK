@@ -271,7 +271,7 @@ static void initialize_desktop_state(void)
         }
     }
 
-    if (!duck_desktop_bootstrap_init(width, height)) {
+    if (!dak_desktop_bootstrap_init(width, height)) {
         serial_write("[desktop-core] state initialization failed\n");
         return;
     }
@@ -289,7 +289,7 @@ static void initialize_desktop_state(void)
             fb->height <= 16384U && fb->pitch <= UINT32_MAX &&
             fb->red_mask_size <= 8U && fb->green_mask_size <= 8U &&
             fb->blue_mask_size <= 8U) {
-            const DuckDesktopFramebuffer surface = {
+            const DakDesktopFramebuffer surface = {
                 (volatile uint32_t *)fb->address,
                 (uint32_t)fb->width,
                 (uint32_t)fb->height,
@@ -301,7 +301,7 @@ static void initialize_desktop_state(void)
                 fb->blue_mask_size,
                 fb->blue_mask_shift
             };
-            if (duck_desktop_bootstrap_render(&surface)) {
+            if (dak_desktop_bootstrap_render(&surface)) {
                 serial_write("[mora] kernel framebuffer shell rendered; input=pending userspace=pending\n");
             } else {
                 serial_write("[mora] framebuffer shell render rejected\n");
