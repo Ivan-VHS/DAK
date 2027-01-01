@@ -1,6 +1,8 @@
 #pragma once
 
+#include <QColor>
 #include <QFrame>
+#include <QGraphicsDropShadowEffect>
 #include <QLabel>
 #include <QPushButton>
 #include <QScrollArea>
@@ -40,6 +42,12 @@ inline QFrame *makePanel(const QString &title, QWidget *parent)
 {
     auto *panel = new QFrame(parent);
     panel->setObjectName(QStringLiteral("blacklinePanel"));
+    panel->setAttribute(Qt::WA_StyledBackground, true);
+    auto *shadow = new QGraphicsDropShadowEffect(panel);
+    shadow->setBlurRadius(24.0);
+    shadow->setOffset(0.0, 8.0);
+    shadow->setColor(QColor(0, 0, 0, 150));
+    panel->setGraphicsEffect(shadow);
     auto *layout = new QVBoxLayout(panel);
     layout->setContentsMargins(16, 14, 16, 14);
     layout->setSpacing(10);

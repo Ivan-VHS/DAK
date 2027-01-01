@@ -77,8 +77,15 @@ BlacklineShellWindow::BlacklineShellWindow(
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
+        const QDateTime now = QDateTime::currentDateTime();
         if (clock_ != nullptr) {
-            clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
+            clock_->setText(now.toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
+        }
+        if (auto *homeClock = findChild<QLabel *>(QStringLiteral("homeClock"))) {
+            homeClock->setText(now.toString(QStringLiteral("HH:mm")));
+        }
+        if (auto *homeDate = findChild<QLabel *>(QStringLiteral("homeDate"))) {
+            homeDate->setText(now.toString(QStringLiteral("dddd  ·  dd MMMM yyyy")));
         }
         refreshSystemFacts();
     });
@@ -250,9 +257,15 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
-        && pages_->widget(4) != nullptr
-        && pages_->widget(4)->objectName() == QStringLiteral("systemIntelligencePage")
-        && findChild<QPushButton *>(QStringLiteral("systemIntelligenceShortcut")) != nullptr;
+        && systemAtlas_ != nullptr
+        && systemAtlas_->isValid()
+        && findChild<QScrollArea *>(QStringLiteral("moraHomePage")) != nullptr
+        && findChild<QLabel *>(QStringLiteral("homeClock")) != nullptr
+        && findChild<QWidget *>(QStringLiteral("homeQuickLaunch")) != nullptr
+        && findChild<QWidget *>(QStringLiteral("homeSessionPanel")) != nullptr
+        && findChild<QLabel *>(QStringLiteral("homeKernelBoundary")) != nullptr
+        && findChild<QWidget *>(QStringLiteral("homeSystemPanel")) != nullptr
+        && findChild<QWidget *>(QStringLiteral("homeWorkspacePanel")) != nullptr;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
@@ -367,11 +380,12 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     }
 
     QString stylesheet = QStringLiteral(
-        "QMainWindow, QWidget#blacklineRoot { background:%1; color:%2; }"
+        "QMainWindow { background:%1; }"
+        "QWidget#blacklineRoot { background:%3; background:qradialgradient(cx:0.50 cy:0.16 radius:1.15, fx:0.50 fy:0.16, stop:0 #1A1E21, stop:0.42 #0B0E10, stop:1 #050607); color:%2; }"
         "QWidget { color:%2; font-size:%12px; }"
-        "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:%3; border:1px solid %4; border-radius:12px; }"
-        "QFrame#blacklinePanel { background:%3; border:1px solid %4; border-radius:12px; }"
-        "QFrame#blacklinePanel:hover { border-color:%5; }"
+        "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:%3; background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,25), stop:0.26 rgba(255,255,255,12), stop:1 rgba(17,20,23,224)); border:1px solid %4; border-top:1px solid rgba(255,230,0,58); border-radius:17px; }"
+        "QFrame#blacklinePanel { background:%3; background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,22), stop:0.24 rgba(255,255,255,10), stop:1 rgba(18,21,24,220)); border:1px solid %4; border-top:1px solid rgba(255,255,255,64); border-radius:18px; }"
+        "QFrame#blacklinePanel:hover { border-color:rgba(255,230,0,92); }"
         "QLabel#brandMark { color:%5; font-size:25px; font-weight:900; letter-spacing:1px; }"
         "QLabel#pageHeading { color:%2; font-size:29px; font-weight:900; letter-spacing:1px; }"
         "QLabel#heroClock { color:%2; font-size:84px; font-weight:900; }"
@@ -381,24 +395,41 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         "QLabel#mutedText, QLabel#statusLabel, QLabel#workspaceStatus { color:%6; }"
         "QLabel#topbarTitle { color:%2; font-size:16px; font-weight:900; letter-spacing:2px; }"
         "QLabel#clockLabel { color:%6; font-size:12px; font-weight:700; }"
-        "QLabel#projectLine { color:%2; border-bottom:1px solid %4; padding:8px; }"
-        "QPushButton#navButton { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:9px; text-align:left; font-weight:700; }"
-        "QPushButton#navButton:hover { border-color:%5; }"
-        "QPushButton#navButton:checked { background:%5; color:%8; border-color:%5; }"
-        "QPushButton#primaryAction { background:%5; color:%8; border:1px solid %5; border-radius:8px; padding:9px 14px; font-weight:900; }"
-        "QPushButton#secondaryAction { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:9px 14px; font-weight:700; }"
+        "QLabel#projectLine { color:%2; border-bottom:1px solid rgba(255,255,255,32); padding:8px; }"
+        "QPushButton#navButton { background:rgba(255,255,255,9); color:%2; border:1px solid rgba(255,255,255,28); border-radius:11px; padding:9px; min-height:44px; text-align:left; font-weight:700; }"
+        "QPushButton#navButton:hover { background:rgba(255,255,255,22); border-color:rgba(255,230,0,90); }"
+        "QPushButton#navButton:checked { background:rgba(255,230,0,36); color:%2; border:1px solid rgba(255,230,0,160); border-left:3px solid %5; }"
+        "QPushButton#primaryAction { background:qlineargradient(x1:0 y1:0 x2:0 y2:1, stop:0 #FFF06A, stop:1 %5); color:%8; border:1px solid rgba(255,245,150,190); border-radius:11px; padding:9px 14px; font-weight:900; }"
+        "QPushButton#secondaryAction { background:rgba(255,255,255,12); color:%2; border:1px solid rgba(255,255,255,38); border-radius:11px; padding:9px 14px; font-weight:700; }"
         "QPushButton:hover { border-color:%9; }"
-        "QLineEdit, QComboBox, QListWidget, QPlainTextEdit { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:8px; selection-background-color:%5; selection-color:%8; }"
+        "QPushButton:focus { border:2px solid %9; }"
+        "QLineEdit, QComboBox, QListWidget, QPlainTextEdit { background:rgba(12,15,17,218); color:%2; border:1px solid rgba(255,255,255,42); border-radius:10px; padding:8px; selection-background-color:%5; selection-color:%8; }"
         "QPlainTextEdit#terminalOutput { background:%10; color:%11; font-family:Consolas, 'Cascadia Mono', monospace; font-size:14px; }"
         "QScrollArea { border:0; background:transparent; }"
         "QCheckBox { spacing:10px; padding:8px; }"
         "QCheckBox::indicator { width:18px; height:18px; }"
         "QComboBox QAbstractItemView { background:%7; color:%2; selection-background-color:%5; selection-color:%8; }"
-        "QFrame#blacklineSidebar[sidebarStyle=\"2\"] { border-right:3px solid %5; border-radius:4px; }"
-        "QFrame#blacklineSidebar[sidebarStyle=\"5\"] { border-left:3px solid %5; border-radius:2px; }"
-        "QFrame#blacklineDock[dockStyle=\"2\"] { border-radius:22px; margin-left:40px; margin-right:40px; }"
-        "QFrame#blacklineDock[dockStyle=\"3\"] { border-top:2px solid %5; border-radius:3px; }"
-        "QFrame#blacklineDock[dockStyle=\"7\"] { border-bottom:3px solid %5; border-radius:3px; }"
+        "QFrame#homeHero { background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,230,0,34), stop:0.18 rgba(255,255,255,20), stop:1 rgba(12,15,17,224)); border:1px solid rgba(255,230,0,102); border-radius:22px; }"
+        "QFrame#homeSessionPanel { background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,18), stop:1 rgba(12,15,17,232)); border:1px solid rgba(255,255,255,46); border-radius:20px; }"
+        "QFrame#homeQuickCard { background:qlineargradient(x1:0 y1:0 x2:0 y2:1, stop:0 rgba(255,255,255,19), stop:1 rgba(10,12,14,205)); border:1px solid rgba(255,255,255,34); border-radius:13px; }"
+        "QFrame#homeQuickCard:hover { border-color:rgba(255,230,0,108); background:rgba(255,255,255,20); }"
+        "QLabel#homeTitle { color:%2; font-size:27px; font-weight:900; letter-spacing:0.4px; }"
+        "QLabel#homeSubtitle, QLabel#homeHeroDescription, QLabel#homeSessionDetail, QLabel#homeMuted { color:%6; font-size:12px; }"
+        "QLabel#homeClock { color:%2; font-size:58px; font-weight:900; letter-spacing:-2px; }"
+        "QLabel#homeDate { color:%6; font-size:11px; font-weight:700; }"
+        "QLabel#homeHeroHeading { color:%2; font-size:21px; font-weight:850; }"
+        "QLabel#homeSessionState { color:%5; font-size:12px; font-weight:900; }"
+        "QLabel#homeKernelBoundary { color:%5; background:rgba(255,230,0,16); border:1px solid rgba(255,230,0,70); border-radius:10px; padding:10px; font-size:11px; font-weight:900; }"
+        "QLabel#homeQuickName { color:%2; font-size:15px; font-weight:850; }"
+        "QLabel#homeQuickState, QLabel#homeMetricSource { color:%5; font-size:10px; font-weight:800; letter-spacing:0.6px; }"
+        "QLabel#homeQuickDescription { color:%6; font-size:11px; }"
+        "QLabel#homeMetricOs, QLabel#homeMetricArchitecture, QLabel#homeMetricCpu, QLabel#homeMetricStorage { color:%2; background:rgba(255,255,255,9); border:1px solid rgba(255,255,255,24); border-radius:9px; padding:8px; font-size:11px; font-weight:700; }"
+        "QLabel#homeProviderNote { color:%6; font-size:10px; }"
+        "QLabel#homeCatalogSummary { color:%5; font-size:10px; font-weight:850; }"
+        "QPushButton#homeCommandButton, QPushButton#homeOpenCatalog, QPushButton#homeQuickOpen { min-height:44px; background:qlineargradient(x1:0 y1:0 x2:0 y2:1, stop:0 #FFF06A, stop:1 %5); color:%8; border:1px solid rgba(255,245,150,190); border-radius:11px; padding:9px 14px; font-weight:900; }"
+        "QPushButton#homeAllAppsButton { min-height:44px; background:rgba(255,255,255,12); color:%2; border:1px solid rgba(255,255,255,38); border-radius:11px; padding:9px 14px; font-weight:700; }"
+        "QPushButton#homeWorkspaceButton { min-height:48px; background:rgba(255,255,255,10); border:1px solid rgba(255,255,255,34); border-radius:11px; font-weight:850; }"
+        "QPushButton#homeWorkspaceButton[active=\"true\"] { background:rgba(255,230,0,36); border-color:rgba(255,230,0,145); color:%2; }"
         "QWidget#blacklineRoot[profileLayout=\"3\"] QLabel#pageHeading { font-size:36px; letter-spacing:2px; }"
         "QWidget#blacklineRoot[profileLayout=\"4\"] QFrame#blacklinePanel { border-radius:2px; }"
         "QWidget#blacklineRoot[profileLayout=\"5\"] QFrame#blacklinePanel { border-radius:5px; }"
@@ -406,13 +437,11 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         "QWidget#blacklineRoot[profileLayout=\"7\"] QFrame#blacklinePanel { border-radius:3px; }"
         "QWidget#blacklineRoot[profileLayout=\"8\"] QPlainTextEdit#terminalOutput { border:2px solid %5; }"
         "QWidget#blacklineRoot[profileLayout=\"10\"] QFrame#blacklinePanel { border-left:3px solid %5; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"carbon\"] { background:#090A0B; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"midnight\"] { background:#070A12; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"amber\"] { background:#120E08; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"dawn\"] { background:#0F1116; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"day\"] { background:#0A1113; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"dusk\"] { background:#130E12; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"night\"] { background:#05070C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"carbon\"] { background:qradialgradient(cx:0.5 cy:0.2 radius:1.0, fx:0.5 fy:0.2, stop:0 #131719, stop:1 #050607); }"
+        "QWidget#blacklineRoot[wallpaperTone=\"midnight\"] { background:qradialgradient(cx:0.5 cy:0.1 radius:1.3, fx:0.5 fy:0.1, stop:0 #171B20, stop:1 #040506); }"
+        "QWidget#blacklineRoot[wallpaperTone=\"amber\"] { background:qradialgradient(cx:0.8 cy:0.1 radius:1.0, fx:0.8 fy:0.1, stop:0 rgba(255,230,0,22), stop:0.4 #0C0F10, stop:1 #050607); }"
+        "QWidget#blacklineRoot[wallpaperTone=\"dawn\"], QWidget#blacklineRoot[wallpaperTone=\"day\"] { background:qradialgradient(cx:0.5 cy:0.0 radius:1.3, fx:0.5 fy:0.0, stop:0 #1A1D1E, stop:1 #050607); }"
+        "QWidget#blacklineRoot[wallpaperTone=\"dusk\"], QWidget#blacklineRoot[wallpaperTone=\"night\"] { background:qradialgradient(cx:0.8 cy:0.1 radius:1.2, fx:0.8 fy:0.1, stop:0 #141619, stop:1 #050607); }"
     );
     stylesheet = stylesheet.arg(background).arg(resolvedText).arg(surface).arg(resolvedBorder)
         .arg(accent).arg(secondary).arg(raised).arg(onAccent).arg(focus)
