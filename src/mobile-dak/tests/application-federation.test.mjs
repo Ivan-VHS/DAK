@@ -72,7 +72,7 @@ test("HopeYouRise remains an engine integration, not a game application", () => 
 test("VentuSample is the exclusive audio/DSP production owner", () => {
   assert.equal(shellCatalog.audioDspOwner, "Ivan-VHS/VentuSample");
   const ventu = shellCatalog.repositoryPortfolio.find((repo) => repo.repository === shellCatalog.audioDspOwner);
-  assert.match(ventu.ownerRole, /Exclusive audio\/DSP owner/i);
+  assert.match(ventu.integrationRole, /Exclusive audio\/DSP owner/i);
   assert.ok(shellCatalog.runtimeGuarantees.some((rule) => /VentuSample is the exclusive audio\/DSP/i.test(rule)));
 });
 
