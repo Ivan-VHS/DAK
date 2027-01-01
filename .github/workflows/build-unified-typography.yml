@@ -1,0 +1,102 @@
+name: Build and publish unified 15-language typography
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/typography/**"
+      - ".github/workflows/build-unified-typography.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install licensed source font packages
+        run: |
+          sudo apt-get update
+          xargs -r sudo apt-get install -y < tools/typography/font-source-packages.txt
+
+      - name: Set up Python environment
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r tools/typography/requirements.txt
+
+      - name: Restore the compressed builder source
+        run: |
+          base64 -d tools/typography/build_multilingual_foundry.py.gz.b64 | gzip -dc > "$RUNNER_TEMP/build_multilingual_foundry.py"
+          python3 -m py_compile "$RUNNER_TEMP/build_multilingual_foundry.py"
+
+      - name: Build all 15 locale families
+        run: |
+          .venv/bin/python "$RUNNER_TEMP/build_multilingual_foundry.py" --output build/unified-15-language-foundry
+
+      - name: Add package tools and license-aware install metadata
+        run: |
+          mkdir -p build/unified-15-language-foundry/tools
+          cp tools/typography/install_fonts.py build/unified-15-language-foundry/tools/
+          cp tools/typography/requirements.txt build/unified-15-language-foundry/tools/
+          cp tools/typography/font-source-packages.txt build/unified-15-language-foundry/tools/
+          cp tools/typography/INSTALLATION.md build/unified-15-language-foundry/
+
+      - name: Verify the release package
+        run: |
+          .venv/bin/python build/unified-15-language-foundry/tools/install_fonts.py --package-dir build/unified-15-language-foundry
+          (cd build/unified-15-language-foundry && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          root = Path("build/unified-15-language-foundry")
+          archive = Path("build/unified-15-language-foundry.zip")
+          with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6, allowZip64=True) as out:
+              for item in sorted(root.rglob("*")):
+                  if item.is_file():
+                      out.write(item, item.relative_to(root.parent))
+          with ZipFile(archive) as check:
+              assert check.testzip() is None
+          print(f"release archive: {archive} ({archive.stat().st_size} bytes)")
+          PY
+
+      - name: Embed the verified package in DAK
+        run: |
+          .venv/bin/python build/unified-15-language-foundry/tools/install_fonts.py \
+            --package-dir build/unified-15-language-foundry \
+            --target assets/fonts/unified-15
+          .venv/bin/python assets/fonts/unified-15/tools/install_fonts.py --package-dir assets/fonts/unified-15
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/fonts/unified-15
+          if ! git diff --cached --quiet; then
+            git commit -m "build(typography): embed verified 15-language font package"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vhs-unified-15-language-foundry
+          path: build/unified-15-language-foundry.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish versioned GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vhs-typography-1.0.0
+          name: VHS Unified 15-Language Foundry 1.0.0
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          files: build/unified-15-language-foundry.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
