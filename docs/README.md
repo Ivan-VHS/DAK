@@ -73,12 +73,11 @@ The root [README](../README.md) is the system entry point. It separates the kern
 
 **Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
 
-
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native Duck host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
-- [Duck brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+- [DAK brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
 - [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
 ## Life Continuity Observatory (LCO)
@@ -116,13 +115,6 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Architecture Decision Records](adr/README.md) — accepted architectural decisions.
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
-
-## Engineering system
-
-- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — SSOT, file hygiene and verification.
-- [Architecture Decision Records](adr/README.md) — accepted ownership decisions.
-- [Mathematical invariant index](../math/README.md) — selective algorithm-to-code references.
-- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module boundaries and migration gates.
 
 ## Current maturity boundary
 
