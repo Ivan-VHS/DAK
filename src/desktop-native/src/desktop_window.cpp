@@ -404,7 +404,7 @@ void DesktopWindow::buildUi()
     brandMark->setFixedWidth(24);
     auto *brandName = new QLabel(QStringLiteral("MORA"), topBar);
     brandName->setObjectName(QStringLiteral("brandName"));
-    auto *contextLabel = new QLabel(QStringLiteral("DUCK DESKTOP"), topBar);
+    auto *contextLabel = new QLabel(QStringLiteral("DAK DESKTOP"), topBar);
     contextLabel->setObjectName(QStringLiteral("mutedText"));
     topLayout->addWidget(brandMark);
     topLayout->addWidget(brandName);
@@ -678,7 +678,7 @@ void DesktopWindow::buildUi()
     workspaceHeading_ = new QLabel(QStringLiteral("Добро пожаловать домой"), canvas);
     workspaceHeading_->setObjectName(QStringLiteral("workspaceHeading"));
     auto *subtitle = new QLabel(
-        QStringLiteral("Приложения, инструменты и рабочие пространства Duck — в одном месте."),
+        QStringLiteral("Приложения, инструменты и рабочие пространства DAK — в одном месте."),
         canvas);
     subtitle->setObjectName(QStringLiteral("mutedText"));
     subtitle->setWordWrap(true);
@@ -867,7 +867,7 @@ void DesktopWindow::buildUi()
     auto *sessionLayout = qobject_cast<QVBoxLayout *>(sessionCard->layout());
     sessionLayout->addWidget(makeEyebrow(QStringLiteral("СЕССИЯ"), sessionCard));
     auto *sessionNote = new QLabel(
-        QStringLiteral("Qt 6 · отдельное host-приложение. Ядро Duck пока не запускает эту оболочку как compositor-session."),
+        QStringLiteral("Qt 6 · отдельное host-приложение. Ядро DAK пока не запускает эту оболочку как compositor-session."),
         sessionCard);
     sessionNote->setObjectName(QStringLiteral("mutedText"));
     sessionNote->setWordWrap(true);
@@ -903,8 +903,8 @@ void DesktopWindow::buildUi()
     auto *dockStart = new QPushButton(QStringLiteral("◈"), dock);
     dockStart->setObjectName(QStringLiteral("startButton"));
     dockStart->setFixedSize(44, 42);
-    dockStart->setToolTip(QStringLiteral("Меню Duck"));
-    dockStart->setAccessibleName(QStringLiteral("Меню приложений Duck"));
+    dockStart->setToolTip(QStringLiteral("Меню DAK"));
+    dockStart->setAccessibleName(QStringLiteral("Меню приложений DAK"));
     connect(dockStart, &QPushButton::clicked, this, [this] { showLauncher(); });
     dockLayout->addWidget(dockStart);
 
