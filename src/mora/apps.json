@@ -717,7 +717,7 @@
       "name": "DAK System Center",
       "category": "system",
       "glyph": "D",
-      "module_count": 15,
+      "module_count": 16,
       "entry": "suite://dak-system"
     },
     {
@@ -773,7 +773,7 @@
       "name": "DAK Play",
       "category": "gaming",
       "glyph": "⚔",
-      "module_count": 7,
+      "module_count": 9,
       "entry": "suite://dak-play"
     },
     {
@@ -1773,6 +1773,38 @@
       "source": "Ivan-VHS/Builder-UPT",
       "preserve_storage_key": "repo:builder-upt",
       "launchable_alias": true
+    },
+    {
+      "legacy_id": "repo:dak",
+      "suite_id": "dak-system",
+      "module_id": "repo:dak",
+      "kind": "repository-workbench",
+      "source": "Ivan-VHS/DAK",
+      "source_revision": "dadc4d0411353619b3a8781ffff28a0014d485d9",
+      "preserve_storage_key": "repo:dak",
+      "launchable_alias": false,
+      "owner_repository": "Ivan-VHS/DAK"
+    },
+    {
+      "legacy_id": "repo:hope-you-rise",
+      "suite_id": "dak-play",
+      "module_id": "repo:hope-you-rise",
+      "kind": "repository-workbench",
+      "source": "Ivan-VHS/HopeYouRise",
+      "source_revision": "3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0",
+      "preserve_storage_key": "repo:hope-you-rise",
+      "launchable_alias": false,
+      "owner_repository": "Ivan-VHS/HopeYouRise"
+    },
+    {
+      "legacy_id": "internal:entropy-relay",
+      "suite_id": "dak-play",
+      "module_id": "internal:entropy-relay",
+      "kind": "internal-game",
+      "source": "Ivan-VHS/DAK/projects/entropy-relay/",
+      "preserve_storage_key": "entropy-relay",
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/DAK"
     }
   ],
   "legacy_duplicate_descriptors": [
