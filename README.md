@@ -1,10 +1,11 @@
 <!-- DAK README · English · top-tier repository identity v1 -->
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="DAK editorial identity cover" width="100%" />
 <h1>DAK — Experimental x86_64 Operating System</h1>
 <p><strong>A traceable kernel foundation, native system contracts and the Mora desktop shell.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="DAK product identity banner" width="100%" />
 </div>
 
 ## Overview
@@ -287,6 +288,9 @@ Specify state transitions, idempotency, concurrency, cancellation and recovery. 
 
 </details>
 
+
 ---
 
-> 以稳固为基，以秩序为本。
+> “根基稳，则万用可立。”
+
+<sub>本项目箴言</sub>
