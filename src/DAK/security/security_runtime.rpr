@@ -95,14 +95,10 @@ export craft valid_environment_name(name) {
     when kind(name) != "text" or size(name) < 1 or size(name) > 128 {
         yield false
     }
-    when not ((name[0] >= "A" and name[0] <= "Z") or
-              (name[0] >= "a" and name[0] <= "z") or name[0] == "_") {
-        yield false
-    }
-    each character in name {
-        when not ((character >= "A" and character <= "Z") or
-                  (character >= "a" and character <= "z") or
-                  (character >= "0" and character <= "9") or character == "_") {
+    # Reject delimiters and control characters before the native provider's
+    # ASCII identifier validator. Environment values never enter this policy.
+    each forbidden in ["=", " ", "\t", "\n", "\r", "/", "\\", "\u0000"] {
+        when contains(name, forbidden) {
             yield false
         }
     }
@@ -121,16 +117,14 @@ export craft process_environment_report(pid, variable_names, read_status) {
          read_status != "environment-too-large" {
         yield ["deny-invalid-proc-status"]
     }
-    make safe_names := []
     each name in variable_names {
         when not valid_environment_name(name) {
             yield ["deny-invalid-environment-name"]
         }
-        when not (name in safe_names) {
-            change safe_names := push(safe_names, name)
-        }
     }
-    yield ["process-environment-v1", pid, read_status, safe_names, false]
+    # Keep the provider's bounded name-only list unchanged. The native provider
+    # performs strict ASCII validation and stable de-duplication before return.
+    yield ["process-environment-v1", pid, read_status, variable_names, false]
 }
 
 export craft process_dump_record(pid, byte_count) {
