@@ -297,7 +297,7 @@ DAK Shell переносит визуальный язык DAK на другие
 |---|---|---|
 | Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | Распаковать и запустить `dak-desktop.exe` |
 | Linux (Ubuntu/Fedora/Arch) | [dak-shell-linux-x64.tar.gz](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz) | Распаковать, установить Qt 6 runtime-зависимости и запустить `launch-dak-shell.sh` |
-| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | Распаковать приложение и переместить в Applications |
+| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | Переместите всю распакованную папку в Applications и откройте `.app` внутри; каталоги runtime Mora должны оставаться рядом. |
 | Android 12–14 | [dak-shell-android-universal-debug.apk](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk) | Установить preview APK и выбрать DAK Shell как приложение «Главный экран» |
 
 **Доступность загрузок:** прямые ссылки на файлы станут активны после появления тега `dak-shell-v0.1.0`, успешной сборки всех платформ и публикации Release. До этого проверяйте [список релизов DAK Shell](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell): установщики пока не считаются опубликованными. Android APK на первом этапе будет подписан debug-ключом и не является production-релизом для Google Play или F-Droid.
