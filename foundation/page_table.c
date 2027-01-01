@@ -208,6 +208,7 @@ duckos_page_table_status duckos_page_table_create_with_levels(
     uint8_t physical_address_bits,
     uint8_t paging_levels,
     int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
 ) {
     if (space == NULL || !valid_ops(ops) ||
@@ -687,8 +688,11 @@ duckos_page_table_status duckos_page_table_map(
 
         /* A large entry would have been reported as mapped by translate(). */
         if ((entry & DUCKOS_PAGE_LARGE) != 0u) {
-            status = DUCKOS_PAGE_TABLE_CORRUPT;
-            goto rollback;
+            if (level > 3u) return DUCKOS_PAGE_TABLE_CORRUPT;
+            duckos_page_table_status status =
+                split_large_entry(space, table, index, level);
+            if (status != DUCKOS_PAGE_TABLE_OK) return status;
+            entry = table[index];
         }
         if ((entry & DUCKOS_PAGE_NX) != 0u &&
             (flags & DUCKOS_PAGE_NX) == 0u) {
@@ -947,12 +951,7 @@ duckos_page_table_status duckos_page_table_unmap(
         !valid_paging_levels(space->paging_levels)) {
         return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    const uint32_t root_index =
-        (uint32_t)((virtual_address >> 39u) & UINT64_C(0x1ff));
-    if ((space->borrowed_root_entries[root_index >> 6u] &
-         (UINT64_C(1) << (root_index & 63u))) != 0u)
-        return DUCKOS_PAGE_TABLE_UNSUPPORTED;
-    if (!duckos_page_table_is_canonical(virtual_address) ||
+    if (!duckos_page_table_is_canonical_for_levels(virtual_address, space->levels) ||
         (virtual_address & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
         return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }

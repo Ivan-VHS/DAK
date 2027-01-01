@@ -98,16 +98,14 @@ duckos_page_table_status duckos_page_table_clone(
     const duckos_page_table_ops *ops
 );
 
-/* Copy the PML4 root and borrow supervisor-only kernel subtrees. Child-root
- * map/protect/unmap calls cannot mutate borrowed branches. Reject templates
- * with user-accessible root entries: copying PTE metadata alone would still
- * alias the same data frames. Shared pages remain owned by the kernel root. */
-duckos_page_table_status duckos_page_table_clone_kernel_shared(
+/* Clone an active four- or five-level x86-64 hierarchy into owned pages. */
+duckos_page_table_status duckos_page_table_clone_levels(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
     uint8_t paging_levels,
     int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
 );
 
