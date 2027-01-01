@@ -41,12 +41,12 @@
     {
       "id": "rift-warden",
       "name": "Rift Warden",
-      "genre": "Орбитальный босс-экшен · фазово-ритмический бой",
-      "collection": "DAK Native Fusion",
+      "genre": "3D medieval dark-fantasy boss duel · fixed-arena melee",
+      "collection": "DAK Originals",
       "status": "in_review",
-      "status_label": "Новое C11-ядро и Qt host добавлены · qualification pending",
-      "summary": "Те же связанные инерция, тросовый заряд, фазовый сдвиг, резонансный щит и ритмическая серия образуют боевую систему: заряд задаёт траекторию атаки, а удар в ритм совпадающей фазы наносит урон движущемуся по орбите Стражу. Противник отвечает атаками по траектории; перегрев обрывает комбо и повреждает корпус. Победа требует шести фазово-точных попаданий.",
-      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
+      "status_label": "C17 combat core · DAK host integration pending",
+      "summary": "RIFT WARDEN — The Last Duel at the Rift: a fixed-arena medieval dark-fantasy boss duel built around close-quarters weapon combat, readable attack telegraphs, parry and body-shift timing, counters and three escalating Warden phases. The standalone C17 combat core and pinned HopeYouRise integration are present; DAK desktop host, production 3D assets/rendering, VentuSample cue resolution and release packaging remain qualification gates.",
+      "source_url": "https://github.com/Ivan-VHS/Rift-Warden",
       "tracking_url": null,
       "launchable": false
     }
