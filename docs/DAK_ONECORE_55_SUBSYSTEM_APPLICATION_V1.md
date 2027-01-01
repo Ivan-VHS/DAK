@@ -1,13 +1,13 @@
-# DAK OneCore — one system application for all 55 subsystems
+# Duck OneCore — unified system application
 
 **Application ID:** `dak.onecore`  
-**Display name:** `DAK OneCore`  
-**Subsystems:** 55  
+**Display name:** `Duck OneCore`  
+**Subsystem scope:** 55 stable kernel IDs  
 **Core architecture:** Platform Core → Execution & Trust Core → Device & I/O Fabric.
 
-DAK OneCore is the single system-application surface over the existing 55-subsystem kernel registry. It deliberately reuses `kernel/subsystems/registry.h`, `kernel/subsystems/registry.c`, `kernel/subsystems/system.h` and `kernel/subsystems/system.c`; it does not create a second catalogue or a process per subsystem.
+Duck OneCore is the single system-application surface over the existing native subsystem lifecycle. It deliberately reuses `kernel/subsystems/registry.h`, `kernel/subsystems/registry.c`, `kernel/subsystems/system.h` and `kernel/subsystems/system.c`; it does not create a second runtime registry or a process per subsystem.
 
-## Multiplicative composition
+## Unified system composition
 
 The native product gate is:
 
@@ -29,12 +29,13 @@ The native orchestrator preserves the existing three-core gate. Platform Core ow
 
 ## Integration points
 
-- `DAK/system/onecore.rpr` is the single Reaper application entrypoint and policy-composition surface.
+- `DAK/system/onecore.rpr` is the single Reaper application entrypoint and policy-composition surface; the former parallel `core55_registry.rpr` table is retired.
+- `.architecture/kernel-subsystems.v1.json` is the sole per-subsystem ownership, dependency and maturity map.
 - `kernel/subsystems/system.c` exposes `dak_kernel_system_product_snapshot_get`, the native multiplicative readiness evaluator.
 - `kernel/subsystems/registry.c` remains the sole owner of the 55 runtime subsystem states.
 - `DAK/system/onecore.v1.json` records the application identity and ABI contract.
 - `tests/test_kernel_system_cores.c` verifies all-ready, degraded and blocked product states.
-- `DAK/system/onecore_tests.rpr` verifies the Reaper-side 55-ID mapping and policy composition.
+- `DAK/system/onecore_tests.rpr` verifies OneCore policy composition, stable ID selection and canonical ownership paths.
 
 ## Important maturity distinction
 
@@ -50,4 +51,5 @@ ctest --test-dir build/onecore -R dak-kernel-three-core-orchestration --output-o
 PYTHONPATH=projects/reaper python -m reaper --check DAK/system/onecore.rpr
 PYTHONPATH=projects/reaper python -m reaper DAK/system/onecore_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper --engine vm DAK/system/onecore_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper tests/reaper/system_core_55_tests.rpr
 ```
