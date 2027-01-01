@@ -98,7 +98,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-app]");if(
 qs("#search").oninput=e=>{const q=e.target.value.toLowerCase();qs("#allapps").innerHTML=apps.filter(a=>(a.name+a.tag+a.desc).toLowerCase().includes(q)).map(tile).join("")};
 qs("#brightness").oninput=e=>{qs("#brightval").textContent=e.target.value+"%";document.querySelector(".phone").style.filter="brightness("+(.62+e.target.value/250)+")"};qs("#volume").oninput=e=>qs("#volumeval").textContent=e.target.value+"%";
 qs("#bootbtn").onclick=()=>{qs("#boot").classList.add("hidden");toast("DAK ANTHEM shell initialized · preview mode")};qs("#profile").onclick=()=>toast("IVAN-VHS / DAK ANTHEM · concept build");
-drawApps();drawToggles();clock();setInterval(clock,30000);
+async function loadEcosystem(){try{const response=await fetch("./integrations.v1.json",{cache:"no-cache"});if(!response.ok)throw new Error("catalogue unavailable");const catalog=await response.json();if(catalog.contract!=="dak-anthem.mobile.v1"||!Array.isArray(catalog.apps))throw new Error("invalid catalogue");const known=new Set(apps.map(a=>a.id));for(const item of catalog.apps){if(!item||typeof item.id!=="string"||known.has(item.id))continue;apps.push({id:item.id,name:item.name,glyph:item.glyph,tone:item.blacklineTone||"amber",tag:(item.category||"PROJECT").toUpperCase(),desc:item.description,status:item.status,capability:item.capability,repoUrl:item.repoUrl,adapterUrl:item.adapterUrl,integration:true});known.add(item.id)}drawApps()}catch(error){console.warn("DAK ANTHEM ecosystem catalogue:",error)}}
+drawApps();drawToggles();clock();setInterval(clock,30000);loadEcosystem();
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
 const hostState=window.DAKAnthemBridge.state();
 const hostNotice=document.createElement("div");hostNotice.className="meta";hostNotice.style.marginTop="12px";hostNotice.textContent="HOST / "+hostState.mode.toUpperCase()+" · "+(hostState.connected?"CONNECTED":"NO NATIVE SERVICE");document.querySelector(".intro")?.after(hostNotice);
 
