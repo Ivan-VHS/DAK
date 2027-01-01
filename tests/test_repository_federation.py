@@ -50,7 +50,20 @@ class SourcePortfolioTests(unittest.TestCase):
         altered["repositories"][1]["path"] = "ecosystem/Pytyliki"
         self.assertTrue(any("path" in error or "duplicate" in error for error in validate_manifest(altered)))
 
-    def test_wrong_commit_pin_is_rejected(self) -> None:
+    def test_overlay_paths_are_dak_owned_trees_not_submodules(self):
+        for item in self.manifest["repositories"]:
+            self.assertEqual(item["overlay_path"], f"projects/{item['id']}")
+            result = subprocess.run(
+                ["git", "ls-tree", "HEAD", item["overlay_path"]],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            fields = result.stdout.split()
+            self.assertEqual(fields[:2], ["040000", "tree"], item["id"])
+
+    def test_wrong_commit_pin_is_rejected(self):
         altered = copy.deepcopy(self.manifest)
         altered["repositories"][0]["pinned_commit"] = "main"
         self.assertTrue(any("object id" in error for error in validate_manifest(altered)))

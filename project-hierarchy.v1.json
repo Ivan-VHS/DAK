@@ -143,12 +143,6 @@
       "purpose": "DAK-owned project-specific integration and compatibility snapshots; not canonical upstream checkouts and never silently synchronized."
     },
     {
-      "path": "source-portfolio",
-      "type": "federated-source-snapshots",
-      "owner": "federation",
-      "purpose": "Exact pinned upstream source snapshots for user-space portfolio workbenches; not kernel dependencies and never auto-executed."
-    },
-    {
       "path": "prototype",
       "type": "prototypes",
       "owner": "research",

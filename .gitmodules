@@ -14,7 +14,3 @@
 	path = ecosystem/VentuSample
 	url = https://github.com/Ivan-VHS/VentuSample.git
 	branch = main
-[submodule "ecosystem/Kaskad"]
-	path = ecosystem/Kaskad
-	url = https://github.com/Ivan-VHS/Kaskad.git
-	branch = main

@@ -116,7 +116,7 @@ jobs:
           persist-credentials: false
       - name: Check out DAK shell from the workflow revision
         if: matrix.shell.revision_policy == 'workflow-commit'
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: ${{ matrix.shell.repository }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
       - name: Check out pinned peer shell source
         if: matrix.shell.revision_policy == 'pinned-commit'
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: ${{ matrix.shell.repository }}
           ref: ${{ matrix.shell.commit }}
