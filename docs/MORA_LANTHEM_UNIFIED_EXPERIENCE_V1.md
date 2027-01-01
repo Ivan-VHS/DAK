@@ -48,6 +48,15 @@ The canonical brand palette is deliberately restrained:
 
 Dark and light modes invert the neutral surfaces while preserving the yellow signal. NXE Noir, NXE White and other visual explorations are profiles of the same system, not separate brands. No additional cyan, red, violet or green accent palette is introduced as decoration. State meaning must also use labels, icons and shape, not colour alone.
 
+## 2.1 Consolidated source material
+
+The consolidation draws from three layers of prior work:
+
+- The Library prototype **DAK_Mobile_Mora_Rev02.html** contributes the desktop app/window interaction grammar, workspace state and bounded local actions. Its phone-sized frame is not treated as the final Lanthem layout.
+- **DAK-demo-2026-v3.html** contributes the mobile screen history/back-stack, search, adaptive navigation and compact home/workspace ideas. These are translated into Lanthem's touch-first phone and tablet surfaces.
+- The 15 desktop concept boards contribute visual profiles and workspace presets (Mora Core/Classic, NXE Noir/White, Work Studio, Creative Studio, GameZone, WorkSpace, Study & Life, Home & Family and Accessibility); they do not create 15 competing shell architectures.
+- Repository baselines remain the technical authority: `DAK_MORA_SHELL_CONSOLIDATED_V1.md`, `DAK_ANTHEM_MOBILE_OS_V1.md`, `UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md` and `DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md`. Where an older concept conflicts with these platform boundaries or the new shared contract, the newer contract wins.
+
 ## 3. Mora — DAK desktop shell
 
 ### 3.1 Canonical composition
