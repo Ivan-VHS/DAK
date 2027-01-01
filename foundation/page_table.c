@@ -286,6 +286,7 @@ duckos_page_table_status duckos_page_table_clone(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 ) {
@@ -400,6 +401,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     duckos_page_table_status status;
 
     if (space == NULL || !valid_ops(ops) ||
+        !valid_paging_levels(paging_levels) ||
         physical_address_bits < 32u || physical_address_bits > 52u ||
         source_root_physical == 0u ||
         (source_root_physical & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
@@ -411,9 +413,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     space->physical_address_mask = address_mask(physical_address_bits);
     space->supports_nx = supports_nx != 0 ? 1u : 0u;
     space->active = 0u;
-    space->reserved = 0u;
-    for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES / 64u; ++index)
-        space->borrowed_root_entries[index] = 0u;
+    space->paging_levels = paging_levels;
     space->ops = *ops;
 
     if ((source_root_physical & ~space->physical_address_mask) != 0u)
@@ -431,45 +431,20 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
         return DUCKOS_PAGE_TABLE_CORRUPT;
     }
 
-    for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES; ++index) {
-        const uint64_t entry = source_root[index];
-        if ((entry & DUCKOS_PAGE_PRESENT) == 0u) continue;
-        if ((entry & DUCKOS_PAGE_LARGE) != 0u) {
-            duckos_page_table_destroy(space);
-            return DUCKOS_PAGE_TABLE_CORRUPT;
-        }
-        if ((entry & DUCKOS_PAGE_USER) != 0u) {
-            /*
-             * The kernel template must not contain inherited user mappings.
-             * Copying page-table metadata would still alias the same data
-             * frames, so fail closed rather than share those user pages.
-             */
-            duckos_page_table_destroy(space);
-            return DUCKOS_PAGE_TABLE_UNSUPPORTED;
-        }
-
-        /* Kernel-owned supervisor subtrees are borrowed; child roots cannot mutate them. */
-        target_root[index] = entry;
-        space->borrowed_root_entries[index >> 6u] |=
-            UINT64_C(1) << (index & 63u);
-    }
-
-    return DUCKOS_PAGE_TABLE_OK;
+    return clone_tree(
+        space, source_root_physical, paging_levels, &space->root_physical);
 }
 
-int duckos_page_table_root_slot_available(
-    const duckos_page_table_space *space,
-    uint64_t virtual_address
+duckos_page_table_status duckos_page_table_clone(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
 ) {
-    uint64_t *root;
-    uint32_t index;
-
-    if (space == NULL || space->root_physical == 0u ||
-        !duckos_page_table_is_canonical(virtual_address)) return 0;
-    root = map_table(space, space->root_physical);
-    if (root == NULL) return 0;
-    index = (uint32_t)((virtual_address >> 39u) & UINT64_C(0x1ff));
-    return (root[index] & DUCKOS_PAGE_PRESENT) == 0u;
+    return duckos_page_table_clone_with_levels(
+        space, source_root_physical, physical_address_bits,
+        DUCKOS_PAGE_TABLE_DEFAULT_LEVELS, supports_nx, ops);
 }
 
 void duckos_page_table_destroy(duckos_page_table_space *space) {

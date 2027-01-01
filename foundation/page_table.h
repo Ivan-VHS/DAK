@@ -106,6 +106,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 );
