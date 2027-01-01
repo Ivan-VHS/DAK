@@ -100,9 +100,9 @@ The game receives only clock, input and surface-presentation capabilities by def
 Build and run the consumer contract tests:
 
 ```sh
-cmake -S projects/potreby/session-contract -B build/potreby -DBUILD_TESTING=ON
-cmake --build build/potreby --target dak_potreby_session_tests --parallel
-ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
+cmake -S src/projects/potreby/session-contract -B build/potreby-session -DBUILD_TESTING=ON
+cmake --build build/potreby-session --parallel
+ctest --test-dir build/potreby-session --output-on-failure
 ```
 
 This is the game-side admission guard and versioned contract, not a claim that the privileged DAK process/session provider or hardware surface broker is already live. A trusted DAK host must authenticate and issue the lease, re-check live capabilities, enforce quotas and revoke stale generations. The system-layer catalogue deliberately keeps broker admission blocked while the service-supervisor dependency remains below policy-implemented maturity.
