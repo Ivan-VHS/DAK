@@ -2,65 +2,48 @@ import "../frameworks/native_ui_scene_v1.rpr" as ui
 
 export craft scene() {
     yield [
-        "reaper.native-ui.scene.v1", "web.dak.mobile-dak-blackline", "IVAN-VHS / DAK ANTHEM", "mobile", 360, 720, "dak-noir-yellow", "tabs",
+        "reaper.native-ui.scene.v1", "web.dak.mobile-dak-blackline", "DAK ANTHEM / Control Center", "mobile", 240, 320, "dak-noir-yellow", "gesture",
         [
-            ["p.mobile.dak.blackline.root", "", "window", "root", "IVAN-VHS / DAK ANTHEM", "", "visible", 0, "p.mobile.dak.blackline.session"],
-            ["p.mobile.dak.blackline.header", "p.mobile.dak.blackline.root", "header", "topbar", "IVAN-VHS / DAK ANTHEM", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.main", "p.mobile.dak.blackline.root", "workspace_grid", "content", "Content area for IVAN-VHS / DAK ANTHEM", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.1", "p.mobile.dak.blackline.main", "article", "primary", "Applications", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.2", "p.mobile.dak.blackline.main", "article", "secondary", "Activity log", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.3", "p.mobile.dak.blackline.main", "article", "secondary", "Control center", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.4", "p.mobile.dak.blackline.main", "article", "secondary", "CAPABILITY REPORT", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.5", "p.mobile.dak.blackline.main", "article", "secondary", "'+a.name+' /", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.6", "p.mobile.dak.blackline.main", "article", "secondary", "COMMAND / PROVIDER STATUS", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.7", "p.mobile.dak.blackline.main", "article", "secondary", "ARCHIVE / DIRECTORY CATEGORIES", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.heading.8", "p.mobile.dak.blackline.main", "article", "secondary", "EVIDENCE / CASEWORK", "", "visible", 0, ""],
-            ["p.mobile.dak.blackline.control.1", "p.mobile.dak.blackline.main", "button", "toolbar", "LOCAL", "p.mobile.dak.blackline.action.1", "visible", 1, ""],
-            ["p.mobile.dak.blackline.control.2", "p.mobile.dak.blackline.main", "button", "toolbar", "CATALOG ↗", "p.mobile.dak.blackline.action.2", "visible", 2, ""],
-            ["p.mobile.dak.blackline.control.3", "p.mobile.dak.blackline.main", "button", "toolbar", "← HOME", "p.mobile.dak.blackline.action.3", "visible", 3, ""],
-            ["p.mobile.dak.blackline.control.4", "p.mobile.dak.blackline.main", "text_input", "primary", "input", "p.mobile.dak.blackline.action.4", "visible", 4, ""],
-            ["p.mobile.dak.blackline.control.5", "p.mobile.dak.blackline.main", "button", "toolbar", "← SYSTEM", "p.mobile.dak.blackline.action.5", "visible", 5, ""],
-            ["p.mobile.dak.blackline.control.6", "p.mobile.dak.blackline.main", "button", "toolbar", "⌂ HOME", "p.mobile.dak.blackline.action.6", "visible", 6, ""],
-            ["p.mobile.dak.blackline.control.7", "p.mobile.dak.blackline.main", "button", "toolbar", "▦ APPS", "p.mobile.dak.blackline.action.7", "visible", 7, ""],
-            ["p.mobile.dak.blackline.control.8", "p.mobile.dak.blackline.main", "button", "toolbar", "◈ CONTROL", "p.mobile.dak.blackline.action.8", "visible", 8, ""],
-            ["p.mobile.dak.blackline.control.9", "p.mobile.dak.blackline.main", "button", "toolbar", "⚙ SETTINGS", "p.mobile.dak.blackline.action.9", "visible", 9, ""],
-            ["p.mobile.dak.blackline.control.10", "p.mobile.dak.blackline.main", "button", "toolbar", "×", "p.mobile.dak.blackline.action.10", "visible", 10, ""],
-            ["p.mobile.dak.blackline.control.11", "p.mobile.dak.blackline.main", "text_input", "primary", "input", "p.mobile.dak.blackline.action.11", "visible", 11, ""],
-            ["p.mobile.dak.blackline.control.12", "p.mobile.dak.blackline.main", "text_input", "primary", "input", "p.mobile.dak.blackline.action.12", "visible", 12, ""],
-            ["p.mobile.dak.blackline.control.13", "p.mobile.dak.blackline.main", "button", "toolbar", "INITIALIZE INTERFACE ↗", "p.mobile.dak.blackline.action.13", "visible", 13, ""],
-            ["p.mobile.dak.blackline.control.14", "p.mobile.dak.blackline.main", "button", "toolbar", "'+a.glyph+' '+a.name+' '+a.tag+'", "p.mobile.dak.blackline.action.14", "visible", 14, ""],
-            ["p.mobile.dak.blackline.control.15", "p.mobile.dak.blackline.main", "textarea", "primary", "textarea", "p.mobile.dak.blackline.action.15", "visible", 15, ""],
-            ["p.mobile.dak.blackline.control.16", "p.mobile.dak.blackline.main", "button", "toolbar", "SAVE TO SESSION ↗", "p.mobile.dak.blackline.action.16", "visible", 16, ""],
-            ["p.mobile.dak.blackline.control.17", "p.mobile.dak.blackline.main", "button", "toolbar", "SWITCH LIGHT / DARK", "p.mobile.dak.blackline.action.17", "visible", 17, ""],
-            ["p.mobile.dak.blackline.control.18", "p.mobile.dak.blackline.main", "button", "toolbar", "TOGGLE", "p.mobile.dak.blackline.action.18", "visible", 18, ""],
-            ["p.mobile.dak.blackline.control.19", "p.mobile.dak.blackline.main", "button", "toolbar", "'+(v?\"◉\":\"○\")+' '+labels[k][0]+' '+(v?\"ENABLED\":\"DISABLED\")+' · '+labels[k][1]+'", "p.mobile.dak.blackline.action.19", "visible", 19, ""]
+            ["p.mobile.dak.blackline.root", "", "window", "root", "DAK Anthem Control Center", "", "visible", 0, "p.mobile.dak.blackline.session"],
+            ["p.mobile.dak.blackline.status", "p.mobile.dak.blackline.root", "status_bar", "mobile_status", "System status from device providers", "", "visible", 0, "device.status"],
+            ["p.mobile.dak.blackline.header", "p.mobile.dak.blackline.root", "header", "topbar", "Control Center", "", "visible", 0, ""],
+            ["p.mobile.dak.blackline.network", "p.mobile.dak.blackline.root", "stat_card", "primary", "Network state from radio and network services", "", "visible", 0, "device.network"],
+            ["p.mobile.dak.blackline.wifi", "p.mobile.dak.blackline.root", "switch", "mobile_controls", "Wi-Fi radio", "p.mobile.dak.blackline.action.wifi", "visible", 1, "device.radio.wifi"],
+            ["p.mobile.dak.blackline.bluetooth", "p.mobile.dak.blackline.root", "switch", "mobile_controls", "Bluetooth radio", "p.mobile.dak.blackline.action.bluetooth", "visible", 2, "device.radio.bluetooth"],
+            ["p.mobile.dak.blackline.cellular", "p.mobile.dak.blackline.root", "switch", "mobile_controls", "Cellular data", "p.mobile.dak.blackline.action.cellular", "visible", 3, "device.radio.cellular"],
+            ["p.mobile.dak.blackline.airplane", "p.mobile.dak.blackline.root", "switch", "mobile_controls", "Airplane mode", "p.mobile.dak.blackline.action.airplane", "visible", 4, "device.radio.airplane"],
+            ["p.mobile.dak.blackline.brightness", "p.mobile.dak.blackline.root", "slider", "mobile_controls", "Display brightness", "p.mobile.dak.blackline.action.brightness", "visible", 5, "device.display.brightness"],
+            ["p.mobile.dak.blackline.volume", "p.mobile.dak.blackline.root", "slider", "mobile_controls", "System volume", "p.mobile.dak.blackline.action.volume", "visible", 6, "device.audio.volume"],
+            ["p.mobile.dak.blackline.privacy", "p.mobile.dak.blackline.root", "stat_card", "secondary", "Camera, microphone and location privacy state", "", "visible", 0, "device.privacy"],
+            ["p.mobile.dak.blackline.battery", "p.mobile.dak.blackline.root", "stat_card", "secondary", "Battery and thermal state from platform services", "", "visible", 0, "device.power"],
+            ["p.mobile.dak.blackline.security", "p.mobile.dak.blackline.root", "button", "mobile_content", "Privacy and security settings", "p.mobile.dak.blackline.action.security", "visible", 7, ""],
+            ["p.mobile.dak.blackline.devices", "p.mobile.dak.blackline.root", "button", "mobile_content", "Connected devices", "p.mobile.dak.blackline.action.devices", "visible", 8, ""],
+            ["p.mobile.dak.blackline.power", "p.mobile.dak.blackline.root", "button", "mobile_content", "Power and restart options", "p.mobile.dak.blackline.action.power", "visible", 9, ""],
+            ["p.mobile.dak.blackline.nav.home", "p.mobile.dak.blackline.root", "nav_item", "mobile_navigation", "Home", "p.mobile.dak.blackline.action.home", "visible", 10, ""],
+            ["p.mobile.dak.blackline.nav.apps", "p.mobile.dak.blackline.root", "nav_item", "mobile_navigation", "Apps", "p.mobile.dak.blackline.action.apps", "visible", 11, ""],
+            ["p.mobile.dak.blackline.nav.control", "p.mobile.dak.blackline.root", "nav_item", "mobile_navigation", "Control Center", "p.mobile.dak.blackline.action.control", "selected", 12, ""],
+            ["p.mobile.dak.blackline.nav.settings", "p.mobile.dak.blackline.root", "nav_item", "mobile_navigation", "Settings", "p.mobile.dak.blackline.action.settings", "visible", 13, ""]
         ],
         [
-            ["p.mobile.dak.blackline.action.1", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.1"],
-            ["p.mobile.dak.blackline.action.2", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.2"],
-            ["p.mobile.dak.blackline.action.3", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.3"],
-            ["p.mobile.dak.blackline.action.4", "adjust", "ui.write", false, "", "p.mobile.dak.blackline.control.4"],
-            ["p.mobile.dak.blackline.action.5", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.5"],
-            ["p.mobile.dak.blackline.action.6", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.6"],
-            ["p.mobile.dak.blackline.action.7", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.7"],
-            ["p.mobile.dak.blackline.action.8", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.8"],
-            ["p.mobile.dak.blackline.action.9", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.9"],
-            ["p.mobile.dak.blackline.action.10", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.10"],
-            ["p.mobile.dak.blackline.action.11", "adjust", "ui.write", false, "", "p.mobile.dak.blackline.control.11"],
-            ["p.mobile.dak.blackline.action.12", "adjust", "ui.write", false, "", "p.mobile.dak.blackline.control.12"],
-            ["p.mobile.dak.blackline.action.13", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.13"],
-            ["p.mobile.dak.blackline.action.14", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.14"],
-            ["p.mobile.dak.blackline.action.15", "adjust", "ui.write", false, "", "p.mobile.dak.blackline.control.15"],
-            ["p.mobile.dak.blackline.action.16", "save", "filesystem.write", true, "", "p.mobile.dak.blackline.control.16"],
-            ["p.mobile.dak.blackline.action.17", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.17"],
-            ["p.mobile.dak.blackline.action.18", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.18"],
-            ["p.mobile.dak.blackline.action.19", "command", "ui.write", false, "", "p.mobile.dak.blackline.control.19"]
+            ["p.mobile.dak.blackline.action.wifi", "toggle", "device.write", true, "", "device.radio.wifi"],
+            ["p.mobile.dak.blackline.action.bluetooth", "toggle", "device.write", true, "", "device.radio.bluetooth"],
+            ["p.mobile.dak.blackline.action.cellular", "toggle", "device.write", true, "", "device.radio.cellular"],
+            ["p.mobile.dak.blackline.action.airplane", "toggle", "device.write", true, "", "device.radio.airplane"],
+            ["p.mobile.dak.blackline.action.brightness", "adjust", "system.settings", false, "", "device.display.brightness"],
+            ["p.mobile.dak.blackline.action.volume", "adjust", "system.settings", false, "", "device.audio.volume"],
+            ["p.mobile.dak.blackline.action.security", "navigate", "ui.navigate", false, "", "mobile-dak.security"],
+            ["p.mobile.dak.blackline.action.devices", "navigate", "ui.navigate", false, "", "mobile-dak.devices"],
+            ["p.mobile.dak.blackline.action.power", "command", "system.settings", true, "", "system.power.menu"],
+            ["p.mobile.dak.blackline.action.home", "navigate", "ui.navigate", false, "", "mobile-dak.index"],
+            ["p.mobile.dak.blackline.action.apps", "navigate", "ui.navigate", false, "", "mobile-dak.apps"],
+            ["p.mobile.dak.blackline.action.control", "navigate", "ui.navigate", false, "", "mobile-dak.blackline"],
+            ["p.mobile.dak.blackline.action.settings", "navigate", "ui.navigate", false, "", "mobile-dak.settings"]
         ]
     ]
 }
 
 export craft provenance() {
-    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "mobile-dak/blackline.html", "b1c187912da3e4c390404413899716f9399baba0", "IVAN-VHS / DAK ANTHEM"]
+    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "mobile-dak/blackline.html", "b1c187912da3e4c390404413899716f9399baba0", "DAK ANTHEM / Control Center"]
 }
 
 export craft validate() { yield ui["ui_scene_valid"](scene()) }
