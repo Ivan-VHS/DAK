@@ -1567,6 +1567,7 @@ function openApp(requestedAppId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);

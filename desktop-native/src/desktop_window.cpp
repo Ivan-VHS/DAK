@@ -871,6 +871,7 @@ void DesktopWindow::rebuildPinnedApps()
         button->setMinimumHeight(70);
         connect(button, &QPushButton::clicked, this, [this, id = entry.id] { openApplication(id); });
         pinnedGrid_->addWidget(button, index / 2, index % 2);
+        ++index;
     }
 }
 
