@@ -93,7 +93,19 @@ ctest --test-dir build/desktop -C Release --output-on-failure
 .\build\desktop\Release\duckos-desktop.exe --root $PWD
 ```
 
-The native layout contract is checked by the `native-desktop-layout` CTest case using the offscreen Qt platform. The smoke/layout tests validate host UI construction; a real Windows window, DPI awareness and multi-monitor behavior require the separate qualification procedure in `docs/NATIVE_DESKTOP_QUALIFICATION.md`.
+### Native Mora Control Center
+
+The Qt host desktop contains a **SYSTEM CONTROL** action. It opens a native Qt 6 Widgets catalogue window backed by `control-center/catalog.json`; local file openings are validated by the C11 repository-path policy and then constrained to the canonical repository root. A separate offscreen smoke test is available:
+
+```sh
+cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+```
+
+The browser Control Center and desktop demo remain optional visual references. The native desktop does not embed HTML, WebView or a local HTTP server.
+
+## Run the HTML demo
 
 ## Architecture boundary
 
