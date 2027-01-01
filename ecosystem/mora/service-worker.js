@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v12-system-app-suite";
+const CACHE = "mora-shell-v13-future-luminous";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const ASSETS = [
   "./aether-win03.css",
   "./aether-win03.js",
   "./styles.css",
+  "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
   "./commons-catalog.js",
   "./continuity-panel.js",
@@ -20,26 +21,6 @@ const ASSETS = [
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
 const MATERIAL_STYLESHEET = new URL("../../design-system/future-luminous-shell-v1.css", self.location.href).pathname;
-
-function offlineMiss(message, status = 503) {
-  return new Response(message, {
-    status,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store"
-    }
-  });
-}
-
-async function readNooLanProfile() {
-  try {
-    const cache = await caches.open(POLICY_CACHE);
-    const response = await cache.match(POLICY_URL);
-    return normalizeNooLanProfile(response ? await response.json() : null);
-  } catch {
-    return normalizeNooLanProfile(null);
-  }
-}
 
 function offlineMiss(message, status = 503) {
   return new Response(message, {
@@ -78,8 +59,11 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-self.addEventListener("message", (event) => {
-  if (!event.data || event.data.type !== "DAK_NOO_LAN_SET_V1") return;
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      (!url.pathname.startsWith(SCOPE_PATH) && url.pathname !== MATERIAL_STYLESHEET)) return;
 
   event.waitUntil((async () => {
     const profile = normalizeNooLanProfile(event.data.profile);
