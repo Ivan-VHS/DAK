@@ -110,16 +110,9 @@ The `reaper-workbench` launcher now opens the actual `projects/reaper/reaper_des
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
 
+## BLACKLINE native desktop integration
 
-## MORA visual layer
+The existing native Qt desktop target now includes the BLACKLINE shell proposal: ten navigable desktop surfaces and ten validated design profiles. The implementation map, build steps, profile inventory and authority boundaries are documented in [DAK BLACKLINE Desktop Integration v1](DAK_BLACKLINE_DESKTOP_INTEGRATION_V1.md).
 
-The browser presentation is provided by desktop/mora-cinematic.css and
-desktop/mora-cinematic.js. Its assets and semantic palette are defined by
-desktop/wallpapers/wallpapers.v1.json and design-system/mora-visual-tokens.v1.json.
-The 13 wallpapers are local SVG files; tools/mora-art/ supplies the offline
-preview gallery, safe-area checks, SVG validator and template.
+BLACKLINE continues to run as a host-native Qt application. Its local workspaces and notification journal do not claim kernel services; missing package, network, power, radio and device providers remain unavailable or read-only. The kernel compositor and booted DAK desktop session remain separate acceptance gates.
 
-The MORA canvas is a presentation layer over the existing browser app shell.
-It must continue to route app launches through the established application
-catalog and must not infer kernel compositor, virtual desktop, process, or
-hardware telemetry capabilities from browser-only state.

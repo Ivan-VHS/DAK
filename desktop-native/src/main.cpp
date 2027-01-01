@@ -12,8 +12,7 @@
 #endif
 
 #include "application_catalog.hpp"
-#include "desktop_window.hpp"
-#include "native_surface_theme.hpp"
+#include "blackline_shell.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -25,7 +24,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
-#include <QSettings>
+#include <utility>
 
 #ifndef DAK_SOURCE_ROOT
 #define DAK_SOURCE_ROOT "."
@@ -79,8 +78,8 @@ int main(int argc, char *argv[])
     QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !reducedMotion);
     QApplication::setEffectEnabled(Qt::UI_FadeTooltip, !reducedMotion);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("DAK System"));
-    QApplication::setApplicationDisplayName(QStringLiteral("DAK · Mora Native Desktop"));
+    QApplication::setApplicationName(QStringLiteral("DAK Blackline Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("DAK OS // BLACKLINE"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for Duck. It does not embed a browser or WebView."));
@@ -141,27 +140,13 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
-    std::unique_ptr<QMainWindow> window;
-    bool shellContractSatisfied = false;
-    if (parser.isSet(classicOption)) {
-        auto classic = std::make_unique<DesktopWindow>(std::move(catalog), continuum);
-        shellContractSatisfied = classic->shellContractSatisfied();
-        window = std::move(classic);
-    } else {
-        auto blackline = std::make_unique<BlacklineShellWindow>(std::move(catalog), continuum);
-        shellContractSatisfied = blackline->shellContractSatisfied();
-        window = std::move(blackline);
-    }
-    if (parser.isSet(smokeOption) && !shellContractSatisfied) {
-        dak_global_state_destroy(continuum);
-        return 4;
-    }
-    window->showMaximized();
-    if (parser.isSet(fullscreenOption)) window->showFullScreen();
+    BlacklineShellWindow window(std::move(catalog), continuum);
+    window.showMaximized();
+    if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
