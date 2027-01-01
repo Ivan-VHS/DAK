@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "DAK",
+  "role": "System-interface motion and product education pipeline for DAK desktop and DAK Anthem mobile",
+  "asset_domains": [
+    "DAK OS desktop surfaces and Mora desktop-shell interactions",
+    "DAK Anthem mobile OS surfaces for phones, tablets and foldables",
+    "System settings, typography, navigation, notifications, onboarding and accessibility animations"
+  ],
+  "visual_identity": "black, white and yellow system identity; low-noise composition; precise interface motion",
+  "continuity_locks": [
+    "Use the exact system family names DAK OS and DAK Anthem.",
+    "Keep desktop and mobile product flows separate unless a shared component is explicitly shown.",
+    "Do not claim universal device support, completed hardware bring-up or unsupported system services."
+  ],
+  "quality_gates": [
+    "Show touch targets and responsive layouts appropriate to the stated device class.",
+    "Use the established black/white/yellow design direction and preserve legibility.",
+    "Mark concept motion as concept; do not present it as a captured release build."
+  ],
+  "generation": {
+    "gif": {
+      "default_duration_seconds": 4,
+      "max_duration_seconds": 8,
+      "default_fps": 12,
+      "default_aspect_ratio": "1:1",
+      "aspect_ratios": [
+        "1:1",
+        "4:5",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "video": {
+      "default_duration_seconds": 30,
+      "max_duration_seconds": 180,
+      "default_fps": 24,
+      "default_aspect_ratio": "16:9",
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5",
+        "21:9"
+      ]
+    }
+  },
+  "limits": {
+    "max_frames": 2400,
+    "max_dimension": 4096,
+    "max_output_bytes": 1073741824
+  }
+}
