@@ -224,10 +224,11 @@ static int parse_cron_item(const char **cursor, unsigned minimum, unsigned maxim
         }
         if (step > end - start + 1U) return 0;
     }
-    if (has_step && step > end - start) return 0;
-    return start >= minimum && end <= maximum && start <= end &&
-           (!has_step || step <= (end - start)) &&
-           (**cursor == '\0' || **cursor == ',');
+    if (start < minimum || end > maximum || start > end ||
+        step == 0U || step > end - start + 1U) {
+        return 0;
+    }
+    return **cursor == '\0' || **cursor == ',';
 }
 
 static int parse_cron_field(const char *field, unsigned minimum, unsigned maximum) {

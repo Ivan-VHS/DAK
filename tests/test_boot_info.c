@@ -90,6 +90,26 @@ static void test_status_names_are_stable(void) {
                   "unknown boot-info status") == 0);
 }
 
+static void test_reserved_fields_fail_closed(void) {
+    dakos_boot_info_v1 info = valid_info();
+    dakos_memory_region regions[3];
+
+    info.reserved = 1u;
+    assert(dakos_boot_info_validate(&info, valid_regions, 3u) ==
+           DAK_BOOT_INFO_INVALID_RESERVED_FIELD);
+
+    info = valid_info();
+    info.flags = UINT64_C(1);
+    assert(dakos_boot_info_validate(&info, valid_regions, 3u) ==
+           DAK_BOOT_INFO_UNSUPPORTED_FLAGS);
+
+    info = valid_info();
+    memcpy(regions, valid_regions, sizeof(regions));
+    regions[0].flags = 1u;
+    assert(dakos_boot_info_validate(&info, regions, 3u) ==
+           DAK_BOOT_INFO_INVALID_MEMORY_MAP);
+}
+
 static void test_valid_handoff(void) {
     dak_boot_info_v1 info = valid_info();
 
