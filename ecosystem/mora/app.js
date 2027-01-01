@@ -1,17 +1,7 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-const categoryShellModule = await import("./category-shell.js").catch(() => null);
-const joraModule = await import("./jora.js").catch(() => null);
-const initializeMoraCategories =
-  typeof categoryShellModule?.initializeMoraCategories === "function"
-    ? categoryShellModule.initializeMoraCategories
-    : () => {};
-const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
-const composeJoraRequest =
-  typeof joraModule?.composeJoraRequest === "function"
-    ? joraModule.composeJoraRequest
-    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
-import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
+import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -75,8 +65,8 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  moi: { name: "Moi", subtitle: "AI-примерочная и виртуальный гардероб", color: DAK_ACCENT, glyph: "M" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
+  ...MORA_V3_APP_DEFINITIONS
 };
 const APP_ICON_SPRITE = new URL("./artwork/app-icons.svg", import.meta.url).href;
 function appIconSvgMarkup(iconId) {
@@ -351,11 +341,11 @@ const BLADE_CHANNELS = Object.freeze({
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
-  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "newsroom"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe", "hardware-suite"] },
+  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "vhs-planet"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "html-library", "mobile-companion"]
+    appIds: ["sestem", "system-monitor", "setupup", "dak-settings", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
   }
 });
 
@@ -1582,8 +1572,6 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
-  const duckSystemMarkup = duckSystemPanelMarkup(appId);
-  if (duckSystemMarkup) return duckSystemMarkup;
   const moraV3Markup = moraV3PanelMarkup(appId);
   if (moraV3Markup) return moraV3Markup;
   switch (appId) {
@@ -1925,6 +1913,8 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  initializeMoraV3Panel(appWindow, appId);
+  if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
@@ -2142,7 +2132,6 @@ function closeWindow(appWindow) {
   appWindow.setAttribute("aria-hidden", "true");
   restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
-    disposeDuckSystemPanel(appWindow);
     disposeMoraV3Panel(appWindow);
     appWindow.remove();
     restoreTopRemainingWindow();
@@ -2153,7 +2142,6 @@ function closeWindow(appWindow) {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
-    disposeDuckSystemPanel(appWindow);
     disposeMoraV3Panel(appWindow);
     appWindow.remove();
     restoreTopRemainingWindow();
