@@ -33,7 +33,9 @@ static int test_catalogue_is_complete_and_valid(void)
 
     CHECK(duck_language_stack_at(duck_language_stack_count()) == NULL);
     CHECK(duck_language_stack_find(0U) == NULL);
-    CHECK(duck_language_stack_find(20U) == NULL);
+    CHECK(duck_language_stack_find(20U) != NULL);
+    CHECK(duck_language_stack_find(44U) != NULL);
+    CHECK(duck_language_stack_find(45U) == NULL);
     return 1;
 }
 
@@ -132,6 +134,14 @@ static int test_maturity_labels_and_hardware_gate(void)
     CHECK(strcmp(duck_language_name(DUCK_LANG_REAPER), "Reaper") == 0);
     CHECK(strcmp(duck_language_name(DUCK_LANG_C11), "C11") == 0);
     CHECK(strcmp(duck_language_name(DUCK_LANG_CPP), "C++") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_ZIG), "Zig") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_ODIN), "Odin") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_GLSL), "GLSL") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_DART), "Dart") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_TYPESCRIPT), "TypeScript") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_QML), "QML") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_CSHARP), "C#") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_LUA), "Lua") == 0);
     CHECK(strcmp(duck_language_name(0U), "unknown") == 0);
     CHECK(strcmp(duck_layer_maturity_name(DUCK_LAYER_HOST_TESTED), "host-tested") == 0);
     CHECK(strcmp(duck_layer_maturity_name(0U), "unknown") == 0);

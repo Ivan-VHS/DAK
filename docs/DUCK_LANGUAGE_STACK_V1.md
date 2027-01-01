@@ -161,3 +161,11 @@ A layer cannot be promoted just because a source file was added. Promotion requi
 - Mora exposes the feature only when the live provider reports it as available.
 
 A missing compiler, driver, firmware capability or device must result in a typed `unavailable` state. Do not silently replace real hardware support with a mock and report success.
+
+## Catalogue extension and ABI stability
+
+The original 19 layer IDs remain unchanged. The 25 graphics/Mora IDs are appended as IDs 20–44; the `DuckLayerDescriptorV1` memory layout and ABI version remain unchanged. The language-mask enum is extended additively with eight identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua). Consumers must continue to reject unknown mask bits.
+
+All 25 newly added graphics/Mora entries start at `specified`. Existing sources for a host-side desktop, browser preview, design token or GPU runtime are not automatically proof of a native Duck session. Promote each entry only when its own source, tests, integration and target evidence satisfy the gates recorded in the C catalogue.
+
+The catalogue is a language and ownership contract, not an implementation generator. It does not create toolchains, make foreign code executable, supply drivers, switch the kernel architecture or guarantee compatibility with arbitrary hardware.
