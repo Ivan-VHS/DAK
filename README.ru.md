@@ -1,18 +1,10 @@
 <!-- DAK README · Русский · top-tier repository identity v1 -->
+<!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<img src="config/assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
-<img src="config/assets/readme/dak-overview.svg" alt="DAK kernel and service architecture overview" width="100%" />
-<img src="docs/design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas" width="100%" />
-
-# DAK — экспериментальная операционная система x86_64
-
-**Проверяемая основа ядра, нативные системные контракты и графическая оболочка Mora.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Architecture-x86__64-171717?style=for-the-badge" alt="x86_64 architecture" />
-<img src="https://img.shields.io/badge/Kernel-C11-d4af37?style=for-the-badge" alt="C11 kernel foundation" />
-<img src="https://img.shields.io/badge/Desktop-Mora-171717?style=for-the-badge" alt="Mora desktop shell" />
+<img src="docs/brand/readme-cover-2027.svg" alt="DAK editorial identity cover" width="100%" />
+<h1>DAK — экспериментальная операционная система x86_64</h1>
+<p><strong>Проверяемая основа ядра, нативные системные контракты и графическая оболочка Mora.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Обзор
@@ -76,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). DAK maturity claims are limited to documented and tested implementation slices.</sub>
+
+## Визуальная айдентика и доказательства
+
+Обложка — типографический бренд-материал, а не скриншот запущенной сборки DAK. Существующие атласы и архитектурные изображения остаются концептами или системными схемами, пока не привязаны к снимку исполняемой сборки. Настоящий кадр рабочего стола должен указывать boot image или манифест сборки, коммит, профиль машины, графический бэкенд и сессию захвата. Успешная загрузка ядра, host-тесты и desktop-сессия — разные утверждения; их нельзя сводить к одному бейджу.
+
+---
+
+> 以稳固为基，以秩序为本。
