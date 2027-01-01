@@ -22,6 +22,7 @@ assert(security["process_environment_report"](42, ["HOME"], "permission-denied")
 assert(security["process_environment_report"](42, ["API TOKEN"], "ok")[0] == "deny-invalid-environment-name", "invalid variable names must be rejected")
 assert(security["process_environment_report"](42, ["API-TOKEN"], "ok")[0] == "deny-invalid-environment-name", "non-ASCII identifier punctuation must be rejected")
 assert(security["valid_environment_name"]("_DAK9"), "valid POSIX-style environment names must pass")
+assert(not security["valid_environment_name"]("9DAK"), "environment names cannot start with a digit")
 make dump := security["process_dump_record"](42, 65536)
 assert(dump[0] == "process-dump-suppressed-v1", "process dump must be suppressed")
 assert(dump[3] == "[NOT EXPORTED]", "raw process memory must never be placed in the record")
@@ -81,5 +82,7 @@ assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, false,
 assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, false, true, true, 4096)[0] == "denied", "non-regular target must fail")
 assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, true, false, true, 4096)[0] == "denied", "foreign target must fail")
 assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, true, true, false, 4096)[0] == "denied", "unapproved replacement must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", "true", true, true, true, true, true, 4096)[0] == "denied", "non-boolean ownership metadata must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "payload-too-large", true, true, false, false, false, true, 4)[0] == "denied", "oversized replacement content must fail")
 
 emit "DAK_REAPER_SECURITY_RUNTIME_V1:PASS"
