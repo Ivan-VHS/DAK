@@ -13,6 +13,10 @@
 #include <QTabWidget>
 #include <QUrl>
 #include <QComboBox>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QDateTime>
 #include <QDialog>
 #include <QFrame>
@@ -391,8 +395,31 @@ void DesktopWindow::buildUi()
     topLayout->addWidget(clock_);
     rootLayout->addWidget(topBar, 0);
 
-    auto *body = new QHBoxLayout;
-    body->setSpacing(12);
+    auto *hero = new QFrame(root);
+    hero->setObjectName(QStringLiteral("moraHeroPanel"));
+    hero->setMinimumHeight(132);
+    hero->setMaximumHeight(156);
+    auto *heroLayout = new QHBoxLayout(hero);
+    heroLayout->setContentsMargins(22, 17, 22, 17);
+    auto *heroCopy = new QVBoxLayout;
+    heroCopy->setSpacing(7);
+    auto *heroEyebrow = new QLabel(QStringLiteral("MORA / FIELD NOTES    ·    NATIVE HOST"), hero);
+    heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
+    auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
+    heroTitle->setObjectName(QStringLiteral("heroTitle"));
+    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
+    heroText->setObjectName(QStringLiteral("heroText"));
+    heroText->setWordWrap(true);
+    heroCopy->addWidget(heroEyebrow);
+    heroCopy->addWidget(heroTitle);
+    heroCopy->addWidget(heroText);
+    auto *heroSeal = new QLabel(QStringLiteral("MORA\nDAK"), hero);
+    heroSeal->setObjectName(QStringLiteral("heroSeal"));
+    heroSeal->setAlignment(Qt::AlignCenter);
+    heroSeal->setMinimumWidth(86);
+    heroLayout->addLayout(heroCopy, 1);
+    heroLayout->addWidget(heroSeal, 0, Qt::AlignRight | Qt::AlignVCenter);
+    layout->addWidget(hero);
 
     auto *leftRail = makeCard(root, QStringLiteral("leftAppRail"));
     leftRail->setMinimumWidth(184);
