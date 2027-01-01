@@ -30,7 +30,7 @@ Crimson Alert increases UI scale and removes non-essential animation. It is a hi
 
 ### Windows 10/11
 
-Download `dak-shell-windows-x64.zip` from the DAK Shell release, extract it and run `dak-desktop.exe`. The companion does not write shell registry settings, replace Explorer or request administrator privileges.
+Download and extract `dak-shell-windows-x64.zip`. For a user-local install, run `powershell -ExecutionPolicy Bypass -File .\\install-windows.ps1`; it places DAK Shell under `%LOCALAPPDATA%\\Programs\\DAK Shell` and adds a Start Menu shortcut without administrator rights. Remove it with `uninstall-windows.ps1`. You may also launch `dak-desktop.exe` directly. The companion does not write shell registry settings or replace Explorer.
 
 ### Linux
 
@@ -45,6 +45,10 @@ Download `dak-shell-macos.zip`, extract the complete `dak-shell-macos` folder an
 Download `dak-shell-android-universal-debug.apk`, open it and approve installation for the browser/file manager that downloaded it. Start DAK Shell and choose it as the default Home app when Android presents the Home-app chooser. The launcher uses public PackageManager APIs and does not request Accessibility, Device Admin, overlay, location or network privileges.
 
 The Android preview is debug-signed. It is not a Play Store/F-Droid production release and is not a phone firmware image.
+
+## Select a desktop theme
+
+Set `DAK_SHELL_THEME` to `sovereign-dark`, `plasma-night` or `crimson-alert` before launching Mora. On Linux: `DAK_SHELL_THEME=plasma-night ./launch-dak-shell.sh`. On Windows PowerShell: `$env:DAK_SHELL_THEME='crimson-alert'; & "$env:LOCALAPPDATA\\Programs\\DAK Shell\\dak-desktop.exe"`. macOS can launch the packaged executable from Terminal with the same environment variable. Unknown values safely fall back to the existing Mora theme. On Android, tap the theme label in the launcher header to cycle between presets.
 
 ## Downloads and releases
 
