@@ -24,7 +24,7 @@ static int copy_title(char *destination, size_t capacity, const char *source) {
         destination[index] = source[index];
         if (source[index] == '\0') return 1;
     }
-    destination[capacity - 1u] = '\\0';
+    destination[capacity - 1u] = '\0';
     return 0;
 }
 
