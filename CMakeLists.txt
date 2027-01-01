@@ -2256,6 +2256,67 @@ dak_add_native_test("dak_processor_control_tests" "dak-processor-control-contrac
     endif()
     add_test(NAME dak-runtime-capability-contracts COMMAND dak_runtime_capability_tests)
 
+    if(TARGET potreby_x11_renderer)
+        add_executable(potreby_x11_renderer_tests
+            projects/potreby/integration/tests/test_potreby_x11_renderer.cpp
+        )
+        target_link_libraries(potreby_x11_renderer_tests PRIVATE
+            potreby_x11_renderer
+            dak_game_engine
+        )
+        set_target_properties(potreby_x11_renderer_tests PROPERTIES
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(potreby_x11_renderer_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(potreby_x11_renderer_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(potreby_x11_renderer_tests PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(potreby_x11_renderer_tests PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+
+        find_program(POTREBY_XVFB_RUN xvfb-run)
+        if(POTREBY_XVFB_RUN)
+            add_test(NAME potreby-x11-glx-renderer
+                COMMAND ${POTREBY_XVFB_RUN} -a
+                    -s "-screen 0 1280x720x24 +extension GLX"
+                    $<TARGET_FILE:potreby_x11_renderer_tests>
+                    ${CMAKE_BINARY_DIR}/potreby-x11-renderer-regression.ppm
+                    ${CMAKE_BINARY_DIR}/potreby-x11-renderer-metrics.json
+            )
+            set_tests_properties(potreby-x11-glx-renderer PROPERTIES
+                ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;MESA_GL_VERSION_OVERRIDE=3.3"
+                TIMEOUT 90
+            )
+
+            find_package(Python3 COMPONENTS Interpreter QUIET)
+            if(Python3_Interpreter_FOUND)
+                add_test(NAME potreby-x11-visual-regression
+                    COMMAND ${Python3_EXECUTABLE}
+                        ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/tools/verify_glx_regression.py
+                        ${CMAKE_BINARY_DIR}/potreby-x11-renderer-regression.ppm
+                        ${CMAKE_BINARY_DIR}/potreby-x11-renderer-metrics.json
+                )
+                set_tests_properties(potreby-x11-visual-regression PROPERTIES
+                    DEPENDS potreby-x11-glx-renderer
+                    TIMEOUT 15
+                )
+            endif()
+        else()
+            message(WARNING "xvfb-run was not found; the GLX screenshot regression is not registered.")
+        endif()
+    endif()
+
 
     add_executable(dak_installer_safety_tests tests/test_installer_safety.c)
     target_link_libraries(dak_installer_safety_tests PRIVATE dak_installer_safety)
