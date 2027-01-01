@@ -131,7 +131,7 @@ jobs:
           set -Eeuo pipefail
           cmake --build build/reaper --parallel 2 --target \
             reaper-c reaper-elf64-linker-tests reaper-elf64-limine-linker-tests \
-            reaper-dak-kernel-artifact-tests reaper-dak-kernel-image reaper-dak-elf-mark-osabi reaper-dak-elf-mark-osabi
+            reaper-dak-kernel-artifact-tests reaper-dak-kernel-image reaper-dak-elf-mark-osabi
 
       - name: Run Reaper ELF and freestanding acceptance tests
         shell: bash
