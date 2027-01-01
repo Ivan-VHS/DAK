@@ -2,9 +2,10 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Define Duck user-space C ABI requirements for Zig-built host adapters, without kernel coupling or ambient device privileges.",
+  "contribution": "Define Duck user-space host-provider requirements for the HopeYouRise desktop editor, including session, window/surface, input, clock and storage-picker adapters without coupling the C17 runtime to kernel or device APIs.",
   "deliverables": [
-    "docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md"
+    "docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md",
+    "docs/HYR_EDITOR_DUCK_HOST_CONTRACT_V1.md"
   ],
   "evidence": "GitHub commit 01f593877cc5ae9a22bb0e6a1312d0d19de2d976 adds docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
