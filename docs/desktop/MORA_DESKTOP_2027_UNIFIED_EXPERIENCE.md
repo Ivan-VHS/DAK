@@ -32,6 +32,9 @@ The bottom panel combines a conventional taskbar with a pinned-app dock:
 - running windows appear as separate, labelled task buttons;
 - active, minimized and background windows have distinct states;
 - selecting a task button restores and raises its window; selecting the active window again minimizes it;
+- each window belongs to one session-scoped workspace (DAK, DEV, AUDIO or GAMES);
+- switching workspace hides the previous space's windows and restores the destination space's prior visible/minimized state;
+- a window can be moved to another workspace from its task-button context menu;
 - context actions can restore, minimize, maximize or close a window;
 - the window menu supports minimize-all, restore-all, cascade and tile;
 - Ctrl+Alt+Tab cycles through open Mora windows.
@@ -89,9 +92,9 @@ No screen may invent a live provider result. Every external action must surface 
 | Qt 6 native Mora host shell | Implemented in source; native build and runtime verification are separate gates |
 | Local settings and appearance profiles | Implemented as host-side settings |
 | Local notifications | Implemented as host-side history/model |
-| Local workspace profiles | Implemented; not kernel virtual desktops |
+| Local workspace profiles | Implemented with session-scoped window visibility and placement; not kernel virtual desktops |
 | File workbench | Native host file operations exist; this does not prove a DAK kernel VFS session |
-| Running-window taskbar | Added in this change; Qt top-level windows owned by the Mora process only |
+| Running-window taskbar | Added in this change; Qt top-level windows owned by the Mora process only, with session-scoped workspace assignment |
 | Cascade / tile / minimize / restore | Added as host-window operations |
 | DAK compositor and kernel-owned window manager | Not yet release-verified |
 | DAK process/session lifecycle and native input/display providers | Integration gates remain |
