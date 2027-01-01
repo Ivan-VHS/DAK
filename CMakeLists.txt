@@ -36,6 +36,26 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+add_library(dak_kernel_subsystem_registry STATIC
+    kernel/subsystems/registry.c
+    kernel/subsystems/registry.h
+)
+target_include_directories(dak_kernel_subsystem_registry PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/subsystems
+)
+set_target_properties(dak_kernel_subsystem_registry PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_subsystem_registry PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_subsystem_registry PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -47,6 +67,19 @@ target_include_directories(dak_frame_allocator
 target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
+
+add_library(dak_kernel_system STATIC
+    kernel/subsystems/system.c
+    kernel/subsystems/system.h
+)
+target_include_directories(dak_kernel_system PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/kernel/subsystems)
+target_link_libraries(dak_kernel_system PUBLIC dak_kernel_subsystem_registry)
+set_target_properties(dak_kernel_system PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_kernel_system PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_system PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 
 add_library(dak_idt STATIC
     foundation/idt.c
@@ -686,6 +719,37 @@ endif()
 
 include(CTest)
 
+# Fixed-capacity DAK kernel subsystem lifecycle registry.
+add_executable(dak_kernel_subsystem_registry_tests
+    tests/test_kernel_subsystem_registry.c
+)
+target_link_libraries(dak_kernel_subsystem_registry_tests PRIVATE
+    dak_kernel_subsystem_registry
+)
+set_target_properties(dak_kernel_subsystem_registry_tests PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+add_test(NAME dak-kernel-subsystem-registry COMMAND dak_kernel_subsystem_registry_tests)
+
+add_executable(dak_kernel_three_core_tests tests/test_kernel_system_cores.c)
+target_link_libraries(dak_kernel_three_core_tests PRIVATE dak_kernel_system)
+set_target_properties(dak_kernel_three_core_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_kernel_three_core_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_three_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+add_test(NAME dak-kernel-three-core-orchestration COMMAND dak_kernel_three_core_tests)
+
 # Host-testable PCI, USB, HID and xHCI descriptor policy.
 add_library(dak_kernel_device_classes STATIC
     kernel/drivers/device_classes.c
@@ -970,9 +1034,9 @@ if(BUILD_TESTING)
                 ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_duck_three_system_programs.py
         )
         add_test(
-            NAME dak-ecosystem-federation-contract
+            NAME dak-kernel-subsystem-catalogue-contract
             COMMAND ${Python3_EXECUTABLE}
-                ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_duck_ecosystem.py
+                ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_kernel_subsystems.py
         )
     endif()
 
