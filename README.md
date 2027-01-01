@@ -13,12 +13,12 @@ Duck is developed as a traceable system architecture rather than a collection of
 
 ## What is in the project
 
-- **Boot and kernel foundation:** Limine boot handoff validation, machine-state setup, memory-map validation, early frame allocation, paging groundwork, and serial/framebuffer diagnostics.
-- **Native system contracts:** versioned ABI, boot, driver, service, package, and capability interfaces, including the DABI64 boundary.
-- **Three bounded kernel cores:** Platform Core, Execution & Trust Core, and Device & I/O Fabric organize the 55-subsystem ownership registry.
-- **User-space foundations:** staged service initialization, supervision, IPC, telemetry, recovery, and update interfaces.
-- **Mora desktop:** a host-native Qt 6 / C++20 shell with application catalogue, workspaces, status surfaces, dock, and shared visual language.
-- **Project federation:** first-party applications and workbenches are tracked with explicit ownership and integration contracts.
+
+## Repository handbook
+
+Russian-language guide: [start](docs/handbook/index.md) · [learning path](docs/handbook/LEARNING_PATH.md) · [architecture](docs/handbook/ARCHITECTURE_MAP.md) · [verification](docs/handbook/QUALITY_AND_COMPLETION.md).
+
+## Visual overview
 
 The subsystem registry is an ownership and dependency map. It does not mean that every listed subsystem is complete or hardware-qualified.
 
