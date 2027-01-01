@@ -15,7 +15,7 @@ class PortfolioTaskGateTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
         (self.root / "artifacts").mkdir()
-        (self.root / "artifacts" / "result.json").write_text("{}\\n", encoding="utf-8")
+        (self.root / "artifacts" / "result.json").write_text("{}\n", encoding="utf-8")
         self.record = {
             "schema_version": 1,
             "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
@@ -63,7 +63,7 @@ class PortfolioTaskGateTests(unittest.TestCase):
 
     def test_rejects_symlink_deliverable(self) -> None:
         outside = self.root.parent / "portfolio-gate-outside.json"
-        outside.write_text("{}\\n", encoding="utf-8")
+        outside.write_text("{}\n", encoding="utf-8")
         try:
             (self.root / "artifacts" / "linked.json").symlink_to(outside)
             self.record["deliverables"] = ["artifacts/linked.json"]
