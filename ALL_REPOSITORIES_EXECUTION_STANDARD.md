@@ -37,3 +37,8 @@ No task is complete while any row is missing, blocked, unsupported or unverified
 Duck operating-system project: kernel, platform contracts, desktop shell, native services and system integration; repository slug DAK.
 
 Translate each portfolio task into an OS/platform contribution such as a versioned system contract, native service integration, desktop/shell behavior, driver boundary, ABI fixture or host-side system verification without inventing kernel capabilities.
+
+
+## DAK implementation reference
+
+The mandatory DAK-specific adoption, ownership, safety, evidence and local-gate contract is maintained in [docs/ALL_REPOSITORIES_ZERO_NA_DAK_ADOPTION_V1.md](docs/ALL_REPOSITORIES_ZERO_NA_DAK_ADOPTION_V1.md). The executable local admission gate is [scripts/validate_portfolio_task.py](scripts/validate_portfolio_task.py), with regression coverage in [tests/test_portfolio_task_gate.py](tests/test_portfolio_task_gate.py). Reaper remains the single global owner for the 13-repository work order and gate.
