@@ -1,4 +1,4 @@
-# Duck Application Release Matrix v1
+# DAK Application Release Matrix v1
 
 **Canonical inventory:** [`catalogs/duck-applications.v1.json`](../catalogs/duck-applications.v1.json)  
 **Schema:** [`schemas/duck-application-catalog.v1.schema.json`](../schemas/duck-application-catalog.v1.schema.json)  
@@ -7,11 +7,11 @@
 
 ## Release status
 
-Duck has **51 canonical application identities**. Legacy lists are projections or aliases, not separate products: 36 Mora launcher/native entries (including the shell root), 32 DAK base-suite entries, 22 intended preinstalled products and 15 historical system-utility aliases.
+DAK has **51 canonical application identities**. Legacy lists are projections or aliases, not separate products: 36 Mora launcher/native entries (including the shell root), 32 DAK base-suite entries, 22 intended preinstalled products and 15 historical system-utility aliases.
 
 | Current evidence state | Count | Meaning |
 |---|---:|---|
-| `partial-browser-prototype` | 30 | A Mora panel or browser prototype exists; it is not a native Duck application package. |
+| `partial-browser-prototype` | 30 | A Mora panel or browser prototype exists; it is not a native DAK application package. |
 | `partial-user-space` | 6 | A bounded user-space implementation/source foundation exists; integration gates remain. |
 | `specified` | 15 | Manifest, capability and data contracts are registered; native product implementation is not qualified. |
 | **Verified native application packages** | **0** | No app is called production-ready solely because it has a catalogue entry or UI panel. |
@@ -63,7 +63,7 @@ Duck has **51 canonical application identities**. Legacy lists are projections o
 | `workspace` | Control | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
 | `provenance` | Proof | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
 | `mora-boost` | Mora Boost | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
-| `desktop` | Duck Desktop | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
+| `desktop` | DAK Desktop | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
 | `mora-commons` | Mora Commons | partial-browser-prototype | mora-extension | Replace browser-local prototype state with a durable user-scoped native provider. |
 | `dak.news` | Newspaper and News Feed | partial-user-space | base-suite | Integrate the native Mora/desktop reader with the authenticated news provider and offline cache. |
 | `seamvault` | Seamvault | partial-user-space | base-suite | Connect the Reaper ledger to the native VFS and durable transaction provider. |
@@ -77,8 +77,8 @@ Duck has **51 canonical application identities**. Legacy lists are projections o
 
 An application can move to a production release only when all applicable gates have concrete source and test evidence:
 
-1. **Native frontend:** packaged entrypoint launches in the intended Duck/Mora surface; keyboard, focus, scaling, reduced-motion and accessibility tests pass.
-2. **Domain provider:** every declared capability resolves to an implemented versioned Duck service. A Reaper policy decision or browser-local function is not a provider.
+1. **Native frontend:** packaged entrypoint launches in the intended DAK/Mora surface; keyboard, focus, scaling, reduced-motion and accessibility tests pass.
+2. **Domain provider:** every declared capability resolves to an implemented versioned DAK service. A Reaper policy decision or browser-local function is not a provider.
 3. **Authority and isolation:** the capability broker revalidates principal, app identity, target scope, object generation, consent, ABI and sandbox profile. No manifest may self-grant authority.
 4. **Data safety:** durable user-scoped storage, bounded transactions, cancellation, autosave/recovery, backup and migration tests pass where data is mutable.
 5. **Resource and network limits:** declared CPU/memory/queue/request budgets are enforced by the host provider; network defaults to deny and explicit opt-in is tested.
