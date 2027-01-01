@@ -492,13 +492,15 @@
     }
   ],
   "binary_delivery": {
-    "located_font_files": 0,
+    "github_tree_font_files": 0,
     "state": "LOCAL_PACKAGE_BUILT_GITHUB_RELEASE_PENDING",
-    "explanation": "A complete local 15-language package has now been built and verified. Its binary files are not yet committed to the DAK Git tree because the GitHub Actions build-and-publish job is still queued. The original legacy catalog binaries remain unavailable in the scanned repositories; this package is a new consolidated release built from licensed system font sources.",
-    "candidate_generator_sources_available": true,
-    "generator_rebuild_executed": true,
+    "package_native_physical_files": 46,
+    "package_woff2_physical_files": 44,
+    "package_native_face_records": 50,
+    "package_locale_families": 15,
     "local_package_archive": "VHS-Unified-15-Language-Foundry-1.0.0.zip",
-    "local_package_sha256": "10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b"
+    "local_package_sha256": "10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b",
+    "explanation": "The complete local 15-language package is built and verified, but the binaries are not yet committed to the DAK Git tree because the release workflow remains queued. The initial recursive GitHub scan found no font binaries. The central release workflow will commit the verified package after it runs."
   },
   "validation": {
     "workflow": ".github/workflows/build-unified-typography.yml",
