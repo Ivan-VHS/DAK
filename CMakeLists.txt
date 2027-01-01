@@ -397,6 +397,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dakboot_elf64
     dak_kernel_dabi64_frame
     dak_kernel_invariants
+    dak_kernel_ipc_ring
     dak_interrupt_tables
     dak_event_journal
     dak_fault_guard
@@ -410,6 +411,7 @@ foreach(target
     dak_product_identity
     dak_device_target_profile
     dak_kernel_invariants
+    dak_kernel_ipc_ring
     dak_frame_allocator
     dak_address_fabric
     dak_page_table
@@ -459,6 +461,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_product_identity
             dak_device_target_profile
             dak_kernel_invariants
+            dak_kernel_ipc_ring
             dak_frame_allocator
             dak_address_fabric
             dak_page_table
@@ -1769,6 +1772,24 @@ if(BUILD_TESTING)
         target_compile_options(dak_reaper_app_request_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-reaper-app-request-contracts COMMAND dak_reaper_app_request_tests)
+
+    add_executable(dak_kernel_ipc_ring_tests tests/test_kernel_ipc_ring.c)
+    target_link_libraries(dak_kernel_ipc_ring_tests PRIVATE dak_kernel_ipc_ring)
+    set_target_properties(dak_kernel_ipc_ring_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_ipc_ring_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-ipc-ring COMMAND dak_kernel_ipc_ring_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
