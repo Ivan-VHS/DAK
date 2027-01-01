@@ -34,11 +34,11 @@ Download `dak-shell-windows-x64.zip` from the DAK Shell release, extract it and 
 
 ### Linux
 
-Download `dak-shell-linux-x64.tar.gz`, extract it, install the Qt 6 runtime libraries required by the build on Ubuntu/Fedora/Arch, and run `./launch-dak-shell.sh`. The archive is a portable Qt app bundle, not a distro-specific .deb/.rpm package.
+Download `dak-shell-linux-x64.tar.gz`, extract it and install the Qt 6 runtime libraries required by the build on Ubuntu/Fedora/Arch. Run `./install-linux.sh` for a user-local installation (no sudo); remove it later with `./uninstall-linux.sh`. You can also launch it directly with `./launch-dak-shell.sh`. The archive is a portable Qt app bundle, not a distro-specific .deb/.rpm package.
 
 ### macOS 12+
 
-Download `dak-shell-macos.zip` (or x64 when published), extract `DAK Shell.app` and move it to Applications. Unsigned preview builds may trigger Gatekeeper. A signed and notarized package will be offered only after Apple Developer signing credentials and notarization are configured.
+Download `dak-shell-macos.zip`, extract the complete `dak-shell-macos` folder and move that folder to Applications. Open `dak-desktop.app` inside it; keep the sibling `mora/`, `catalogs/`, `federation/` and `design-system/` runtime folders together with the app bundle. Unsigned preview builds may trigger Gatekeeper. A signed and notarized package will be offered only after Apple Developer signing credentials and notarization are configured.
 
 ### Android 12–14
 
