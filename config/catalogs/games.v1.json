@@ -40,13 +40,13 @@
     },
     {
       "id": "rift-warden",
-      "name": "Rift Warden",
-      "genre": "Орбитальный босс-экшен · фазово-ритмический бой",
-      "collection": "DAK Native Fusion",
+      "name": "Рифт Варден",
+      "genre": "Средневековое фэнтези · дуэльный ближний боссфайт",
+      "collection": "Illidia · DAK Originals",
       "status": "in_review",
-      "status_label": "Новое C11-ядро и Qt host добавлены · qualification pending",
-      "summary": "Те же связанные инерция, тросовый заряд, фазовый сдвиг, резонансный щит и ритмическая серия образуют боевую систему: заряд задаёт траекторию атаки, а удар в ритм совпадающей фазы наносит урон движущемуся по орбите Стражу. Противник отвечает атаками по траектории; перегрев обрывает комбо и повреждает корпус. Победа требует шести фазово-точных попаданий.",
-      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
+      "status_label": "Reaper 120 Hz rules + scene; host gate pending",
+      "summary": "Рифт Варден — дуэль с Последним Стражем в каменном Дворе Незавершённых Историй. Фиксированные опоры, мечи и тяжёлые удары, Perfect/Normal Parry, Slip, Pivot и контрудар. Четыре стадии босса, у каждой свой набор ближних атак. Вся игровая логика написана на Reaper; Illidia получает семантическую сцену. Нативный ввод, оконный host, renderer и установка ожидают квалификации.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/src/applications/illidia/games",
       "tracking_url": null,
       "launchable": false
     }

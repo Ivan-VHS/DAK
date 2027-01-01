@@ -1,0 +1,304 @@
+# RIFT WARDEN — Reaper-only combat authority v2.
+# Medieval fantasy fixed-arena melee duel. All values are deterministic ticks.
+# DAK supplies presentation and normalized device events; it never resolves damage.
+
+export make RW_SCHEMA := "rift-warden.state/v2"
+export make RW_PROFILE_SCHEMA := "rift-warden.profile/v2"
+export make RW_TICK_HZ := 120
+export make RW_BUFFER_LIMIT := 3
+export make RW_MAX_HP := 1000
+export make RW_PLAYER_ROOT := [0, 0, 0]
+export make RW_WARDEN_ROOT := [0, 0, -4.5]
+export make RW_PERFECT_MIN := 9
+export make RW_PERFECT_MAX := 17
+export make RW_NORMAL_MAX := 26
+export make RW_SHIFT_WINDOW := 18
+export make RW_COUNTER_MIN := 54
+export make RW_COUNTER_MAX := 78
+
+export craft rw_min(left, right) {
+    when left < right { yield left }
+    yield right
+}
+export craft rw_max(left, right) {
+    when left > right { yield left }
+    yield right
+}
+
+export craft rw_integer(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 { yield false }
+    yield value >= minimum and value <= maximum
+}
+
+export craft rw_phase_for_hp(hp) {
+    when not rw_integer(hp, 0, RW_MAX_HP) { yield "invalid" }
+    when hp > 750 { yield "examination" }
+    when hp > 400 { yield "fracture" }
+    when hp > 150 { yield "last_warden" }
+    yield "verdict"
+}
+
+export craft rw_phase_label(phase, locale) {
+    when locale == "uk" {
+        when phase == "examination" { yield "ВИПРОБУВАННЯ" }
+        when phase == "fracture" { yield "РОЗЛОМ" }
+        when phase == "last_warden" { yield "ОСТАННІЙ ВАРТОВИЙ" }
+        when phase == "verdict" { yield "ВИРОК" }
+    }
+    when locale == "en" {
+        when phase == "examination" { yield "THE EXAMINATION" }
+        when phase == "fracture" { yield "FRACTURE" }
+        when phase == "last_warden" { yield "THE LAST WARDEN" }
+        when phase == "verdict" { yield "THE VERDICT" }
+    }
+    when phase == "examination" { yield "ИСПЫТАНИЕ" }
+    when phase == "fracture" { yield "РАЗЛОМ" }
+    when phase == "last_warden" { yield "ПОСЛЕДНИЙ СТРАЖ" }
+    yield "ПРИГОВОР"
+}
+
+# [id, windup ticks, active ticks, recovery ticks, damage, melee shape].
+export craft rw_attacks(phase) {
+    when phase == "examination" {
+        yield [["bell_strike",84,2,42,90,"high"],["pilgrim_thrust",78,2,42,105,"thrust"],["abbot_sweep",72,3,48,95,"sweep"]]
+    }
+    when phase == "fracture" {
+        yield [["oathbreaker_cleave",72,3,48,125,"high"],["altar_thrust",66,2,48,140,"thrust"],["grave_sweep",60,4,54,145,"sweep"]]
+    }
+    when phase == "last_warden" {
+        yield [["black_bell_cleave",60,3,54,165,"high"],["execution_thrust",54,2,60,180,"thrust"],["iron_mantle_sweep",48,4,66,190,"sweep"]]
+    }
+    when phase == "verdict" {
+        yield [["final_silence",72,3,72,220,"breaker"],["crownfall",54,3,66,210,"high"],["last_oath",48,4,72,230,"thrust"]]
+    }
+    yield []
+}
+
+export craft rw_attack(phase, index) {
+    make rows := rw_attacks(phase)
+    when size(rows) == 0 or not rw_integer(index, 0, 9007199254740991) { yield [] }
+    yield rows[index % size(rows)]
+}
+
+export craft rw_attack_valid(attack) {
+    when kind(attack) != "list" or size(attack) != 6 { yield false }
+    yield kind(attack[0]) == "text" and size(attack[0]) > 0 and
+        rw_integer(attack[1],1,180) and rw_integer(attack[2],1,12) and
+        rw_integer(attack[3],1,180) and rw_integer(attack[4],1,300) and
+        contains(["high","thrust","sweep","breaker"],attack[5])
+}
+
+export craft rw_catalog_valid() {
+    each phase in ["examination","fracture","last_warden","verdict"] {
+        make rows := rw_attacks(phase)
+        when size(rows) != 3 { yield false }
+        each attack in rows {
+            when not rw_attack_valid(attack) { yield false }
+        }
+    }
+    yield true
+}
+
+export craft rw_action_valid(action) {
+    yield contains(["none","strike","heavy","parry","slip","pivot","counter"],action)
+}
+
+export craft rw_action_forbidden(action) {
+    yield contains(["walk","run","sprint","jump","roll","dash","teleport","rift_shift","projectile"],action)
+}
+
+export craft rw_shift_matches(shape, action) {
+    when shape == "high" { yield action == "slip" }
+    when shape == "sweep" { yield action == "pivot" }
+    when shape == "thrust" { yield contains(["slip","pivot"],action) }
+    when shape == "breaker" { yield action == "slip" }
+    yield false
+}
+
+export craft rw_new_game() {
+    yield [RW_SCHEMA,0,RW_MAX_HP,RW_MAX_HP,"examination",0,0,"telegraph",0,-1,0,"fight_started","none",0,"none","fighting"]
+}
+
+# [schema,tick,playerHP,wardenHP,phase,attackIndex,attackAge,bossMode,stun,counterAge,combo,event,action,rootLock,defense,outcome].
+export craft rw_state_valid(state) {
+    when kind(state) != "list" or size(state) != 16 or state[0] != RW_SCHEMA { yield false }
+    when not rw_integer(state[1],0,9007199254740991) or
+         not rw_integer(state[2],0,RW_MAX_HP) or not rw_integer(state[3],0,RW_MAX_HP) or
+         state[4] != rw_phase_for_hp(state[3]) or
+         not rw_integer(state[5],0,9007199254740991) or not rw_integer(state[6],0,10000) or
+         not contains(["telegraph","active","recovery","staggered","defeated"],state[7]) or
+         not rw_integer(state[8],0,180) or not rw_integer(state[9],-1,180) or
+         not rw_integer(state[10],0,1000000) or kind(state[11]) != "text" or
+         not rw_action_valid(state[12]) or not rw_integer(state[13],0,120) or
+         not contains(["none","perfect","normal","countered"],state[14]) or
+         not contains(["fighting","victory","defeat"],state[15]) { yield false }
+    when state[15] == "victory" { yield state[3] == 0 and state[7] == "defeated" }
+    when state[15] == "defeat" { yield state[2] == 0 }
+    yield true
+}
+
+export craft rw_profile() {
+    yield ["rift-warden.profile/v2",RW_TICK_HZ,RW_BUFFER_LIMIT,RW_PLAYER_ROOT,RW_WARDEN_ROOT,RW_PERFECT_MIN,RW_PERFECT_MAX,RW_NORMAL_MAX,RW_SHIFT_WINDOW,RW_COUNTER_MIN,RW_COUNTER_MAX]
+}
+
+export craft rw_profile_valid(profile) {
+    when kind(profile) != "list" or size(profile) != 11 { yield false }
+    yield profile[0] == RW_PROFILE_SCHEMA and profile[1] == RW_TICK_HZ and
+        profile[2] == RW_BUFFER_LIMIT and profile[3] == RW_PLAYER_ROOT and
+        profile[4] == RW_WARDEN_ROOT and profile[5] == RW_PERFECT_MIN and
+        profile[6] == RW_PERFECT_MAX and profile[7] == RW_NORMAL_MAX and
+        profile[8] == RW_SHIFT_WINDOW and profile[9] == RW_COUNTER_MIN and
+        profile[10] == RW_COUNTER_MAX
+}
+
+export craft rw_buffer_valid(actions) {
+    when kind(actions) != "list" or size(actions) > RW_BUFFER_LIMIT { yield false }
+    each action in actions {
+        when not rw_action_valid(action) or rw_action_forbidden(action) { yield false }
+    }
+    yield true
+}
+
+export craft rw_tick(state, action) {
+    when not rw_state_valid(state) or not rw_action_valid(action) or rw_action_forbidden(action) { yield [] }
+    when state[15] != "fighting" { yield state }
+
+    make attack := rw_attack(state[4],state[5])
+    when not rw_attack_valid(attack) { yield [] }
+    make impact_in := attack[1] - state[6]
+    vary player_hp := state[2]
+    vary boss_hp := state[3]
+    vary phase := state[4]
+    vary attack_index := state[5]
+    vary attack_age := state[6]
+    vary boss_mode := state[7]
+    vary stun := state[8]
+    vary counter_age := state[9]
+    vary combo := state[10]
+    vary event := "none"
+    vary lock_ticks := state[13]
+    vary defense := state[14]
+    vary outcome := state[15]
+
+    when lock_ticks > 0 { change lock_ticks := lock_ticks - 1 }
+
+    when boss_mode == "telegraph" {
+        when action == "parry" {
+            when impact_in >= RW_PERFECT_MIN and impact_in <= RW_PERFECT_MAX and attack[5] != "breaker" {
+                change boss_mode := "staggered"
+                change stun := 90
+                change counter_age := 0
+                change defense := "perfect"
+                change event := "perfect_parry"
+            } otherwise {
+                when impact_in > RW_PERFECT_MAX and impact_in <= RW_NORMAL_MAX and attack[5] != "breaker" {
+                    change boss_mode := "recovery"
+                    change attack_age := attack[1] + attack[2]
+                    change player_hp := player_hp - (attack[4] // 4)
+                    change defense := "normal"
+                    change event := "normal_parry"
+                } otherwise {
+                    change event := "parry_miss"
+                }
+            }
+        }
+        when action == "slip" or action == "pivot" {
+            when impact_in >= 1 and impact_in <= RW_SHIFT_WINDOW and rw_shift_matches(attack[5],action) {
+                change boss_mode := "staggered"
+                change stun := 78
+                change counter_age := 0
+                change defense := "perfect"
+                when action == "slip" { change event := "perfect_slip" }
+                when action == "pivot" { change event := "perfect_pivot" }
+            } otherwise {
+                change event := "shift_miss"
+            }
+        }
+        when boss_mode == "telegraph" {
+            when attack_age >= attack[1] {
+                change player_hp := player_hp - attack[4]
+                change boss_mode := "active"
+                change attack_age := attack_age + 1
+                when event == "none" { change event := "boss_hit" }
+            } otherwise {
+                change attack_age := attack_age + 1
+            }
+        }
+    }
+
+    when boss_mode == "active" {
+        change attack_age := attack_age + 1
+        when attack_age >= attack[1] + attack[2] {
+            change boss_mode := "recovery"
+            when event == "none" { change event := "boss_recovery" }
+        }
+    }
+
+    when boss_mode == "recovery" {
+        when action == "strike" or action == "heavy" {
+            vary base_damage := 90
+            when action == "heavy" { change base_damage := 165 }
+            make damage := base_damage + (rw_min(combo,3) * 10)
+            change boss_hp := rw_max(0,boss_hp-damage)
+            change combo := combo + 1
+            change lock_ticks := 18
+            when action == "heavy" { change lock_ticks := 34 }
+            when boss_hp == 0 {
+                change boss_mode := "defeated"
+                change event := "warden_defeated"
+                change outcome := "victory"
+            } otherwise {
+                change event := "strike_hit"
+            }
+            change attack_age := attack[1] + attack[2] + attack[3]
+        } otherwise {
+            change attack_age := attack_age + 1
+            when attack_age >= attack[1] + attack[2] + attack[3] {
+                change attack_index := attack_index + 1
+                change attack_age := 0
+                change boss_mode := "telegraph"
+                change defense := "none"
+                change counter_age := -1
+                when event == "none" { change event := "next_attack" }
+            }
+        }
+    }
+
+    when boss_mode == "staggered" {
+        change counter_age := counter_age + 1
+        when stun > 0 { change stun := stun - 1 }
+        when stun == 0 {
+            change boss_mode := "recovery"
+            change attack_age := attack[1] + attack[2]
+            when event == "none" { change event := "stagger_end" }
+        }
+        when action == "counter" and counter_age >= RW_COUNTER_MIN and counter_age <= RW_COUNTER_MAX and defense == "perfect" {
+            change boss_hp := rw_max(0,boss_hp-(220+rw_min(combo,3)*10))
+            change combo := combo + 1
+            change lock_ticks := 24
+            change boss_mode := "recovery"
+            change attack_age := attack[1] + attack[2] + attack[3]
+            change counter_age := -1
+            change defense := "countered"
+            change event := "counter_hit"
+            when boss_hp == 0 {
+                change boss_mode := "defeated"
+                change outcome := "victory"
+                change event := "warden_defeated"
+            }
+        }
+    }
+
+    when boss_hp > 0 { change phase := rw_phase_for_hp(boss_hp) }
+    when player_hp < 0 { change player_hp := 0 }
+    when player_hp <= 0 {
+        change player_hp := 0
+        change outcome := "defeat"
+        change event := "player_defeated"
+    }
+    yield [RW_SCHEMA,state[1]+1,player_hp,boss_hp,phase,attack_index,attack_age,boss_mode,stun,counter_age,combo,event,action,lock_ticks,defense,outcome]
+}
+
+export craft rw_core_report() {
+    yield [RW_SCHEMA,RW_TICK_HZ,RW_BUFFER_LIMIT,["examination","fracture","last_warden","verdict"],["strike","heavy","parry","slip","pivot","counter"],"fixed-root-close-quarters-medieval-melee"]
+}

@@ -1,0 +1,105 @@
+# RIFT WARDEN — DAK / Illidia presentation and input adapter.
+# This file and the authoritative combat core are Reaper (.rpr). The host only
+# dispatches device events and paints the validated semantic scene packet.
+
+import "rift_warden_core.rpr" as game
+import "arcade_common.rpr" as arcade
+
+export make RW_DAK_SCHEMA := "dak.illidia.rift-warden/v1"
+export make RW_DAK_PRESENTATION_HZ := 60
+export make RW_DAK_TICKS_PER_FRAME := 2
+export make RW_DAK_WIDTH := 1600
+export make RW_DAK_HEIGHT := 900
+
+export craft rw_dak_descriptor() {
+    yield [RW_DAK_SCHEMA,"rift-warden","Рифт Варден","medieval-fantasy-melee-boss-duel",
+        "Reaper",RW_DAK_PRESENTATION_HZ,RW_DAK_TICKS_PER_FRAME,
+        "The Court of Unfinished Stories","local-single-player","not-launchable-until-host-qualified"]
+}
+
+export craft rw_dak_descriptor_valid() {
+    make value := rw_dak_descriptor()
+    yield size(value) == 10 and value[0] == RW_DAK_SCHEMA and
+        value[4] == "Reaper" and value[5] == 60 and value[6] == 2
+}
+
+# DAK normalizes physical input before this mapping; no shell or OS side effects.
+export craft rw_dak_map_input(code) {
+    when code == "mouse.left" or code == "space" { yield "strike" }
+    when code == "mouse.right" or code == "shift" { yield "heavy" }
+    when code == "q" { yield "parry" }
+    when code == "e" { yield "slip" }
+    when code == "r" { yield "pivot" }
+    when code == "f" { yield "counter" }
+    yield "none"
+}
+
+# A 60 Hz presentation frame advances exactly two 120 Hz authoritative ticks.
+# The two ordered values are normalized logical actions, not raw device events.
+export craft rw_dak_advance_frame(state, actions) {
+    when not rw_dak_descriptor_valid() or not game["rw_state_valid"](state) or
+         kind(actions) != "list" or size(actions) != RW_DAK_TICKS_PER_FRAME or
+         not game["rw_buffer_valid"](actions) { yield [] }
+    vary current := state
+    each action in actions {
+        change current := game["rw_tick"](current,action)
+        when not game["rw_state_valid"](current) { yield [] }
+    }
+    yield current
+}
+
+export craft rw_dak_event_label(event, locale) {
+    when event == "fight_started" { yield "THE WARDEN RAISES HIS BLADE" }
+    when event == "perfect_parry" { yield "PERFECT PARRY" }
+    when event == "normal_parry" { yield "PARRY" }
+    when event == "perfect_slip" { yield "CLEAN SLIP" }
+    when event == "perfect_pivot" { yield "CLEAN PIVOT" }
+    when event == "counter_hit" { yield "COUNTERSTRIKE" }
+    when event == "warden_defeated" { yield "THE WARDEN HAS FALLEN" }
+    when event == "player_defeated" { yield "THE CHALLENGER HAS FALLEN" }
+    when event == "boss_hit" { yield "THE WARDEN STRIKES" }
+    when event == "shift_miss" { yield "DEFENCE MISSED" }
+    when event == "parry_miss" { yield "PARRY TOO EARLY OR TOO LATE" }
+    when event == "phase_transition" { yield "THE WARDEN CHANGES HIS OATH" }
+    when event == "strike_hit" { yield "STEEL FINDS ITS MARK" }
+    when event == "heavy_hit" { yield "HEAVY BLOW" }
+    yield ""
+}
+
+export craft rw_dak_scene(state, locale) {
+    when not game["rw_state_valid"](state) { yield ["ERR","RW-DISPLAY-001 invalid combat state"] }
+
+    make bg := arcade["arcade_round_rect"]("rw.bg","Night over the ruined court",0,0,1600,900,"page","border",1,0)
+    make distant_wall := arcade["arcade_round_rect"]("rw.wall","Ancient fortress wall",85,100,1430,470,"surface","border",2,32)
+    make arch_left := arcade["arcade_round_rect"]("rw.arch.left","Broken stone arch",170,150,230,390,"elevated","muted",2,110)
+    make arch_right := arcade["arcade_round_rect"]("rw.arch.right","Broken stone arch",1200,150,230,390,"elevated","muted",2,110)
+    make floor := arcade["arcade_round_rect"]("rw.floor","Stone duelling ground",110,560,1380,250,"elevated","border",2,24)
+    make altar := arcade["arcade_round_rect"]("rw.altar","Unfinished oath altar",680,450,240,155,"surface","brand",2,16)
+    make banner_l := arcade["arcade_round_rect"]("rw.banner.left","Torn heraldic banner",260,205,105,170,"brand","border",1,4)
+    make banner_r := arcade["arcade_round_rect"]("rw.banner.right","Torn heraldic banner",1235,205,105,170,"brand","border",1,4)
+    make hero_glow := arcade["arcade_circle"]("rw.hero.glow","Hero presence",485,505,190,"glass","brand",1)
+    make hero_body := arcade["arcade_round_rect"]("rw.hero.body","Armoured challenger",530,490,92,190,"brand","text",2,22)
+    make hero_blade := arcade["arcade_line"]("rw.hero.blade","Longsword",605,520,700,365,"text",5)
+    make warden_glow := arcade["arcade_circle"]("rw.warden.glow","Warden presence",1060,440,265,"glass","warning",1)
+    make warden_body := arcade["arcade_round_rect"]("rw.warden.body","The Last Warden",1000,380,128,305,"text","warning",3,24)
+    make warden_helm := arcade["arcade_round_rect"]("rw.warden.helm","Iron greathelm",990,320,148,100,"elevated","text",3,28)
+    make warden_blade := arcade["arcade_line"]("rw.warden.blade","Greatsword",1015,490,855,640,"text",9)
+    make hud := arcade["arcade_round_rect"]("rw.hud","Duel status",45,30,1510,165,"glass","border",1,22)
+    make title := arcade["arcade_text"]("rw.title","Game title",82,48,700,44,"РИФТ ВАРДЕН","text")
+    make subtitle := arcade["arcade_text"]("rw.subtitle","Location",84,98,650,28,"THE COURT OF UNFINISHED STORIES","secondary")
+    make phase := arcade["arcade_text"]("rw.phase","Warden phase",920,54,600,38,game["rw_phase_label"](state[4],locale),"warning")
+    make hero_hp := arcade["arcade_progress"]("rw.hero.hp","Challenger vitality",90,150,500,18,state[2],1000)
+    make boss_hp := arcade["arcade_progress"]("rw.warden.hp","Warden vitality",1010,150,500,18,state[3],1000)
+    make combat_event := arcade["arcade_text"]("rw.event","Combat event",560,735,480,38,rw_dak_event_label(state[11],locale),"text")
+    make controls := arcade["arcade_text"]("rw.controls","Combat controls",370,830,860,34,"STRIKE  ·  HEAVY  ·  Q PARRY  ·  E SLIP  ·  R PIVOT  ·  F COUNTER","secondary")
+    make scene := arcade["arcade_base_scene"]("rift-warden.scene","RIFT WARDEN — medieval boss duel",
+        [bg[1],distant_wall[1],arch_left[1],arch_right[1],floor[1],altar[1],banner_l[1],banner_r[1],
+         hero_glow[1],hero_body[1],hero_blade[1],warden_glow[1],warden_body[1],warden_helm[1],
+         warden_blade[1],hud[1],title[1],subtitle[1],phase[1],hero_hp[1],boss_hp[1],combat_event[1],controls[1]])
+    yield scene
+}
+
+export craft rw_dak_report() {
+    yield [RW_DAK_SCHEMA,RW_DAK_PRESENTATION_HZ,RW_DAK_TICKS_PER_FRAME,
+        game["rw_core_report"](),"semantic-scene","host-input-and-window-qualification-pending"]
+}
