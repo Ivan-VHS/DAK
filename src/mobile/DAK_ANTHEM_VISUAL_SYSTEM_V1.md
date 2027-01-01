@@ -6,7 +6,7 @@
 
 BLACKLINE is DAK ANTHEM's industrial instrument-panel language: graphite chassis, chalk-white information, a restrained red command signal and olive operational indicators. It combines the directness of late-1990s instrumentation with compact 2003 PDA command bars, contemporary responsive composition and 2026 accessibility / privacy expectations.
 
-The supplied BLACKLINE reference is the visual target: dense but legible modules, strong horizontal rules, squared frames, large condensed headings, small monospaced metadata, clear active tabs and an intentionally tactile hardware-console character. Recreate its design principles, not its exact device artwork or proprietary assets.
+The supplied BLACKLINE reference is the visual target: dense but legible modules, strong horizontal rules, squared frames, large condensed headings, small monospaced metadata, clear active tabs and an intentionally tactile hardware-console character. Recreate its design principles, not its exact device artwork or proprietary assets. This visual system belongs to the standalone DAK Anthem mobile operating system; it is not a media-player skin or an extension of the Mora desktop shell.
 
 ## Core palette
 
@@ -49,13 +49,13 @@ Use red sparingly: one active command, selected tab, title slash or critical act
 - **Command:** operational overview and capability status. CPU, RAM, storage, battery, temperature and network details require a timestamped provider. Without one, show UNKNOWN / NOT CONNECTED.
 - **Archive:** projects, development, media, documents, knowledge and archive are categories only until a file provider is connected. Do not invent file counts, sizes, sync state or storage occupancy.
 - **Evidence:** show source, timestamp, integrity and provenance for attached records. An empty source set is an empty state, not a fabricated case timeline.
-- **Terminal:** diagnostic output may be illustrative, but it must be visibly labelled SIMULATION / PREVIEW. No arbitrary command execution, host shell access or implied kernel console is available from the PWA.
+- **Terminal:** diagnostic output may be illustrative, but it must be visibly labelled SIMULATION / PREVIEW. No arbitrary command execution, host shell access or implied kernel console is available from a browser-hosted preview.
 
-## MORA shell-control integration
+## Independent Anthem shell and design preferences
 
-DAK ANTHEM consumes the shared MORA shell-control contract (`mora.shell-control.v1`). It supports Auto, Hybrid and Manual control modes and the same fourteen independently selectable layers as desktop: theme, layout, density, navigation, windowing, material, motion, wallpaper, icons, typography, window chrome, dock position, dock size and input mode. The mobile default is MORA Dark + Tactical, touch input, bottom command bar and compact information density with touch targets preserved at 44 × 44 CSS px or larger. A user may change any layer or lock it in Hybrid mode; the phone layout must not override a locked preference except where an accessibility or platform safety constraint applies.
+DAK Anthem owns its mobile shell, navigation, lifecycle and system experience. It may consume versioned, portable DAK design-preference values through an explicit adapter (theme, layout, density, navigation, material, motion, icons, typography and input mode), but it does not inherit Mora's desktop shell or desktop windowing model. Anthem preferences remain independently persisted and are adapted to phone, tablet, foldable and other mobile profiles.
 
-Classic XP is available as a MORA visual profile, not a separate theme brand. It can bring the familiar blue window chrome, friendly surfaces and dimensional controls into selected app panels while the OS-level Today surface remains mobile-first.
+The default mobile profile uses a dark, high-contrast BLACKLINE surface, touch-first input, a bottom-reachable command bar and compact information density while preserving touch targets of at least 44 × 44 CSS px. Tablet and foldable layouts reflow according to viewport, posture, input devices and accessibility scale rather than stretching a phone screen. Optional visual profiles may be shared as design references; they do not change Anthem's operating-system identity.
 
 ## Components and interaction contracts
 
@@ -72,7 +72,7 @@ Classic XP is available as a MORA visual profile, not a separate theme brand. It
 
 ## Product maturity and truth
 
-The BLACKLINE page and the main PWA index are host-side visual shells. They do not establish a native compositor, kernel session, filesystem mount, evidence database, command interpreter, radio controller or privileged device operation. Bind every live-looking indicator to a real service before shipping it; otherwise show an explicit unavailable state.
+The BLACKLINE artwork, command-deck preview and semantic mobile scene definitions are design and host-side UI artifacts. They do not establish a native compositor, booted kernel session, filesystem mount, evidence database, command interpreter, radio controller or privileged device operation. Bind every live-looking indicator to a real service before shipping it; otherwise show an explicit unavailable state.
 
 ## Acceptance
 
@@ -89,5 +89,8 @@ The BLACKLINE page and the main PWA index are host-side visual shells. They do n
 ## Shared implementation
 
 - Semantic palette and base components: `anthem.tokens.css`
-- PWA theme overrides: `mobile-dak/blackline-theme.css`
-- Installed PWA entry point: `mobile-dak/blackline.html`
+- Mobile interaction and responsive design brief: `COMMAND_DECK.md`
+- Home surface: `src/web-surfaces/mobile-dak-index.rpr`
+- Control Center: `src/web-surfaces/mobile-dak-blackline.rpr`
+- Device setup and update center: `src/web-surfaces/mobile-dak-downloads.rpr`
+- Device qualification and non-writing bring-up: `bringup/README.md`
