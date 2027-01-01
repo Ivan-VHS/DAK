@@ -6,6 +6,7 @@
 
 #include "driver_platform.h"
 #include "netstack.h"
+#include "firewall.h"
 
 #define DUCK_E1000_MAX_CONTROLLERS 4u
 #define DUCK_E1000_RX_DESCRIPTORS 64u
@@ -62,6 +63,7 @@ typedef struct duck_e1000_controller {
 
 typedef struct duck_e1000_runtime {
     duck_native_pci_driver_platform *platform;
+    dak_net_firewall *firewall;
     size_t count;
     duck_e1000_controller controllers[DUCK_E1000_MAX_CONTROLLERS];
 } duck_e1000_runtime;
@@ -72,6 +74,8 @@ typedef int (*duck_e1000_receive_fn)(
 void duck_e1000_runtime_init(
     duck_e1000_runtime *runtime,
     duck_native_pci_driver_platform *platform);
+int duck_e1000_runtime_attach_firewall(
+    duck_e1000_runtime *runtime, dak_net_firewall *firewall);
 
 dak_driver_status duck_e1000_register_driver(dak_driver_registry *registry);
 

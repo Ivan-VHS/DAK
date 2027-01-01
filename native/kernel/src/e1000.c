@@ -164,6 +164,16 @@ void duck_e1000_runtime_init(
     runtime->platform = platform;
 }
 
+int duck_e1000_runtime_attach_firewall(
+    duck_e1000_runtime *runtime, dak_net_firewall *firewall)
+{
+    if (runtime == NULL || firewall == NULL ||
+        dak_net_firewall_validate(firewall) != DAK_NET_FIREWALL_OK)
+        return 0;
+    runtime->firewall = firewall;
+    return 1;
+}
+
 static dak_driver_status e1000_probe(
     dak_device *device, const dak_driver *driver)
 {
@@ -426,7 +436,12 @@ int duck_e1000_send(
         frame == NULL || frame_length < 14u ||
         frame_length > DUCK_E1000_BUFFER_BYTES) return 0;
     controller = &runtime->controllers[controller_index];
-    if (controller->state != DUCK_E1000_READY) return 0;
+    if (controller->state != DUCK_E1000_READY || runtime->firewall == NULL)
+        return 0;
+    if (dak_net_firewall_filter_frame(runtime->firewall,
+            DAK_NET_FIREWALL_EGRESS, frame, frame_length, NULL, NULL) !=
+        DAK_NET_FIREWALL_ALLOW)
+        return 0;
     descriptor = &controller->tx_ring[controller->tx_index];
     if ((descriptor->status & E1000_TXD_STATUS_DD) == 0u) return 0;
     buffer = controller->tx_buffers +
@@ -456,7 +471,8 @@ size_t duck_e1000_poll_receive(
     if (runtime == NULL || controller_index >= runtime->count || receive == NULL)
         return 0u;
     controller = &runtime->controllers[controller_index];
-    if (controller->state != DUCK_E1000_READY) return 0u;
+    if (controller->state != DUCK_E1000_READY || runtime->firewall == NULL)
+        return 0u;
 
     while (processed < budget) {
         duck_e1000_rx_descriptor *descriptor =
@@ -467,7 +483,11 @@ size_t duck_e1000_poll_receive(
             length <= DUCK_E1000_BUFFER_BYTES) {
             const uint8_t *buffer = controller->rx_buffers +
                 controller->rx_index * DUCK_E1000_BUFFER_BYTES;
-            (void)receive(context, buffer, length);
+            /* Filter raw frames before the first upper-layer callback. */
+            if (dak_net_firewall_filter_frame(runtime->firewall,
+                    DAK_NET_FIREWALL_INGRESS, buffer, length, NULL, NULL) ==
+                DAK_NET_FIREWALL_ALLOW)
+                (void)receive(context, buffer, length);
         }
         descriptor->length = 0u;
         descriptor->checksum = 0u;

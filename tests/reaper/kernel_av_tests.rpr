@@ -27,6 +27,8 @@ assert(kernel_av["kernel_av_readiness"](
 assert(kernel_av["event_valid"](clean_event), "authenticated no-match event")
 assert(kernel_av["event_admission"](clean_event, profile, bundle, 1, 0, 150) ==
     "authenticated-kernel-event", "trusted sensor event with fresh sequence")
+assert(kernel_av["event_admission"](clean_event, profile, bundle, 1, 0, 200) ==
+    "deny-untrusted-threat-database-version", "expired bundle is rejected during event admission")
 assert(kernel_av["event_decision"](clean_event, profile, bundle, 1, 0, 150) ==
     "allow-under-current-policy-no-local-match",
     "no local match is not reported as global clean")

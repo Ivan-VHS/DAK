@@ -1,0 +1,187 @@
+name: BAV Unified Security
+
+on:
+  pull_request:
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/bav/**"
+      - "security/beelzebul.v1.json"
+      - "schemas/bav-components.v1.schema.json"
+      - "tests/test_beelzebul.py"
+      - "tools/beelzebul.py"
+      - "docs/BAV_UNIFIED_RELEASE.md"
+      - ".github/workflows/bav-unified.yml"
+      - "native/kernel/**"
+      - "kernel/**"
+      - "tests/test_kernel_net_firewall.c"
+      - "tests/test_bav_*.c"
+      - "foundation/crypto_fabric.*"
+      - "schemas/bav-security-bundle.v1.schema.json"
+      - "tests/test_bav_kernel_broker.c"
+      - "tests/test_bav_vfs_hooks.c"
+      - "tests/test_bav_bundle_guard.c"
+      - "kernel/security/bav_file_guard.*"
+      - "kernel/security/bav_bundle.*"
+      - "CMakeLists.txt"
+      - "ARCHITECTURE.md"
+      - "README.md"
+      - "README.ru.md"
+      - "README.uk.md"
+      - "README.zh-CN.md"
+      - "docs/BAV_KERNEL_INTEGRATION_V1.md"
+      - "docs/BAV_FIREWALL_ADAPTER_V1.md"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "DAK/security/kernel_av.rpr"
+      - "DAK/network/security_profile.rpr"
+  push:
+    branches: [main, "bav/**", "feat/bav-unified-defender", "feat/bav-kernel-boundary-20261230"]
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/bav/**"
+      - "security/beelzebul.v1.json"
+      - "schemas/bav-components.v1.schema.json"
+      - "tests/test_beelzebul.py"
+      - "tools/beelzebul.py"
+      - "docs/BAV_UNIFIED_RELEASE.md"
+      - ".github/workflows/bav-unified.yml"
+      - "native/kernel/**"
+      - "kernel/**"
+      - "tests/test_kernel_net_firewall.c"
+      - "tests/test_bav_*.c"
+      - "foundation/crypto_fabric.*"
+      - "schemas/bav-security-bundle.v1.schema.json"
+      - "tests/test_bav_kernel_broker.c"
+      - "tests/test_bav_vfs_hooks.c"
+      - "tests/test_bav_bundle_guard.c"
+      - "kernel/security/bav_file_guard.*"
+      - "kernel/security/bav_bundle.*"
+      - "CMakeLists.txt"
+      - "ARCHITECTURE.md"
+      - "README.md"
+      - "README.ru.md"
+      - "README.uk.md"
+      - "README.zh-CN.md"
+      - "docs/BAV_KERNEL_INTEGRATION_V1.md"
+      - "docs/BAV_FIREWALL_ADAPTER_V1.md"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "DAK/security/kernel_av.rpr"
+      - "DAK/network/security_profile.rpr"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bav-unified-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  endpoint-and-repository:
+    name: Java endpoint engine and repository policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run unified BAV engine, CLI and quarantine regression suite
+        run: sh apps/beelzebub-av/test.sh
+
+      - name: Validate BAV component registry and schema contracts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          registry = json.loads(Path("security/bav/components.v1.json").read_text(encoding="utf-8"))
+          schema = json.loads(Path("schemas/bav-components.v1.schema.json").read_text(encoding="utf-8"))
+          assert registry["schema"] == schema["properties"]["schema"]["const"]
+          assert registry["canonical_repository"] == "Ivan-VHS/DAK"
+          ids = [item["id"] for item in registry["components"]]
+          assert len(ids) == len(set(ids)), "BAV component IDs must be unique"
+          assert {"bav.endpoint.java", "bav.repository.reaper", "bav.appguard.veelsevul",
+                  "bav.content.red-sparrow", "bav.telemetry.honeypot", "bav.native.c11",
+                  "bav.kernel.event-risk", "bav.kernel.firewall",
+                  "bav.kernel.process-broker", "bav.kernel.file-guard",
+                  "bav.kernel.file-events"} <= set(ids)
+          assert registry["integration_status"]["signed_bundle_activation"] == "fail_closed_verifier_api_no_provisioned_ed25519_provider_or_persistent_rollback"
+          assert registry["integration_status"]["kernel_enforcement"] == "partial_firewall_policy_and_vfs_file_guard_user_ipc_and_physical_nic_not_qualified"
+          assert registry["integration_status"]["kernel_policy_core"] == "boot_linked_and_initialised"
+          assert registry["integration_status"]["kernel_firewall_datapath"] == "e1000_rx_tx_filter_gates_linked_dma_iommu_provider_not_ready"
+          assert registry["integration_status"]["kernel_broker"] == "boot_initialised_process_bound_api_process_exit_revoke_user_ipc_pending"
+          assert registry["integration_status"]["kernel_file_interception"] == "boot_vfs_open_write_guard_attached_dabi64_exec_gate_source_not_in_stage1_image"
+          assert registry["integration_status"]["live_kernel_sensors"] == "bounded_boot_vfs_file_event_ring_no_monotonic_timestamp_or_process_memory_driver_network_sensors"
+          print(f"BAV registry PASS: {len(ids)} isolated components")
+          PY
+
+      - name: Run Beelzebul repository assurance regressions
+        run: python3 -m unittest discover -s tests -p "test_beelzebul.py" -v
+
+      - name: Run read-only Beelzebul repository assurance scan
+        run: |
+          python3 tools/beelzebul.py --json --output "$RUNNER_TEMP/beelzebul-report.json"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/beelzebul-report.json").read_text(encoding="utf-8"))
+          if report.get("schema") != "beelzebul.report.v1":
+              raise SystemExit("Beelzebul returned an unexpected report schema")
+          print("Beelzebul PASS:", report.get("verdict"), "findings:", report.get("findings_count"))
+          PY
+
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v7
+        with:
+          name: BeelzebubAV-Core-JAR-Linux
+          path: apps/beelzebub-av/build/beelzebub-av.jar
+          if-no-files-found: error
+          retention-days: 30
+
+  kernel-policy:
+    name: Freestanding kernel BAV policy and firewall regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install freestanding kernel toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang lld cmake
+
+      - name: Build freestanding DAK kernel with BAV policy core
+        run: make -C native/kernel clean all
+
+      - name: Verify BAV firewall boot initializer is linked into kernel image
+        run: |
+          nm native/kernel/build/kernel.elf | grep -q 'dak_net_firewall_system_init'
+          nm native/kernel/build/kernel.elf | grep -q 'dak_bav_broker_init'
+          echo "BAV firewall and process broker initializers are present in kernel.elf"
+
+      - name: Configure native firewall regression target
+        run: cmake -S . -B build/bav-native -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build native firewall and process broker regression targets
+        run: cmake --build build/bav-native --target dak_kernel_net_firewall_tests dak_bav_kernel_enforcement_tests dak_bav_vfs_hook_tests dak_bav_bundle_guard_tests dak_user_process_loader --parallel 2
+
+      - name: Run firewall, IPv6, process broker and file guard regressions
+        run: ctest --test-dir build/bav-native --output-on-failure -R "^dak-(kernel-net-firewall|bav-kernel-enforcement|bav-vfs-hooks|bav-bundle-guard)$"
+
+      - name: Publish linked Stage 1 kernel evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: DAK-BAV-Kernel-Policy-Core
+          path: native/kernel/build/kernel.elf
+          if-no-files-found: error
+          retention-days: 30

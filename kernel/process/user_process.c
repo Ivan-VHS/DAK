@@ -1,4 +1,5 @@
 #include "user_process.h"
+#include "duckos/kernel.h"
 #include "dabi64_frame.h"
 
 #include "address_space.h"
@@ -524,7 +525,16 @@ dak_user_process_status dak_user_process_run_smoke(
         frames == NULL || process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
-    if (dakboot_elf64_inspect(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
+    current_process.pid = UINT64_C(1);
+    current_process.generation = UINT64_C(1);
+    current_process.name = "dak-init";
+    current_process.state = DAK_SUPERVISED_PROCESS_READY;
+    /* This is the final executable admission point; VFS open is not enough. */
+    if (!dak_vfs_bav_admit_execute_bytes(
+            elf_image, elf_size, current_process.pid)) {
+        return DAK_USER_PROCESS_SECURITY_DENIED;
+    }
+    if (dakboot_elf64_inspect_dabi64(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
         return DAK_USER_PROCESS_BAD_ELF;
     }
     if (dak_x86_address_space_init(
@@ -578,9 +588,6 @@ dak_user_process_status dak_user_process_run_smoke(
         return DAK_USER_PROCESS_ABI_FAILED;
     }
 
-    current_process.pid = UINT64_C(1);
-    current_process.generation = UINT64_C(1);
-    current_process.name = "dak-init";
     current_process.capabilities =
         DAK_USER_CAP_CONSOLE_WRITE | DAK_USER_CAP_PROCESS_EXIT;
     current_process.exit_status = 0;

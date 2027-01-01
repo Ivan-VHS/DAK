@@ -30,7 +30,12 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ~~~
 
-These commands build and test the configured native foundation targets; they do not claim to produce a complete installable OS image.
+## BAV — one unified security product
+
+BAV (Beelzebub AntiVirus) is DAK's single security product for endpoint scanning, firewall policy, native security events, repository assurance and specialist application guardrails. The freestanding kernel links IPv4/IPv6 stateless policy and E1000 RX/TX firewall gates, but physical NIC binding still fails closed until a qualified DMA/IOMMU provider and RX poll worker exist. The boot VFS now attaches BAV open/write admission hooks and a bounded file-event journal; a DABI64 ELF execute gate is compiled separately but is not yet the active Stage 1 process-entry path. The process-scoped firewall broker validates PID/generation and revokes a grant on scheduler exit, while authenticated BAV/Mora IPC is pending. The .bav verifier API fails closed without a provisioned signature provider, publisher trust store, signed-payload/parser binding and persistent anti-rollback state. BAV preserves distinct evidence and privilege boundaries. See [BAV release status](docs/BAV_UNIFIED_RELEASE.md), [kernel integration](docs/BAV_KERNEL_INTEGRATION_V1.md) and [component registry](security/bav/components.v1.json).
+
+
+The eleven peer repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
 ## Architecture and design
 
