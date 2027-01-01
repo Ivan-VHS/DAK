@@ -125,7 +125,7 @@
       "assessment": "Mora includes a Qt 6 Widgets host-native desktop application with host-managed top-level windows, a local app catalogue, native host input/focus and bounded local panels, while retaining the older browser shell as a reference preview. It is not a DAK kernel compositor, privileged launcher, Windows Explorer replacement or full OS storage stack.",
       "evidence": [
         "docs/MORA_INTEGRATION.md",
-        "docs/MORA_AMBER_DESIGN_SYSTEM.md",
+        "docs/MORA_INTEGRATION.md",
         "mora/native/main.cpp",
         "mora/apps.json",
         "CMakeLists.txt",
