@@ -1,0 +1,98 @@
+{
+  "schema": "dak.mora.visual-system.v1",
+  "version": 1,
+  "name": "Mora 2027 · Graphite and Signal Gold",
+  "defaults": {
+    "theme": "dark",
+    "wallpaper": "quiet-orbit"
+  },
+  "palettes": {
+    "dark": {
+      "canvas": "#0A0A0A",
+      "page": "#141414",
+      "surface": "#1F1F1F",
+      "elevated": "#2E2E2E",
+      "text": "#FFFFFF",
+      "secondary": "#D4D4D4",
+      "muted": "#B5B5B5",
+      "border": "#4A4A4A",
+      "accent": "#CCA000",
+      "accentStrong": "#FFE600",
+      "accentHover": "#E09F00",
+      "selection": "#3B3B3A",
+      "focus": "#FFFFFF",
+      "success": "#7FAE87",
+      "warning": "#E0B84C",
+      "danger": "#D27A72",
+      "info": "#8FB3CF"
+    },
+    "light": {
+      "canvas": "#FCFBF7",
+      "page": "#F2F2F0",
+      "surface": "#FFFFFF",
+      "elevated": "#F2F2F0",
+      "text": "#141414",
+      "secondary": "#3B3B3A",
+      "muted": "#737373",
+      "border": "#D4D4D4",
+      "accent": "#CCA000",
+      "accentStrong": "#FFE600",
+      "accentHover": "#A66A00",
+      "selection": "#FFF9B0",
+      "focus": "#0A0A0A",
+      "success": "#376247",
+      "warning": "#8A5A00",
+      "danger": "#803F49",
+      "info": "#355E70"
+    }
+  },
+  "geometry": {
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "minimumTargetPx": 44,
+    "topBarHeightPx": 58,
+    "dockHeightPx": 64,
+    "sidebarExpandedPx": 248,
+    "sidebarCompactPx": 72,
+    "panelRadiusPx": 14,
+    "windowRadiusPx": 18,
+    "controlRadiusPx": 10,
+    "focusRingPx": 2
+  },
+  "materials": {
+    "defaultSurface": "matte-opaque",
+    "maximumGlassLayers": 1,
+    "blur": "progressive-enhancement-only",
+    "glow": "avoid",
+    "shadows": "soft-low-contrast"
+  },
+  "accessibility": {
+    "normalTextContrastMinimum": 4.5,
+    "controlContrastMinimum": 3,
+    "statusRequiresIconOrLabel": true,
+    "keyboardFocusVisible": true,
+    "reducedMotionSupported": true,
+    "noColorOnlyStatus": true
+  },
+  "motion": {
+    "fastMs": 120,
+    "standardMs": 160,
+    "spatialMs": 200,
+    "reducedMotionMs": 0
+  },
+  "wallpapers": "desktop/wallpapers/wallpapers.v1.json",
+  "ownership": {
+    "product": "DAK",
+    "shell": "Mora",
+    "browserDesktop": "desktop/",
+    "mobileCompanion": "mobile-dak/",
+    "nativeHost": "desktop-native/",
+    "kernelCompositor": "separate service; not implied by preview styling"
+  }
+}
