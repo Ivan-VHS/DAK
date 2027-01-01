@@ -586,6 +586,8 @@ _Noreturn void kmain(void)
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
+    record_boot("limine", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking Limine base protocol revision");
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         serial_write("[boot] unsupported Limine base revision\n");
         cycle_sentinel_record(1u, DAK_CYCLE_EVENT_INTEGRITY_FAILURE, 1000u);
