@@ -18,7 +18,7 @@ The resulting object is linked into `src/native/kernel/build/kernel.elf` by the 
 
 ## Runtime adapter
 
-The compiler emits a SysV-callable `reaper_kernel_stage0()` wrapper. It creates the fixed DABI64 call frame on the kernel stack, passes its address in R10 and the result record in R11, calls the Reaper-generated `dak_program`, then translates the DABI64 result to a simple C return code.
+The compiler emits a SysV-callable `reaper_kernel_stage0()` wrapper. It creates the fixed 48-byte DABI64 call frame on the kernel stack, passes its address in R10 and the result record in R11, calls the generated `dak_fn_1` stage-zero function directly, and checks both the DABI64 status and its zero-valued `i64` result before returning a C status code.
 
 The current source fixture `targets/dak/freestanding_stage0.rpr` is intentionally a scalar, allocation-free stage-zero module. It has no libc, Python, heap, filesystem, device or interrupt dependencies. The kernel calls it from `kmain` after serial initialization and halts if the result is not successful.
 
