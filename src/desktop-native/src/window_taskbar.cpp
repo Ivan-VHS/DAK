@@ -185,8 +185,10 @@ void WindowTaskbarController::refreshNow()
         return;
     }
 
+    constexpr qsizetype maximumManagedWindows = 64;
     for (QWidget *candidate : QApplication::topLevelWidgets()) {
-        if (!isTaskbarCandidate(candidate, shellWindow_)
+        if (managedWindows_.size() >= maximumManagedWindows
+            || !isTaskbarCandidate(candidate, shellWindow_)
             || (!candidate->isVisible() && !candidate->isMinimized())) {
             continue;
         }
@@ -553,32 +555,28 @@ bool WindowTaskbarController::eventFilter(QObject *watched, QEvent *event)
         return QObject::eventFilter(watched, event);
     }
 
-    switch (event->type()) {
-    case QEvent::Show:
-    case QEvent::Hide:
-    case QEvent::Close: {
-        if (auto *window = qobject_cast<QWidget *>(watched);
-            window != nullptr && window->isWindow()) {
-            const QPointer<QWidget> guarded(window);
-            QTimer::singleShot(0, this, [this, guarded] {
-                if (!guarded.isNull() && !guarded->isVisible() && !guarded->isMinimized()) {
-                    guarded->setProperty("mora.closed", true);
-                }
-                refreshNow();
-            });
-        }
-        break;
+    auto *window = qobject_cast<QWidget *>(watched);
+    if (window == nullptr || !window->isWindow()) {
+        return QObject::eventFilter(watched, event);
     }
-    case QEvent::WindowStateChange:
-    case QEvent::WindowActivate:
-    case QEvent::WindowDeactivate:
-        if (auto *window = qobject_cast<QWidget *>(watched);
-            window != nullptr && window->isWindow()) {
-            QTimer::singleShot(0, this, [this] { refreshNow(); });
-        }
-        break;
-    default:
-        break;
+
+    if (event->type() == QEvent::Close) {
+        const QPointer<QWidget> guarded(window);
+        QTimer::singleShot(0, this, [this, guarded] {
+            if (!guarded.isNull()
+                && !guarded->isVisible()
+                && !guarded->isMinimized()
+                && !guarded->property("mora.workspace_hidden").toBool()) {
+                guarded->setProperty("mora.closed", true);
+            }
+            refreshNow();
+        });
+    } else if (event->type() == QEvent::Show
+               || event->type() == QEvent::Hide
+               || event->type() == QEvent::WindowStateChange
+               || event->type() == QEvent::WindowActivate
+               || event->type() == QEvent::WindowDeactivate) {
+        QTimer::singleShot(0, this, [this] { refreshNow(); });
     }
 
     return QObject::eventFilter(watched, event);
