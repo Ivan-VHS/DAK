@@ -18,8 +18,8 @@ craft BringupTests__setUp(self) {
     make _ := (self["root"] / "images")["mkdir"]()
     make image := "b'DAK ANTHEM fixture image; not bootable'"
     make _ := ((self["root"] / "images") / "boot.img")["write_bytes"](image)
-    # py-assign: self.profile = {'id': 'fixture-phone-one-rev-a', 'status': 'test-only', 'manifest_public_key_sha256': None, 'device': DEVICE, 'boot': {'requires_unlocked': True, 'min_battery_percent': 50, 'recovery_required': True, 'rollback_floor': 2}, 'partitions': {'boot': {'capacity_bytes': 1024 * 1024}, 'vendor_boot': {'capacity_bytes': 2 * 1024 * 1024}}}
-    change _tmp_assign := {"id": "fixture-phone-one-rev-a", "status": "test-only", "manifest_public_key_sha256": nothing, "device": DEVICE, "boot": {"requires_unlocked": true, "min_battery_percent": 50, "recovery_required": true, "rollback_floor": 2}, "partitions": {"boot": {"capacity_bytes": (1024 * 1024)}, "vendor_boot": {"capacity_bytes": ((2 * 1024) * 1024)}}}
+    # py-assign: self.profile = {'id': 'fixture-phone-one-rev-a', 'status': 'test-only', 'architecture': 'arm64', 'device_class': 'smartphone', 'manifest_public_key_sha256': None, 'device': DEVICE, 'boot': {'requires_unlocked': True, 'min_battery_percent': 50, 'recovery_required': True, 'rollback_floor': 2}, 'partitions': {'boot': {'capacity_bytes': 1024 * 1024}, 'vendor_boot': {'capacity_bytes': 2 * 1024 * 1024}}}
+    change _tmp_assign := {"id": "fixture-phone-one-rev-a", "status": "test-only", "architecture": "arm64", "device_class": "smartphone", "manifest_public_key_sha256": nothing, "device": DEVICE, "boot": {"requires_unlocked": true, "min_battery_percent": 50, "recovery_required": true, "rollback_floor": 2}, "partitions": {"boot": {"capacity_bytes": (1024 * 1024)}, "vendor_boot": {"capacity_bytes": ((2 * 1024) * 1024)}}}
     # py-assign: self.profiles_path = self.root / 'profiles.json'
     change _tmp_assign := (self["root"] / "profiles.json")
     make _ := self["write_json"](self["profiles_path"], {"schema_version": "1.0", "profiles": [self["profile"]]})
