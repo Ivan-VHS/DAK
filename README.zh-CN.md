@@ -63,13 +63,13 @@ make -C native compat-test
 
 ## DAK Mora — 跨平台主题与桌面
 
-- **[下载经过验证的 DAK Appearance Suite 预览版](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — 只有 Windows、Linux、macOS、Web 和 Android 检查全部通过后才会发布平台包。
-- **[下载源代码包](distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz)** — 自适应离线 PWA、Windows/Linux/macOS 适配器、Mora Qt 资源、Android HOME 启动器项目及测试。
-- [源代码与安装指南](distribution/appearance-suite/README.md) · [构建与发布工作流](.github/workflows/dak-appearance-suite.yml)。
+- **[下载经过验证的 DAK Appearance Suite 源代码包](https://github.com/Ivan-VHS/DAK/releases/download/appearance-v1.0.0/DAK-Appearance-Suite-v1.0.0-source.zip)** — 源代码与主题契约。
+- **[下载平台安装包](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — DAK OS 原生 Mora、Windows、Linux、macOS、Android PWA 和桌面 PWA 资源包及 SHA256 校验和。
+- [安装与平台说明](distribution/appearance-suite/README.md) · [发布工作流](.github/workflows/dak-appearance-suite.yml)。
 
-Android APK 是用户级 DAK Mora Home 启动器预览版，不是 DAK Anthem ROM。Windows/Linux/macOS 包仅应用受支持的外观设置，不会替换各平台的原生系统外壳。
+Android 通过可安装的移动 PWA 外壳交付，而非原生 APK 或 DAK Anthem ROM。Windows/Linux/macOS 包是外观资源包，不会替换系统原生外壳。
 
-## 文档
+## 文档## 文档
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [DAK Anthem 移动操作系统架构](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
