@@ -111,13 +111,14 @@ run_case() {
     deadline=$((SECONDS + BOOT_TIMEOUT))
 
     while (( SECONDS < deadline )); do
-        if grep -Fq "[boot] early kernel stage complete" "$log" &&
+        if grep -Fq "[reaper] freestanding stage-zero module executed; status=passed" "$log" &&
+           grep -Fq "[boot] early kernel stage complete" "$log" &&
            grep -Fq "[initramfs] newc archive validated" "$log"; then
             success=1
             break
         fi
 
-        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log"; then
+        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied|\\[reaper\\].*failed' "$log"; then
             break
         fi
 
