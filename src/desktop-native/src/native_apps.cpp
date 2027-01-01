@@ -1456,11 +1456,7 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         int launchableCount = 0;
         int index = 0;
         for (const GameCatalogEntry &entry : gameCatalog.games()) {
-            const bool bundledGameAvailable =
-                (entry.id == QStringLiteral("rift-warden") && !riftWardenExecutable.isEmpty()) ||
-                (entry.id == QStringLiteral("aether-relay") && !aetherRelayExecutable.isEmpty());
-            if (entry.launchable || entry.id == QStringLiteral("triad-shift") ||
-                bundledGameAvailable) {
+            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) {
                 ++launchableCount;
             }
 
@@ -1520,7 +1516,7 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
                        entry.id == QStringLiteral("aether-relay")) {
                 const QString executable = entry.id == QStringLiteral("rift-warden")
                     ? riftWardenExecutable : aetherRelayExecutable;
-                if (!executable.isEmpty()) {
+                if (entry.launchable && !executable.isEmpty()) {
                     launch->setText(entry.id == QStringLiteral("rift-warden")
                         ? QStringLiteral("ИГРАТЬ  /  RIFT WARDEN")
                         : QStringLiteral("ИГРАТЬ  /  AETHER RELAY"));
@@ -1542,11 +1538,14 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
                         }
                     });
                 } else {
-                    launch->setText(QStringLiteral("ИГРОВОЙ HOST НЕ СОБРАН"));
+                    launch->setText(entry.launchable
+                        ? QStringLiteral("ИГРОВОЙ HOST НЕ СОБРАН")
+                        : QStringLiteral("КВАЛИФИКАЦИЯ НЕ ПРОЙДЕНА"));
                     launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
                     launch->setEnabled(false);
-                    launch->setToolTip(QStringLiteral(
-                        "Для запуска требуется собрать и установить нативный host вместе с DAK Desktop."));
+                    launch->setToolTip(entry.launchable
+                        ? QStringLiteral("Соберите и установите нативный host вместе с DAK Desktop.")
+                        : QStringLiteral("Запуск заблокирован release gate: сначала нужны passing smoke, package, launcher и visual checks."));
                 }
             } else {
                 launch->setText(QStringLiteral("Запуск не подключён"));
