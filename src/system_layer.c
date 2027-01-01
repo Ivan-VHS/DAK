@@ -1,5 +1,4 @@
 #include "dak/system_layer.h"
-#include <string.h>
 #define B(id) DAK_SYSTEM_LAYER_BIT(id)
 #define D1(a) B(a)
 #define D2(a,b) (D1(a)|D1(b))
@@ -61,7 +60,12 @@ dak_system_layer_result dak_system_layer_dependencies_ready(uint16_t id,const ui
 dak_system_layer_result dak_system_layer_authorize(uint16_t id,uint8_t observed,uint8_t required,uint8_t dep_min,const uint8_t *m,size_t count,uint64_t caps,dak_system_layer_authorization *out){
  const dak_system_layer_descriptor *p=dak_system_layer_find(id);dak_system_layer_result s;
  if(!p)return DAK_SYSTEM_LAYER_NOT_FOUND;if(!out||observed>6u||required>6u)return DAK_SYSTEM_LAYER_INVALID_ARGUMENT;
- memset(out,0,sizeof(*out));out->observed_maturity=observed;out->required_maturity=required;
+ out->missing_dependencies = 0u;
+ out->missing_capabilities = 0u;
+ out->observed_maturity = observed;
+ out->required_maturity = required;
+ out->authorized = 0u;
+ out->reserved = 0u;
  if(observed<required)return DAK_SYSTEM_LAYER_MATURITY_TOO_LOW;
  s=dak_system_layer_dependencies_ready(id,m,count,dep_min,&out->missing_dependencies);if(s!=DAK_SYSTEM_LAYER_OK)return s;
  out->missing_capabilities=p->required_capabilities&~caps;if(out->missing_capabilities)return DAK_SYSTEM_LAYER_CAPABILITY_DENIED;
