@@ -170,41 +170,15 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-
-# Shared, bounded C11 policy core for Mora's experimental innovation panels.
-add_library(dak-mora-innovation-core STATIC
-    ../native/mora/innovation_core.c
-    ../native/mora/innovation_core.h
+add_library(dak-native-ui-layout STATIC
+    src/ui_layout_policy.c
+    src/ui_layout_policy.h
 )
-target_include_directories(dak-mora-innovation-core PUBLIC ../native/mora)
-set_target_properties(dak-mora-innovation-core PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
+target_include_directories(dak-native-ui-layout PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(MSVC)
-    target_compile_options(dak-mora-innovation-core PRIVATE /W4 /sdl)
+    target_compile_options(dak-native-ui-layout PRIVATE /W4)
 else()
-    target_compile_options(dak-mora-innovation-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-add_library(dak-mora-chrono-vault STATIC
-    src/chrono_vault.cpp
-    src/chrono_vault.hpp
-)
-target_include_directories(dak-mora-chrono-vault PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(dak-mora-chrono-vault PUBLIC dak-mora-innovation-core Qt6::Core)
-
-add_library(dak-mora-swarm STATIC
-    src/swarm_peer_service.cpp
-    src/swarm_peer_service.hpp
-)
-target_include_directories(dak-mora-swarm PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(dak-mora-swarm PUBLIC Qt6::Core Qt6::Network)
-if(MSVC)
-    target_compile_options(dak-mora-swarm PRIVATE /W4 /permissive- /EHsc)
-else()
-    target_compile_options(dak-mora-swarm PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-native-ui-layout PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_executable(duckos-desktop WIN32
@@ -244,7 +218,7 @@ add_executable(duckos-desktop WIN32
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-desktop-palette Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-native-ui-layout Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -279,10 +253,9 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-desktop-palette-tests tests/test_desktop_palette.c)
-    target_link_libraries(dak-desktop-palette-tests PRIVATE dak-desktop-palette)
-    target_include_directories(dak-desktop-palette-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    add_test(NAME native-desktop-palette-contract COMMAND dak-desktop-palette-tests)
+    add_executable(duckos-native-ui-layout-tests tests/test_ui_layout_policy.c)
+    target_link_libraries(duckos-native-ui-layout-tests PRIVATE dak-native-ui-layout)
+    add_test(NAME native-ui-layout-policy COMMAND duckos-native-ui-layout-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
