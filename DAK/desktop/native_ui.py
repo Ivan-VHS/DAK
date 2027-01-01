@@ -15,9 +15,9 @@ from .service import DesktopService, move_desktop_items_to_inbox
 from .reaper import ReaperIntegrationError, ReaperWorkbench
 
 COLORS = {
-    "background": "#080808", "surface": "#141414", "raised": "#202020",
-    "text": "#FFFFFF", "muted": "#B8B8B8", "accent": "#FFD700",
-    "accent_text": "#080808", "border": "#3A3A3A",
+    "background": "#07090B", "surface": "#111519", "raised": "#1D252B",
+    "text": "#F4F1E8", "muted": "#B0B8BB", "accent": "#F4C66A",
+    "accent_text": "#15120B", "border": "#3C4951",
 }
 
 
@@ -49,9 +49,9 @@ class DesktopWindow:
         style.configure("TLabel", background=COLORS["background"], foreground=COLORS["text"], font=("Segoe UI", 10))
         style.configure("Muted.TLabel", foreground=COLORS["muted"])
         style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 22))
-        style.configure("TButton", padding=(14, 10), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
-        style.map("TButton", background=[("active", COLORS["accent"])], foreground=[("active", COLORS["accent_text"])])
-        style.configure("Accent.TButton", padding=(16, 10), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
+        style.configure("TButton", padding=(15, 11), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"], relief="raised")
+        style.map("TButton", background=[("pressed", "#D7A94D"), ("active", "#29333A")], foreground=[("active", COLORS["text"])], relief=[("pressed", "sunken"), ("!pressed", "raised")])
+        style.configure("Accent.TButton", padding=(17, 11), background=COLORS["accent"], foreground=COLORS["accent_text"], bordercolor="#FFE0A0", relief="raised", font=("Segoe UI Semibold", 10))
         style.configure("TNotebook", background=COLORS["background"], borderwidth=0)
         style.configure("TNotebook.Tab", padding=(18, 11), background=COLORS["raised"], foreground=COLORS["text"])
         style.map("TNotebook.Tab", background=[("selected", COLORS["accent"])], foreground=[("selected", COLORS["accent_text"])])
