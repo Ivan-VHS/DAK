@@ -54,6 +54,21 @@ parsers and driver-package transaction policy.
 - The class catalogue reports a candidate protocol; it does not claim that a
   corresponding endpoint controller is started or operational.
 
+### xHCI ring primitives (host-tested)
+
+- `kernel/drivers/xhci_ring.c` supplies the fixed 16-byte TRB layout, a
+  bounded single-segment command/transfer producer ring with a reserved Link
+  TRB and Toggle Cycle handling, and an event-ring consumer with Cycle-phase
+  tracking and dequeue-address reporting.
+- Ring size, power-of-two capacity, CPU/DMA alignment, DMA-address arithmetic,
+  producer capacity, reclaim counts, empty-event detection and phase wrap are
+  covered by `dak-xhci-ring` host tests.
+- The ring helper does not allocate or map DMA memory, synchronize non-coherent
+  caches, map MMIO, reset/run a controller, configure interrupters, ring
+  doorbells, manage slot/endpoint contexts, enumerate USB devices, schedule
+  endpoint transfers, correlate completions to requests, or recover a device.
+  It is a tested data-structure primitive, not an operational xHCI driver.
+
 
 ### Input protocol core (host-tested)
 
@@ -99,7 +114,7 @@ parsers and driver-package transaction policy.
 
 The current branch does **not** contain operational endpoint drivers for
 Intel/AMD GPU acceleration, Intel/AMD network adapters, NVMe/AHCI data paths,
-xHCI transfer/command/event rings, HDA codec transport, USB Audio streaming or
+an end-to-end xHCI controller startup and endpoint transfer path, HDA codec transport, USB Audio streaming or
 HID input event delivery. It does not enable bus mastering or start device DMA
 during discovery.
 
