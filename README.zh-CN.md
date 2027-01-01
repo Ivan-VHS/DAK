@@ -1,100 +1,98 @@
-# Duck
+# Duck — 实验性 x86_64 操作系统
 
-<p align="center"><strong>DUCK OS / MORA DESKTOP / 原生平台</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
-<p align="center"><sub>SOVEREIGN EDITION 2027</sub></p>
+> 处于研究阶段的操作系统项目，整合实验性原生内核、版本化系统契约、用户空间基础设施和 Mora 桌面体验。
 
-## 1. 🜏 本体契约
+**仓库：** `Ivan-VHS/DAK`
 
-Duck 是 DAK 仓库中的操作系统项目：一个将内核、系统 ABI、用户空间服务和 Mora 桌面 shell 明确分层的原生平台。
+[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 
-## 2. ⚔️ 主权宣言
+Duck 以可追踪的系统架构为目标，而不是把互不相关的工具简单堆在一起。名为 `DAK` 的仓库是实验性 x86_64 启动路径、内核基础、原生接口、分阶段服务、系统工具以及 **Mora** 桌面外壳的统一集成树。
 
-Duck 面向本地原生执行。启动固件、工具链、设备支持和部分主机功能仍是明确的平台依赖。仓库也会联邦同步上游源代码树；这不意味着这些上游应用已经成为原生内核模块。DAK 是仓库标识；操作系统名称是 Duck。
+## 项目内容
 
-## 3. 🩸 血契规范
+- **启动与内核基础：** 验证 Limine 启动交接、设置早期机器状态、验证内存映射、早期物理页帧分配、分页基础，以及串口/帧缓冲诊断。
+- **原生系统契约：** 版本化 ABI、boot、driver、service、package 和 capability 接口，包括 DABI64 边界。
+- **三个受限内核核心：** Platform Core、Execution & Trust Core 和 Device & I/O Fabric 组织 55 个子系统的所有权注册表。
+- **用户空间基础：** 服务初始化、监督、IPC、遥测、恢复和更新接口。
+- **Mora 桌面：** 基于 Qt 6 / C++20 的主机原生外壳，包含应用目录、工作区、状态面板、dock 和统一视觉语言。
+- **项目联邦：** 通过明确的职责和集成契约管理第一方应用与工作台。
 
-- 保持内核、ABI、用户空间服务和桌面 shell 分层。
-- 特权操作必须经过明确的授权边界。
-- 源代码联邦必须保留上游身份和许可证元数据。
-- 模拟器证据不等于实体硬件证据。
-- Mora 是统一桌面入口。
+子系统注册表描述的是所有权和依赖关系，并不代表其中每个子系统都已完成或通过真实硬件验证。
 
-## 4. 🔮 Ω 阶段路线图
+## 架构概览
 
-当前：内核/启动基础、原生平台契约和 Mora 桌面方向。下一阶段：可复现目标镜像、强化用户空间能力边界和经过测试的设备路径。Ω：形成可独立启动、具备统一原生应用平台的 Duck 系统；每个目标都必须有自己的验证证据。
+```text
+BIOS / UEFI
+    |
+Limine 启动路径
+    |
+已验证的启动交接
+    |
+Duck x86_64 内核基础
+    |
+DABI64 + 版本化原生契约
+    |
+用户空间服务与系统工具
+    |
+Mora 桌面外壳与应用
+```
 
-## 5. ⚙️ 自举链
+内核、服务、应用和主机工具属于不同的信任域和权限域。声明一个接口或通过主机测试，并不等于内核已经在运行时执行相应的安全控制。
 
-仓库按子系统使用对应工具链。联邦工具为 `tools/federate_repositories.py`；内核和启动构建取决于目标配置。不宣称单一 C89 种子或一条命令构建通用生产镜像。
+## 构建与验证
 
-~~~sh
-python tools/federate_repositories.py sync
-python tools/federate_repositories.py status --json
-python -m unittest tests.test_repository_federation -v
-~~~
+不同目标使用不同验证路径。不要把某一组测试通过当成整个操作系统已完成的证明。
 
-## 6. 🛡️ 威胁模型矩阵
+**Mora 浏览器 / 主机界面测试** — Node.js 18+：
 
-| 威胁面 | 控制 / 响应 | 边界 |
-|---|---|---|
-| 特权操作滥用 | 明确检查权限并限制操作范围。 | 主机侧测试不能认证已启动的内核。 |
-| 上游源码漂移 | 在联邦元数据中记录上游 commit 和文件清单。 | 同步不转移第三方所有权。 |
-| 启动目标 / 固件模式错误 | 记录目标配置、固件假设和镜像修订。 | 模拟器成功不等于实体设备认证。 |
+```sh
+npm test
+```
 
-## 7. 📐 一致性向量
+**原生契约与 C11 测试目标** — CMake 3.21+ 和 C11 编译器：
 
-一致性验证包括联邦 sync/status 测试和各子系统独立的构建/测试流程。核对目标架构、固件模式和精确镜像版本。没有实际目标启动测试，不宣称实体设备启动成功。
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-~~~sh
-python tools/federate_repositories.py sync
-python tools/federate_repositories.py status --json
-python -m unittest tests.test_repository_federation -v
-~~~
+**早期原生内核与服务目标** — 对应的 Clang/LLD 工具链：
 
-命令定义验证路径，并非固定通过率承诺。当前 CI 证据属于精确 commit。
+```sh
+make -C native kernel initramfs test services-test
+make -C native compat-test
+```
 
-## 8. 🗣️ 错误方言
+当前原生启动路径是实验性的 Stage 1 基础，并非完整的进程内核或可日常使用的桌面操作系统。
 
-保留错误的子系统来源：boot stage、kernel、ABI、service、Mora 或 federation tool。本文不宣称存在统一的内核数字错误体系。
+## Mora — 桌面体验
 
-保留子系统、操作、输入上下文、原生错误详情和恢复步骤。若项目没有公布统一数字错误体系，不要虚构。
+Mora 是 Duck 的统一桌面外壳和会话中心。当前主机原生界面包含应用目录、工作区、中央工作区、状态面板、dock、快速设置和应用面板。视觉体系采用黑色结构、白色内容和黄色焦点/操作强调色。
 
-## 9. 🧬 ABI / 类型代数
+主机原生外壳和浏览器预览属于展示界面，并不能证明内核已经拥有完整图形会话。
 
-Duck 提供原生版本化平台契约；DABI 和子系统接口是明确的 ABI 边界。Mora 消费用户空间/应用契约。`federation/repositories.v4.json` 记录源项目身份，而非统一 runtime ABI。
+## 工程原则
 
-## 10. ⏳ 时间锚点
+- 缺少、过期、格式错误或无法验证的 capability 数据一律默认拒绝。
+- 对长度、范围、数量、偏移、超时、队列深度和资源预算设置边界。
+- 将策略决策与已完成的原生操作分离。
+- 缩小权限范围：内核负责强制执行，用户空间负责协调，桌面负责呈现。
+- 明确设计恢复、健康检查、有界重试和回滚。
+- 准确标记成熟度：specified、implemented、tested、integrated 或 release-verified。
 
-- **Anchor date:** 2026-12-28
-- **Baseline commit:** `5c09a29fce3d55ebe8611d750870b4ac0832b102`
-- **Git tree object:** `d9f8f284b366ba8bbdb418744e98633703f90cff`
-- **Digest semantics:** native Git object ID; not SHA-3 or a release signature.
+## 源码导航
 
-Git commit 和 tree ID 标识本次改版所依据的精确基线。它们是原生 Git 对象标识，不是虚构的 SHA-3 摘要，也不证明发行版已签名。
+- [系统架构](ARCHITECTURE.md)
+- [快速入门](GETTING_STARTED.md)
+- [可启动镜像指南](docs/BOOTABLE_IMAGE.md)
+- [实现状态](docs/IMPLEMENTATION_STATUS.md)
+- [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
+- [三核心内核地图](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
+- [仓库联邦](docs/REPOSITORY_FEDERATION.md)
+- [依赖项](DEPENDENCIES.md)
+- [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [授权说明](LICENSING_AND_COLLABORATION.md)
 
-## 11. 🎭 美学原型
+## 搜索关键词
 
-Dark Architect / Mora Signal：黑、白和克制的黄色是产品配色；严格网格、低视觉噪声、直接启动入口和清晰的权限状态。Sovereign README 是编辑风格，不要求所有应用都换肤。
-
-## 12. 🔄 生态共生
-
-Source portfolio 将 Pytyliki、Reaper、OPlague、VentuSample、Kaskad、SAM、Potreby 和 DIND 作为普通跟踪源代码树联邦管理。Kungen 被排除。除非真实原生移植证明，否则 Reaper 等项目仍是用户空间应用。
-
-## 13. 🪦 反模式墓园
-
-不把操作系统命名为 DAK。不静默提升权限。文档化 source portfolio 模式不使用 submodule pointers。不把联邦源代码树等同于内核功能。不把模拟器截图当作实体启动证据。
-
-## 14. 📜 许可证即契约
-
-本仓库原始内容未授予通用再利用许可。相关权利仍属于各自权利人。第三方组件继续受其自身许可证和声明约束。未经权利人单独书面许可，不得复制、修改、发布或再分发原始内容。
-
-## 15. ✍️ 作者签名
-
-仓库所有者 / 维护者标识：`Ivan-VHS`。本文不声明个人 GPG 指纹。请通过 GitHub 元数据验证提交签名。
-
-**Maintainer seal:** Ivan-VHS · DAK · Sovereign Edition 2027
-
----
-
-<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims.</sub></p>
+Duck 操作系统 · 实验性 x86_64 OS · C11 内核 · Limine 引导程序 · DABI64 ABI · 原生系统服务 · 内核架构 · Mora 桌面外壳 · 操作系统研究
