@@ -1,0 +1,50 @@
+# Reaper freestanding kernel bridge v1
+
+**Status:** implementation integrated in the Reaper/DAK work branches; BIOS/UEFI qualification is pending CI.
+**Purpose:** execute a small native Reaper-compiled policy module from the already booted DAK kernel without a hosted runtime.
+
+## Build path
+
+The DAK boot-image workflow checks out a pinned Reaper commit, builds its native `reaper-c` compiler, and runs the ELF64/freestanding CTest gates. The kernel Makefile then invokes:
+
+```sh
+reaper-c --emit-asm --target reaper-freestanding-x86_64-v1 \
+    targets/dak/freestanding_stage0.rpr -o build/reaper-kernel-policy.S
+clang --target=x86_64-unknown-none-elf -mno-red-zone -mcmodel=kernel \
+    -c build/reaper-kernel-policy.S -o build/reaper-kernel-policy.o
+```
+
+The resulting object is linked into `src/native/kernel/build/kernel.elf` by the existing DAK Limine linker script. The final ELF is checked for the Limine request sections, the DABI64 note section and PT_NOTE segment, the exported `reaper_kernel_stage0` entry and unresolved symbols.
+
+## Runtime adapter
+
+The compiler emits a SysV-callable `reaper_kernel_stage0()` wrapper. It creates the fixed DABI64 call frame on the kernel stack, passes its address in R10 and the result record in R11, calls the Reaper-generated `dak_program`, then translates the DABI64 result to a simple C return code.
+
+The current source fixture `targets/dak/freestanding_stage0.rpr` is intentionally a scalar, allocation-free stage-zero module. It has no libc, Python, heap, filesystem, device or interrupt dependencies. The kernel calls it from `kmain` after serial initialization and halts if the result is not successful.
+
+A successful QEMU run must contain:
+
+```text
+[reaper] freestanding stage-zero module executed; status=passed
+[initramfs] newc archive validated
+[boot] early kernel stage complete
+```
+
+The BIOS and OVMF UEFI verifier both require these markers. This proves that a Reaper-produced freestanding object was linked into and executed by the DAK kernel under the emulated firmware route.
+
+## Scope boundary
+
+This is the first executable Reaper-to-kernel bridge, **not** a claim that the entire kernel is written in Reaper. The native source backend remains a constrained scalar subset. Kernel memory layouts, pointers/slices, MMIO, atomics, interrupt entry, ownership and the full freestanding runtime still require native lowering and ABI qualification.
+
+The current kernel desktop path validates framebuffer availability, paints an early framebuffer surface and initializes bounded window/workspace/session state. The desktop registry still lacks connected compositor, input-routing and user-session providers; the init task is not a fully running userspace supervisor. Therefore the Reaper boot marker is not a Mora Desktop success marker.
+
+## Next qualification gates
+
+1. Run the pinned Reaper compiler, linker and freestanding object tests in DAK CI.
+2. Build the final DAK kernel ELF and inspect all PHDR/SHDR/ABI sections.
+3. Boot that exact image through Limine in BIOS and OVMF UEFI QEMU and require the Reaper marker.
+4. Connect a real software compositor to the window/workspace model and the framebuffer surface.
+5. Connect an input event source, window focus/move/close operations and actual desktop service providers.
+6. Start a bounded DABI64 user session and Mora shell; only then promote the boot result to a live desktop.
+
+Until the latter gates pass, report the state as **Reaper stage-zero executed in DAK kernel; Mora desktop not yet qualified**.
