@@ -1,16 +1,16 @@
-# Duck GPU system service v2
+# DAK GPU system service v2
 
-**OS owner:** Duck (DAK)  
+**OS owner:** DAK (DAK)  
 **Policy owner:** Reaper  
 **API providers:** Pytyliki NVIDIA CUDA Driver API / AMD ROCm HIP / Vulkan / Direct3D 12 adapters
 
 ## Responsibility
 
-The Duck GPU service is the kernel/system-side broker for process-owned GPU device, resource and fence handles. It composes the existing DAK capability ledger with a trusted host-provider vtable. It does not contain a vendor driver, bypass a vendor kernel driver, map arbitrary physical addresses, or run graphics shaders in kernel mode.
+The DAK GPU service is the kernel/system-side broker for process-owned GPU device, resource and fence handles. It composes the existing DAK capability ledger with a trusted host-provider vtable. It does not contain a vendor driver, bypass a vendor kernel driver, map arbitrary physical addresses, or run graphics shaders in kernel mode.
 
 ## CMake integration
 
-The C11 target is dak_gpu_service. It is linked to dak_capability_ledger and exported by the Duck boot/system contract target. Host tests build it without requiring a GPU SDK or device.
+The C11 target is dak_gpu_service. It is linked to dak_capability_ledger and exported by the DAK boot/system contract target. Host tests build it without requiring a GPU SDK or device.
 
 Build and test:
 
