@@ -80,7 +80,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
         {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
-        {QStringLiteral("virtualization-lab"), QStringLiteral("virtualization-lab")}
+        {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")}
     };
     return actions.value(id);
 }
