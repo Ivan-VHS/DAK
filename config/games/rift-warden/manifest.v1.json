@@ -1,0 +1,52 @@
+{
+  "schema": "dak.illidia-game.v1",
+  "version": 1,
+  "id": "rift-warden",
+  "name": "Rift Warden",
+  "language": "Reaper",
+  "entry_source": "src/applications/illidia/games/rift_warden.rpr",
+  "test_source": "tests/rift_warden_game.rpr",
+  "rule_owner": "Reaper",
+  "host_owner": "DAK",
+  "host_runtime": "DAK bounded user-space game engine",
+  "tick_rate_hz": 60,
+  "simulation": {
+    "deterministic": true,
+    "integer_damage": true,
+    "coordinate_format": "q16.16",
+    "player_anchor_q16": [0, 0],
+    "boss_orbit_radius_q16": 98304,
+    "boss_orbit_points": 8
+  },
+  "combat": {
+    "parry_ms": {
+      "perfect": [0, 110],
+      "normal": [111, 240],
+      "late": [241, 360]
+    },
+    "phase_threshold_percent": [75, 40, 15],
+    "boss_attack_interval_ticks": 45,
+    "boss_exposure_window_ticks": [20, 39],
+    "phase_accurate_hits_to_win": 6
+  },
+  "runtime_capabilities": [
+    "game.input.read",
+    "game.simulation.advance",
+    "graphics.surface.acquire",
+    "graphics.surface.present"
+  ],
+  "status": {
+    "rules": "implemented-source",
+    "test_execution": "pending-reaper-runner",
+    "asset_pack": "not-included",
+    "native_presentation": "host-integration-pending",
+    "launchable": false
+  },
+  "constraints": [
+    "Only Reaper source is authored for Rift Warden gameplay logic and tests.",
+    "DAK must revalidate entity generations, asset handles, command order and capabilities.",
+    "Render-state output is a data contract, not proof of a GPU or window backend.",
+    "Audio cues are external intents; VentuSample owns audio implementation.",
+    "This release does not claim a 3D renderer, physical-device qualification or 60 FPS evidence."
+  ]
+}
