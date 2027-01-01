@@ -36,14 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-data class LaunchableApp(val label: String, val packageName: String)
-
-internal fun filterLauncherApps(apps: List<LaunchableApp>, query: String): List<LaunchableApp> =
-    apps.filter { it.label.contains(query, ignoreCase = true) }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,18 +69,27 @@ private fun DakShellHome(apps: List<LauncherEntry>) {
     var themeIndex by remember { mutableStateOf(0) }
     var launchError by remember { mutableStateOf<String?>(null) }
     val themes = listOf("Sovereign Dark", "Plasma Night", "Crimson Alert")
-    val accents = listOf(Color(0xFFD4AF37), Color(0xFF00E5FF), Color(0xFFFF3D3D))
-    val accent = accents[themeIndex]
+    val accent = when (themeIndex) {
+        0 -> colorResource(R.color.dak_sovereign_dark_sovereign_gold)
+        1 -> colorResource(R.color.dak_plasma_night_plasma_cyan)
+        else -> colorResource(R.color.dak_crimson_alert_critical_crimson)
+    }
+    val background = colorResource(R.color.dak_sovereign_dark_void_black)
+    val panel = colorResource(R.color.dak_sovereign_dark_carbon_surface)
+    val primary = colorResource(R.color.dak_sovereign_dark_primary_text)
+    val secondary = colorResource(R.color.dak_sovereign_dark_secondary_text)
+    val critical = colorResource(R.color.dak_crimson_alert_critical_crimson)
+    val scale = if (themeIndex == 2) 1.15f else 1f
     val filtered = filterLauncherEntries(apps, query)
     val context = LocalContext.current
 
     MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF050508)) {
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 22.dp)) {
+        Surface(modifier = Modifier.fillMaxSize(), color = background) {
+            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp * scale, vertical = 22.dp * scale)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text("DAK", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                        Text("SHELL", color = Color(0xFFF0F0F5), fontSize = 29.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("SHELL", color = primary, fontSize = (29f * scale).sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     }
                     Text(
                         text = themes[themeIndex].uppercase(),
@@ -96,25 +101,25 @@ private fun DakShellHome(apps: List<LauncherEntry>) {
                             .padding(horizontal = 12.dp, vertical = 10.dp)
                     )
                 }
-                Spacer(Modifier.height(20.dp))
-                Box(modifier = Modifier.fillMaxWidth().background(Color(0xFF121216), RoundedCornerShape(8.dp)).border(1.dp, Color(0xFF303039), RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 13.dp)) {
-                    if (query.isEmpty()) Text("Search applications", color = Color(0xFFA0A0B0), fontSize = 14.sp)
-                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFF0F0F5), fontSize = 14.sp), modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(20.dp * scale))
+                Box(modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(8.dp)).border(1.dp, Color(0xFF303039), RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 13.dp)) {
+                    if (query.isEmpty()) Text("Search applications", color = secondary, fontSize = (14f * scale).sp)
+                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = primary, fontSize = (14f * scale).sp), modifier = Modifier.fillMaxWidth())
                 }
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(18.dp * scale))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("APPLICATIONS", color = Color(0xFFA0A0B0), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("APPLICATIONS", color = secondary, fontSize = (10f * scale).sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.weight(1f))
                     Text(filtered.size.toString().padStart(2, '0'), color = accent, fontSize = 11.sp)
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp * scale))
                 if (filtered.isEmpty()) {
-                    Text("No launchable applications found.", color = Color(0xFFA0A0B0), fontSize = 13.sp, modifier = Modifier.padding(vertical = 18.dp))
+                    Text("No launchable applications found.", color = secondary, fontSize = (13f * scale).sp, modifier = Modifier.padding(vertical = 18.dp))
                 } else {
                     LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 94.dp), modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(filtered, key = { it.packageName }) { app ->
                             Column(
-                                modifier = Modifier.fillMaxWidth().background(Color(0xFF121216), RoundedCornerShape(8.dp)).border(1.dp, Color(0xFF282832), RoundedCornerShape(8.dp)).clickable {
+                                modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(8.dp)).border(1.dp, Color(0xFF282832), RoundedCornerShape(8.dp)).clickable {
                                     val launch = context.packageManager.getLaunchIntentForPackage(app.packageName)
                                     if (launch == null) launchError = "Android did not expose a launch activity for " + app.label
                                     else { launchError = null; context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -122,17 +127,17 @@ private fun DakShellHome(apps: List<LauncherEntry>) {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Box(modifier = Modifier.size(42.dp).background(accent.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).border(1.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                                    Text(app.label.firstOrNull()?.uppercase() ?: "•", color = accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Box(modifier = Modifier.size(42.dp * scale).background(accent.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).border(1.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                                    Text(app.label.firstOrNull()?.uppercase() ?: "•", color = accent, fontSize = (18f * scale).sp, fontWeight = FontWeight.Bold)
                                 }
-                                Spacer(Modifier.height(9.dp))
-                                Text(app.label, color = Color(0xFFF0F0F5), fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+                                Spacer(Modifier.height(9.dp * scale))
+                                Text(app.label, color = primary, fontSize = (11f * scale).sp, fontWeight = FontWeight.Medium, maxLines = 2)
                             }
                         }
                     }
                 }
-                launchError?.let { Text(it, color = Color(0xFFFF3D3D), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp)) }
-                Text("Native Android Home companion • no privileged services", color = Color(0xFFA0A0B0), fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))
+                launchError?.let { Text(it, color = critical, fontSize = (12f * scale).sp, modifier = Modifier.padding(top = 8.dp)) }
+                Text("Native Android Home companion • no privileged services", color = secondary, fontSize = (10f * scale).sp, modifier = Modifier.padding(top = 10.dp))
             }
         }
     }
