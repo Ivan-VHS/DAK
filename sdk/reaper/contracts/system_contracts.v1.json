@@ -1,0 +1,78 @@
+{
+  "schema": "reaper.system-contracts.v1",
+  "version": 1,
+  "provider_abi": {
+    "sdk": "REAPER_PROVIDER_SDK_ABI_VERSION",
+    "entrypoint": "reaper_provider_register_v1",
+    "transports": [
+      "native-c-abi",
+      "reaper-module"
+    ],
+    "typed_kinds": [
+      "void",
+      "bool",
+      "i64",
+      "u64",
+      "f64",
+      "utf8",
+      "bytes",
+      "handle"
+    ],
+    "statuses": [
+      "ok",
+      "invalid_argument",
+      "abi_mismatch",
+      "registration_failed"
+    ]
+  },
+  "lifecycle": {
+    "sequence": [
+      "manifest_validate",
+      "absolute_path_canonicalize",
+      "artifact_sha256_verify",
+      "native_load",
+      "entrypoint_resolve",
+      "register_exports_for_allowlisted_consumers",
+      "seal_typed_and_saturation_registries",
+      "bind_consumer_import",
+      "invoke_synchronously"
+    ],
+    "registration_mutable_until_seal": true,
+    "calls_before_seal": "denied",
+    "module_must_remain_loaded_while_handlers_are_reachable": true,
+    "explicit_shutdown_required": true
+  },
+  "provenance": {
+    "repository": "owner/name",
+    "source_revision": "40 lowercase hexadecimal characters",
+    "artifact_sha256": "64 lowercase hexadecimal characters",
+    "manifest_sha256": "64 lowercase hexadecimal characters",
+    "maturity": [
+      "planned",
+      "specified_only",
+      "partial",
+      "implemented",
+      "verified"
+    ],
+    "bind_requires": "verified",
+    "artifact_digest_is_integrity_pin_not_publisher_identity": true
+  },
+  "effects_and_capabilities": {
+    "effects_are_declared_by_provider": true,
+    "each_consumer_grants_effects_and_capabilities_explicitly": true,
+    "undeclared_or_ungranted_effects": "denied",
+    "native_module_is_sandboxed": false
+  },
+  "ownership": {
+    "implementation": "provider repository owns its algorithms and business logic",
+    "adapter": "thin ABI and value conversion only",
+    "runtime": "Reaper owns loading, registration, sealing, binding and dispatch",
+    "no_duplicate_peer_implementations": true
+  },
+  "compatibility": {
+    "abi_major_must_match": true,
+    "provider_minor_must_be_at_least_import_minimum": true,
+    "unknown_flags": "rejected",
+    "malformed_descriptors": "rejected"
+  }
+}
