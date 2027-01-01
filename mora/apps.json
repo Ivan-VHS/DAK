@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "1.4.0",
   "shell": {
     "id": "ivan-vhs.DAK.mora",
     "name": "Mora",
@@ -7,234 +7,137 @@
   },
   "built_in_apps": [
     {
-      "id": "dak-system",
-      "name": "DAK System",
-      "category": "system",
-      "panel": "mora/app.js#dak-system",
-      "visibility": "primary",
-      "composition": "one-application-many-internal-modules",
-      "maturity": "unified-mora-system-center"
-    },
-    {
       "id": "cockos",
       "name": "Cockos",
       "category": "audio",
-      "panel": "mora/app.js#cockos",
-      "execution_surface": "mora-panel"
+      "panel": "mora/app.js#cockos"
     },
     {
       "id": "kavun",
       "name": "Kavun",
       "category": "photos",
-      "panel": "mora/app.js#kavun",
-      "execution_surface": "mora-panel"
-    },
-    {
-      "id": "media-studio",
-      "name": "DAK Media Studio",
-      "category": "multimedia",
-      "panel": "mora/app.js#media-studio",
-      "maturity": "browser_local_media_timeline_v1",
-      "data_policy": "user_selected_local_files_and_local_project_metadata",
-      "native_process_launch": "not-implemented",
-      "required_capabilities": [
-        "local-file-picker",
-        "browser-media-preview"
-      ],
-      "runtime_boundary": "timeline_and_export_plan_only; media_encoding_requires_approved_host_adapter"
-    },
-    {
-      "id": "moi",
-      "name": "Moi",
-      "category": "media-processing",
-      "domain": "style_and_virtual_fitting",
-      "panel": "mora/app.js#moi",
-      "maturity": "partial_manual_plus_optional_local_ai",
-      "data_policy": "local_only_explicit_user_opt_in_no_photo_persistence",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented",
-      "capabilities": [
-        "manual_2d_virtual_fitting",
-        "ten_original_garment_catalogue",
-        "pose_keypoint_analysis",
-        "18_class_body_clothing_segmentation",
-        "local_ai_virtual_try_on",
-        "catalog_svg_garment_reference",
-        "session_only_look_builds",
-        "local_png_export"
-      ],
-      "limitations": [
-        "fashn_human_parser_non_commercial_research_evaluation_only",
-        "no_physics_grade_cloth_simulation",
-        "no_certified_body_measurements_or_fit_guarantee",
-        "model_weights_user_installed_and_not_bundled"
-      ]
+      "panel": "mora/app.js#kavun"
     },
     {
       "id": "kabon",
       "name": "Ka-bon",
       "category": "finance",
-      "panel": "mora/app.js#kabon",
-      "execution_surface": "mora-panel"
+      "panel": "mora/app.js#kabon"
     },
     {
       "id": "gloverty",
       "name": "Gloverty",
       "category": "automation",
-      "panel": "mora/app.js#gloverty",
-      "execution_surface": "mora-panel"
+      "panel": "mora/app.js#gloverty"
     },
     {
       "id": "po",
       "name": "Po",
       "category": "compass",
-      "panel": "mora/app.js#po",
-      "execution_surface": "mora-panel"
-    },
-    {
-      "id": "mora-browser",
-      "name": "Mora Browser",
-      "category": "internet",
-      "description": "Native Chromium browser with private tabs and a custom YouTube Tube workspace.",
-      "execution_surface": "native-process",
-      "native_process_launch": "native_allowlisted_user_confirmed",
-      "maturity": "native_host_optional_qt_webengine"
+      "panel": "mora/app.js#po"
     },
     {
       "id": "illidia",
       "name": "Illidia",
       "category": "games",
-      "panel": "mora/app.js#illidia",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented",
-      "retro_runtime": {
-        "contract": "docs/DAK_RETRO_RUNTIME_V1.md",
-        "core_manifest_schema": "schemas/retro/dak.retro-core.v1.schema.json",
-        "native_abi": "dak_retro_runtime",
-        "maturity": "native_contract_v1_core_execution_pending"
-      }
-    },
-    {
-      "id": "potreby",
-      "name": "Potreby",
-      "category": "games",
-      "panel": "mora/app.js#illidia",
-      "maturity": "native_host_playable_local_versus_v1",
-      "execution_surface": "native_host_app",
-      "data_policy": "local_only",
-      "native_process_launch": "native_allowlisted_user_confirmed",
-      "roster": ["ivan", "mora"]
+      "panel": "mora/app.js#illidia"
     },
     {
       "id": "unify",
       "name": "Unify",
       "category": "devices",
-      "panel": "mora/app.js#unify",
-      "execution_surface": "mora-panel"
+      "panel": "mora/app.js#unify"
     },
     {
       "id": "sestem",
       "name": "System Atlas",
       "category": "system",
       "panel": "mora/app.js#sestem",
-      "maturity": "read_only_component_catalog_and_dependency_graph",
-      "data_policy": "local_read_only_component_registry"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "setupup",
       "name": "SetupUP",
       "category": "system",
       "panel": "mora/app.js#setupup",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "orriganize",
       "name": "ORGze",
       "category": "productivity",
       "panel": "mora/app.js#orriganize",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "abriganza",
       "name": "Abriganza",
       "category": "files",
       "panel": "mora/app.js#abriganza",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "olaab",
       "name": "Olaab",
       "category": "multimedia",
       "panel": "mora/app.js#olaab",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "concrete-thump",
       "name": "Concrete Thump",
       "category": "audio",
       "panel": "mora/app.js#concrete-thump",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "seu-beu",
       "name": "Seu-Beu",
       "category": "privacy",
       "panel": "mora/app.js#seu-beu",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "love-il",
       "name": "Love-IL",
       "category": "journal",
       "panel": "mora/app.js#love-il",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "poi",
       "name": "Poi",
       "category": "notes",
       "panel": "mora/app.js#poi",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "poi-2",
       "name": "Poi-2",
       "category": "knowledge",
       "panel": "mora/app.js#poi-2",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "po-2",
       "name": "Po-2",
       "category": "navigation",
       "panel": "mora/app.js#po-2",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "gamecharager",
       "name": "GameCharager",
       "category": "gaming",
       "panel": "mora/app.js#gamecharager",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "exedotexe",
       "name": "EXEdotEXE",
       "category": "compatibility",
       "panel": "mora/app.js#exedotexe",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_workspace"
     },
     {
       "id": "red-sparrow",
@@ -246,83 +149,63 @@
       "locale_profiles": [
         "ru-RU",
         "zh-CN"
-      ],
-      "execution_surface": "mora-panel"
+      ]
     },
     {
       "id": "mora-ai",
       "name": "Duck AI",
       "category": "system",
       "panel": "mora/app.js#mora-ai",
-      "maturity": "partial_local_rules",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_local_rules"
     },
     {
       "id": "security",
       "name": "Sentinel",
       "category": "security",
       "panel": "mora/app.js#security",
-      "maturity": "shell_policy_only",
-      "execution_surface": "mora-panel"
+      "maturity": "shell_policy_only"
     },
     {
       "id": "updates",
       "name": "Restore",
       "category": "recovery",
       "panel": "mora/app.js#updates",
-      "maturity": "shell_snapshot_only",
-      "execution_surface": "mora-panel"
+      "maturity": "shell_snapshot_only"
     },
     {
       "id": "runtime",
       "name": "Bridge",
       "category": "compatibility",
       "panel": "mora/app.js#runtime",
-      "maturity": "partial_pe_cli_and_prefix_foundation",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_pe_cli_and_prefix_foundation"
     },
     {
       "id": "workspace",
       "name": "Control",
       "category": "workspace",
       "panel": "mora/app.js#workspace",
-      "maturity": "shell_preferences",
-      "execution_surface": "mora-panel"
-    },
-    {
-      "id": "settings",
-      "name": "Настройки",
-      "category": "mora-shell",
-      "panel": "mora/app.js#settings",
-      "maturity": "partial_native_profile_store",
-      "execution_surface": "launcher-only",
-      "native_process_launch": "not-implemented",
-      "domain": "system-settings",
-      "required_capabilities": []
+      "maturity": "shell_preferences"
     },
     {
       "id": "provenance",
       "name": "Proof",
       "category": "provenance",
       "panel": "mora/app.js#provenance",
-      "maturity": "sha256_only",
-      "execution_surface": "mora-panel"
+      "maturity": "sha256_only"
     },
     {
       "id": "mora-boost",
       "name": "Mora Boost",
       "category": "gaming",
       "panel": "mora/app.js#mora-boost",
-      "maturity": "external_native_workbench",
-      "execution_surface": "mora-panel"
+      "maturity": "external_native_workbench"
     },
     {
       "id": "desktop",
       "name": "DAK Desktop",
       "category": "workspace",
       "panel": "mora/app.js#desktop",
-      "maturity": "partial_native_userland_tool",
-      "execution_surface": "mora-panel"
+      "maturity": "partial_native_userland_tool"
     },
     {
       "id": "mora-commons",
@@ -330,126 +213,6 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
-    },
-    {
-      "id": "jora",
-      "name": "Jora",
-      "category": "development",
-      "panel": "mora/app.js#jora",
-      "domain": "application-synthesis",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "beelzebub-av",
-      "name": "Beelzebub AV",
-      "category": "security",
-      "panel": "mora/app.js#beelzebub-av",
-      "domain": "file-security",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "ponble",
-      "name": "Ponble",
-      "category": "games",
-      "panel": "mora/app.js#illidia",
-      "maturity": "host_profile_registered_optional_game",
-      "host_manifest": "projects/ponble/ponble-host-profile.v1.json",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "dak-store",
-      "name": "DAK Store",
-      "category": "application_catalogue",
-      "panel": "ecosystem/mora/app.js#dak-store",
-      "maturity": "native_qt_catalog_no_package_installer",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "reaper-terminal",
-      "name": "Reaper Terminal",
-      "category": "system",
-      "panel": "ecosystem/mora/app.js#reaper-terminal",
-      "maturity": "safe_builtin_command_console_no_shell_execution",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "disabled"
-    },
-    {
-      "id": "workspaces",
-      "name": "Workspaces",
-      "category": "workspace",
-      "panel": "ecosystem/mora/app.js#workspaces",
-      "maturity": "persisted_workspace_profiles_no_kernel_virtual_desktops",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "expedition",
-      "name": "Экспедиция",
-      "category": "files",
-      "panel": "ecosystem/mora/app.js#expedition",
-      "maturity": "native_file_workbench_alias",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "system-monitor",
-      "name": "Mora Monitor",
-      "category": "system",
-      "panel": "ecosystem/mora/app.js#system-monitor",
-      "maturity": "host_cpu_memory_storage_metrics_read_only",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "vhs-planet",
-      "name": "VHS Planet Studio",
-      "category": "multimedia",
-      "panel": "ecosystem/mora/app.js#vhs-planet",
-      "maturity": "local_media_catalog_external_player_handoff",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "dak-cloud",
-      "name": "DAK Cloud",
-      "category": "backup",
-      "panel": "ecosystem/mora/app.js#dak-cloud",
-      "maturity": "local_settings_backup_no_remote_sync",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    },
-    {
-      "id": "dak-settings",
-      "name": "Settings",
-      "category": "system",
-      "panel": "ecosystem/mora/app.js#dak-settings",
-      "maturity": "native_qt_and_browser_local_preferences",
-      "execution_surface": "native-host-panel",
-      "native_process_launch": "not-applicable"
-    }
-  ],
-  "browser_workbenches": [
-    {
-      "id": "duck-everyday",
-      "name": "Duck Everyday",
-      "category": "Productivity",
-      "path": "projects/duck-everyday/index.html",
-      "runtime": "browser-pwa",
-      "maturity": "functional-local-first-preview",
-      "data_policy": "local-indexeddb-with-explicit-json-backup",
-      "external_launch": "user_initiated_browser",
-      "auto_execute": false,
-      "description": "Ten local-first applications for household costs, receipts, commute audio, shifts, inspections, meals, subscriptions, field notes, pet records and event budgets.",
-      "boundaries": [
-        "Runs in the host browser as a user-space PWA; it is not a native package or kernel service.",
-        "The native Qt desktop opens the fixed, package-contained HTML entry point only after the user selects Open.",
-        "No shell interpreter, arbitrary command, elevated operation or background host service is invoked.",
-        "OCR, offline speech recognition, spatial AR, bank feeds, real transfers and remote multi-user services are not connected."
-      ]
     }
   ],
   "widgets": [
@@ -466,9 +229,8 @@
   ],
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
-    "external_launch": "native_allowlisted_user_confirmed",
-    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false.",
-    "standalone_app_rule": "Standalone host applications are installed and started separately by the user. Registry metadata does not install, auto-launch, grant privileges to or imply kernel-process integration for an application."
+    "external_launch": "specified_not_enabled",
+    "execution_rule": "A future native launcher must resolve trusted installed paths and require explicit operator approval. Never execute manifest commands through a shell."
   },
   "system_services": [
     {
@@ -535,16 +297,6 @@
       "id": "desktop-optimizer",
       "maturity": "partial_native_userland",
       "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
-    },
-    {
-      "id": "lco-digital-necropolis-api",
-      "maturity": "implemented_local_loopback_v1",
-      "scope": "authenticated read-only observations and evidence listing; explicit local CORS origins; no remote ingress or device actuation"
-    },
-    {
-      "id": "retro-runtime",
-      "maturity": "native_contract_v1",
-      "scope": "C17 core descriptor validation, session lifecycle, input/frame/audio bounds; no emulator cores or Mora launch bridge yet"
     }
   ],
   "ecosystem_workbenches": [
@@ -556,12 +308,9 @@
       "panel": "mora/app.js#reaper-workbench",
       "documentation": "source-portfolio/Reaper/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "Reaper language, compiler, Studio, CLI and LSP/DAP; user-space only, never a kernel module.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Reaper",
-      "documentation_url": "https://github.com/Ivan-VHS/Reaper/blob/8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b/README.md",
-      "source_revision": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b"
+      "runtime_boundary": "user-space toolchain",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
     },
     {
       "id": "pytyliki-workbench",
@@ -571,12 +320,9 @@
       "panel": "mora/app.js#pytyliki-workbench",
       "documentation": "source-portfolio/Pytyliki/README.md",
       "license": "MIT",
-      "runtime_boundary": "C11 system tools and read-only host inventory; native GUI release is Windows-only.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
-      "documentation_url": "https://github.com/Ivan-VHS/Pytyliki/blob/bed3339ac4a006c3a979921606fa6dfc507df9d6/README.md",
-      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6"
+      "runtime_boundary": "user-space compute and read-only host inspection",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
     },
     {
       "id": "oplague-workbench",
@@ -586,12 +332,9 @@
       "panel": "mora/app.js#oplague-workbench",
       "documentation": "source-portfolio/OPlague/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "Read-only device and driver package inspection; no driver mutation or installation.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/OPlague",
-      "documentation_url": "https://github.com/Ivan-VHS/OPlague/blob/636ca2308792ec909428d65cbdce7840a4e8e0e7/README.md",
-      "source_revision": "636ca2308792ec909428d65cbdce7840a4e8e0e7"
+      "runtime_boundary": "read-only user-space device and driver evidence",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
     },
     {
       "id": "ventusample-workbench",
@@ -601,323 +344,9 @@
       "panel": "mora/app.js#ventusample-workbench",
       "documentation": "source-portfolio/VentuSample/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "Offline-first C++ audio and DSP; real-time device access is not implied.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/VentuSample",
-      "documentation_url": "https://github.com/Ivan-VHS/VentuSample/blob/01c9a60e94b2b6711138567f99bb8b888445d659/README.md",
-      "source_revision": "01c9a60e94b2b6711138567f99bb8b888445d659"
-    },
-    {
-      "id": "kaskad-k3-workbench",
-      "name": "Kaskad K3",
-      "project": "pytyliki",
-      "path": "source-portfolio/Pytyliki",
-      "panel": "mora/app.js#kaskad-k3-workbench",
-      "documentation": "source-portfolio/Pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
-      "external_launch": "panel_only",
-      "executable": "release/bin/pytyliki-k3",
-      "interface": "pytyliki.k3.result.v1",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
-      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6",
-      "documentation_url": "https://github.com/Ivan-VHS/Pytyliki/blob/bed3339ac4a006c3a979921606fa6dfc507df9d6/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md"
-    },
-    {
-      "id": "kaskad-research-workbench",
-      "name": "Kaskad Research",
-      "project": "kaskad",
-      "path": "source-portfolio/Kaskad",
-      "panel": "mora/app.js#kaskad-research-workbench",
-      "documentation": "source-portfolio/Kaskad/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
-      "external_launch": "panel_only",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
-      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
-      "documentation_url": "https://github.com/Ivan-VHS/Kaskad/blob/b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb/README.md"
-    },
-    {
-      "id": "noi-workbench",
-      "name": "Noi",
-      "project": "noi",
-      "path": "source-portfolio/Noi",
-      "panel": "mora/app.js#noi-workbench",
-      "documentation": "source-portfolio/Noi/README.md",
-      "license": "MIT",
-      "runtime_boundary": "Offline desktop video player; requires installed Noi, Python/Tk, FFplay and FFmpeg.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Noi",
-      "documentation_url": "https://github.com/Ivan-VHS/Noi/blob/577beb7902b67e582247f8c877786ebc292558562907911af424137766331487/README.md",
-      "source_revision": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487"
-    },
-    {
-      "id": "builder-upt-workbench",
-      "name": "Builder-UPT",
-      "project": "builder-upt",
-      "path": "source-portfolio/Builder-UPT",
-      "panel": "mora/app.js#builder-upt-workbench",
-      "documentation": "source-portfolio/Builder-UPT/README.md",
-      "license": "MIT",
-      "runtime_boundary": "Local build orchestrator; every build plan requires explicit user approval.",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false,
-      "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
-      "documentation_url": "https://github.com/Ivan-VHS/Builder-UPT/blob/05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678/README.md",
-      "source_revision": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678"
-    },
-    {
-      "id": "sam-workbench",
-      "name": "SAM",
-      "project": "sam",
-      "path": "source-portfolio/SAM",
-      "panel": "mora/app.js#sam-workbench",
-      "documentation": "source-portfolio/SAM/README.md",
-      "repository_url": "https://github.com/Ivan-VHS/SAM",
-      "documentation_url": "https://github.com/Ivan-VHS/SAM/blob/c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "GitHub delivery control plane; GitHub reviews and branch protections remain authoritative.",
-      "source_revision": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb",
-      "external_launch": "panel_only",
+      "runtime_boundary": "offline-by-default user-space audio and DSP",
+      "external_launch": "user_managed_not_enabled",
       "auto_execute": false
-    },
-    {
-      "id": "dind-workbench",
-      "name": "DIND",
-      "project": "dind",
-      "path": "source-portfolio/DIND",
-      "panel": "mora/app.js#dind-workbench",
-      "documentation": "source-portfolio/DIND/README.md",
-      "repository_url": "https://github.com/Ivan-VHS/DIND",
-      "documentation_url": "https://github.com/Ivan-VHS/DIND/blob/2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "Production work orders; actual rendering requires a separate approved adapter.",
-      "source_revision": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
-      "external_launch": "panel_only",
-      "auto_execute": false
-    },
-    {
-      "id": "potreby-workbench",
-      "name": "Potreby",
-      "project": "potreby",
-      "path": "source-portfolio/Potreby",
-      "panel": "mora/app.js#potreby-workbench",
-      "documentation": "source-portfolio/Potreby/README.md",
-      "repository_url": "https://github.com/Ivan-VHS/Potreby",
-      "documentation_url": "https://github.com/Ivan-VHS/Potreby/blob/9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "Unprivileged game application; launch is delegated to Illidia after a verified build.",
-      "source_revision": "9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61",
-      "external_launch": "panel_only",
-      "auto_execute": false
-    },
-    {
-      "id": "kaskad-workbench",
-      "name": "Kaskad",
-      "project": "kaskad",
-      "path": "source-portfolio/Kaskad",
-      "panel": "mora/app.js#kaskad-workbench",
-      "documentation": "source-portfolio/Kaskad/README.md",
-      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
-      "documentation_url": "https://github.com/Ivan-VHS/Kaskad/blob/b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "Mathematical research and exact computation archive; no standalone GUI adapter claimed.",
-      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
-      "external_launch": "panel_only",
-      "auto_execute": false
-    },
-    {
-      "id": "kungen-workbench",
-      "name": "Kungen",
-      "project": "kungen",
-      "path": "source-portfolio/Kungen",
-      "panel": "mora/app.js#kungen-workbench",
-      "documentation": "source-portfolio/Kungen/README.md",
-      "repository_url": "https://github.com/Ivan-VHS/Kungen",
-      "documentation_url": "https://github.com/Ivan-VHS/Kungen/blob/33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "Educational archive; not a certification authority and not a substitute for supervised practice.",
-      "source_revision": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
-      "external_launch": "panel_only",
-      "auto_execute": false
-    },
-    {
-      "id": "potreby-workbench",
-      "name": "Potreby",
-      "project": "potreby",
-      "path": "source-portfolio/Potreby",
-      "panel": "mora/app.js#potreby-workbench",
-      "documentation": "source-portfolio/Potreby/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "unprivileged user-space game; launch is delegated to Illidia after explicit user confirmation",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
-    },
-    {
-      "id": "dind-workbench",
-      "name": "DIND",
-      "project": "dind",
-      "path": "source-portfolio/DIND",
-      "panel": "mora/app.js#dind-workbench",
-      "documentation": "source-portfolio/DIND/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "user-space production work orders; rendering and inference require separately approved host adapters",
-      "external_launch": "panel-only",
-      "auto_execute": false
-    },
-    {
-      "id": "kungen-workbench",
-      "name": "Kungen",
-      "project": "kungen",
-      "path": "source-portfolio/Kungen",
-      "panel": "mora/app.js#kungen-workbench",
-      "documentation": "source-portfolio/Kungen/README.md",
-      "license": "Apache-2.0",
-      "runtime_boundary": "user-space handbook and learning library; not a certification authority",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
-    },
-    {
-      "id": "noi-workbench",
-      "name": "Noi",
-      "project": "noi",
-      "path": "source-portfolio/Noi",
-      "panel": "mora/app.js#noi-workbench",
-      "documentation": "source-portfolio/Noi/README.md",
-      "license": "MIT",
-      "runtime_boundary": "offline-first user-space video player; not an audio/DSP production engine",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
-    },
-    {
-      "id": "builder-upt-workbench",
-      "name": "Builder-UPT",
-      "project": "builder-upt",
-      "path": "source-portfolio/Builder-UPT",
-      "panel": "mora/app.js#builder-upt-workbench",
-      "documentation": "source-portfolio/Builder-UPT/README.md",
-      "license": "MIT",
-      "runtime_boundary": "user-space build orchestrator; local build commands require explicit user confirmation and installed toolchains",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
-    },
-    {
-      "id": "dind-motion-studio-workbench",
-      "name": "DIND Motion Studio",
-      "project": "dind-motion-studio",
-      "repository": "Ivan-VHS/DIND",
-      "path": "motion-studio/source/dind-motion-studio",
-      "panel": "mora/app.js#dind-motion-studio-workbench",
-      "documentation": "https://github.com/Ivan-VHS/DIND",
-      "license": "Apache-2.0",
-      "runtime_boundary": "local user-space animation; Blender render and FFmpeg encode are explicit local effects",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "project_extension": ".motion.json",
-      "required_capabilities": [
-        "project.read",
-        "project.write",
-        "render.local-process"
-      ],
-      "denied_capabilities": [
-        "kernel-admin",
-        "driver-install",
-        "unrestricted-filesystem",
-        "network-inference",
-        "arbitrary-shell"
-      ],
-      "auto_execute": false,
-      "maturity": "contracted_native_allowlist_requires_restored_source_and_local_renderers"
-    }
-  ],
-  "native_host_apps": [
-    {
-      "id": "hardware-monitor",
-      "name": "Hardware Monitor",
-      "category": "System",
-      "description": "Live Windows DXGI/PDH GPU and NPU telemetry; missing sensors remain unknown.",
-      "maturity": "native_host_backend_v1"
-    },
-    {
-      "id": "driver-manager",
-      "name": "Driver & Device Manager",
-      "category": "System",
-      "description": "Read-only device inventory plus explicitly confirmed enable/disable for a narrow safe device-class allowlist; no driver-package installation.",
-      "maturity": "native_host_backend_v1"
-    },
-    {
-      "id": "gamepad-hardware",
-      "name": "Gamepad Hardware",
-      "category": "Input",
-      "description": "Live XInput and DirectInput state with opt-in XInput vibration.",
-      "maturity": "native_host_backend_v1"
-    },
-    {
-      "id": "audio-routing",
-      "name": "Audio Routing",
-      "category": "Audio",
-      "description": "Enumerate active Windows render endpoints and route DAK-owned PCM streams through WASAPI without changing the system default.",
-      "maturity": "native_host_backend_v1"
-    },
-    {
-      "id": "ai-inference",
-      "name": "Local AI Inference",
-      "category": "AI",
-      "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
-      "maturity": "optional_runtime_native_backend_v1"
-    },
-    {
-      "id": "application-forge",
-      "name": "Application Forge",
-      "category": "Developer Tools",
-      "description": "Offline-first requirement decomposition, source workspace evidence audit, repair planning and approval-gated project scaffold generation through Reaper.",
-      "maturity": "bounded_application_generation_v1"
-    }
-  ],
-  "native_host_services": [
-    {
-      "id": "gpu-npu-observability",
-      "maturity": "implemented_native_windows",
-      "scope": "DXGI process video-memory budget plus PDH GPU/NPU engine counters; unavailable sensors remain unknown; host telemetry only"
-    },
-    {
-      "id": "driver-device-control",
-      "maturity": "implemented_native_windows",
-      "scope": "SetupAPI/Configuration Manager inventory for a small allowlist and confirmed elevated enable/disable; no package install, update or removal"
-    },
-    {
-      "id": "gamepad-provider",
-      "maturity": "implemented_native_windows",
-      "scope": "XInput and DirectInput 8 controller state with hotplug refresh; vibration limited to confirmed XInput commands"
-    },
-    {
-      "id": "audio-endpoint-routing",
-      "maturity": "implemented_native_windows",
-      "scope": "MMDevice endpoint discovery and per-DAK-stream WASAPI PCM routing; system default and other applications are not changed"
-    },
-    {
-      "id": "local-ai-inference",
-      "maturity": "optional_native_runtime",
-      "scope": "ONNX Runtime CPU session by optional SDK; optional DirectML and ORT 1.22+ plugin EP selection for GPU/NPU with explicit trust prompt and CPU fallback"
-    }
-  ],
-  "standalone_host_apps": [
-    {
-      "id": "kontexa",
-      "name": "Kontexa",
-      "category": "Documents & translation",
-      "path": "mora/apps/kontexa",
-      "manifest": "mora/apps/kontexa/kontexa/jora.manifest.json",
-      "package": "mora/apps/kontexa/pyproject.toml",
-      "runtime": "Python >=3.10",
-      "execution_surface": "standalone-user-space-process",
-      "launch": "user-installed `kontexa` console command or `python -m kontexa` from the application directory",
-      "auto_execute": false,
-      "maturity": "implemented_user_space_application",
-      "description": "Local-first context-preserving translation workspace with Markdown protection, terminology contracts, structural/numeric checks and reviewable cognitive analysis."
     }
   ]
 }

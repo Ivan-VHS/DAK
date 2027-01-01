@@ -22,16 +22,15 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Memory contract | range validation, 64-byte arenas, frame reset and SoA sizing | Reaper policy plus C Boot Info v1 validation and a native early frame allocator; page tables and reclaim remain pending |
 | Kernel invariant helpers | monotonic-step checks, exact page conservation, bounded wait-graph cycle detection, queue/range limits, capability subset, watchdog decisions, idempotent transitions and CRC-32 | freestanding C11 helpers are linked into the boot image and covered by native CTest; only frame-accounting validation is currently called by the bootstrap allocator |
 | Scheduler policy | stable priority/deadline choice and least-loaded worker selection | implemented as Reaper contract; no context switch or work stealing |
-| Graphics and compositor | validated 32-bpp scanout, bounded ARGB surfaces, alpha blending, clipping and stable z-order | software compositor linked into Stage 1 boot path; application-window lifecycle and GPU backend remain pending |
-| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | Reaper policy plus a tested C11 duplex endpoint queue with DABI64 frame validation; scheduler/syscall delivery and shared-page mapping remain pending |
-| Capability and trust layer | explicit grants, attenuation, validation and quarantine | Reaper policy plus a native C11 token broker with object scope, attenuation, generation checks and revocation; syscall-path enforcement still pending |
+| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | implemented as Reaper contract; no shared-page mapping |
+| Capability and trust layer | explicit grants, attenuation, validation and quarantine | implemented as Reaper contract; kernel enforcement pending |
 | BAV Security | signed declarative detection bundles, isolated scan worker, policy broker and reversible quarantine | bundle v1 format/schema specified; scanner, verifier, quarantine and enforcement not implemented |
 | DAKDriver boundary | driver ABI, package metadata and resource-conflict policy | descriptor policy implemented; signature verifier and device discovery pending |
 | Service supervisor | finite restart budget | policy implemented; process manager pending |
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
-| Telemetry | bounded system samples, Reaper OPlague GPU snapshot consumer and normalized DAK policy adapter | Reaper validates explicit v1 snapshots in user space; trusted DAK native ingest/provenance, native sensors and non-NVIDIA providers remain pending |
-| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DAK compositor/renderer |
+| Telemetry | bounded system samples plus an OPlague GPU telemetry policy adapter | normalized GPU records become device-labelled monotonic samples; trusted JSON ingest, native sensors and non-NVIDIA providers remain pending |
+| Desktop | Imperial Noir & Glass Mora tokens; Reaper-first window, taskbar, session, notification and sandbox policies; Qt 6 Widgets host-native shell | Qt host windows and Reaper reference policies are implemented; kernel-owned compositor/renderer and capability enforcement remain pending |
 
 ## Startup contract
 
@@ -40,18 +39,6 @@ The required sequence is:
 `reset → firmware → memory → interrupts → scheduler → ipc → drivers → services → desktop`
 
 An out-of-order transition is rejected by the Reaper reference contract. The experimental native boot path validates firmware data, creates the owned bootstrap GDT/TSS and loads exception gates 0..31. Dedicated IST1/2/3 stacks are assigned to double fault, NMI and page fault. It still does not run the full phase sequence, enable external interrupts, create user address spaces, schedule tasks or start services.
-
-## Primary kernel integrity contracts
-
-[Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) adds a Reaper policy gate for the primary native kernel, immutable verification snapshots, advisory condition predictors, exact-set installation completion and a unified application code/byte/memory/sector layout.
-
-The verification record is `[model_id, version, revision, digest, state, epoch]`. It transitions from draft to frozen to installing to installed. Updates create a new monotonic draft; they do not mutate a frozen or installing snapshot. A failed installation can return to draft only after a matching snapshot and externally verified rollback are supplied.
-
-Predictors carry the ruleset revision, installation epoch and expiry tick. They are hints only: a fresh native check must still run at the commit boundary. Install completion is an exact set match, with duplicate, missing or failed operations rejected.
-
-The sectorization contract binds application manifests, `u8le-v1` executable bytes, page-aligned non-W+X memory regions and bounded 512/4096-byte storage extents to the same ruleset revision and digest.
-
-These modules run as Reaper reference contracts. The manifest continues to mark hardware execution false and freestanding Reaper code generation unqualified. No kernel lock, cryptographic digest, page mapping, block write, installer or process runtime is claimed until a native backend implements and verifies those boundaries.
 
 ## Memory habitats and SoA
 
@@ -99,13 +86,6 @@ A graph node is represented as `[content_hash, payload_kind, dependencies]`. The
 
 The CRDT module currently implements one narrowly defined operation: a last-writer-wins register ordered by Lamport clock, actor ID and deterministic textual tie-break. It is not a complete CRDT hypergraph, and it does not provide durable storage, structural sharing, BLAKE3 hashing or general multi-user synchronization.
 
-
-## Tier 13 — Infernal Core on Reaper
-
-The Tier 13 proposal is integrated as DAK-owned Reaper policy modules, not as a second kernel or a new privileged ABI. The bounded observation model, code-tier admission policy, capsule checkpoint/restore policy and federation peer-admission policy live in `policy/specs/{kernel,runtime,applications,network}/`; `policy/specs/system/tier13.rpr` combines their readiness evidence. The normative mapping and limitations are in [DAK Tier 13 Reaper Implementation v1](DAK_TIER_13_REAPER_IMPLEMENTATION_V1.md).
-
-These policies execute on the Reaper reference runtime and VM. They do not establish omniscient hardware monitoring, a JIT compiler, biological consciousness transfer, a blockchain or live P2P execution. DAK's native providers remain separately qualified; remote execution is still disabled in the current Reaper backend binding.
-
 ## Three execution media and telemetry
 
 - **Land / CPU:** predictable scalar and branch-heavy work.
@@ -140,46 +120,3 @@ This is a native host application, not yet the native DAK desktop session. It is
 10. Installer, production image qualification and recovery.
 
 Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
-
-
-## First-party system services
-
-DAK owns four Reaper-first system-service policy modules: Installer, Driver Runtime, Package Manager and Update System, plus a shared Reaper audit-journal contract. They reuse the current capability, VFS, device-resource, architecture and memory contracts rather than duplicating those primitives.
-
-The service graph is:
-
-```text
-Reaper policy contracts
-  ├─ Installer ──> verified image + recovery + A/B layout plan
-  ├─ Driver Runtime ──> signed descriptor + device match + isolated lifecycle plan
-  ├─ Package Manager ──> verified manifest + dependencies + bounded payload-path plan
-  ├─ Update System ──> signed manifest + anti-rollback + inactive-slot plan
-  └─ Audit Journal ──> bounded request/action/outcome records + monotonic sequence
-                         |
-             Future privileged DAK providers
-                         |
-       DABI64 + capabilities + VFS + transaction journal
-                         |
-        Kernel / storage / device runtime / boot control
-```
-
-The Reaper policy modules are policy-only. The `verified` trust state must come from an authenticated cryptographic provider; policy code cannot turn an untrusted string or digest into publisher trust. Native providers must re-check identity, capabilities and state at the privilege boundary. No disk or device mutation is implied by these contracts. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
-
-
-## Runtime capability completion
-
-Duck uses Runtime Capability Completion (RCC) when a user activates an action whose user-space implementation is partial or absent. The UI submits a typed, generation-pinned capability request. The user-space orchestrator resolves an existing implementation first, synthesizes missing contract details from verified UI/API/settings/device evidence, checks dependencies, and only then may prepare an isolated candidate. Reaper supplies deterministic policy decisions; the Capability Broker/Ledger authorize operations; Device Fabric supplies the actual device capability descriptor; Service Yard and the Module Registry own staged activation and recovery.
-
-The candidate must pass contract/schema, ABI, provenance, sandbox, test, quota and rollback checks. New authority is never inferred from a click. After explicit approval, activation creates a new user-space module generation and switches to it atomically. Failure or revocation restores the previous generation.
-
-RCC v1 refuses generated kernel, driver, firmware, boot, syscall and ABI changes. Such changes require the ordinary reviewed build and release process. It also refuses to advertise a hardware control not reported by the selected device and driver.
-
-**Maturity:** the repository now contains the Reaper reference decision policy, its two-engine test fixture, a versioned request schema and the architecture contract. It does not yet contain a runtime generator, native job store, isolated compiler/loader, Mora integration or booted-kernel enforcement. The existing PCM contract has no concrete HDA/AC'97/USB Audio driver, so advanced headphone controls remain a future hardware-backed integration, not a currently working device feature. See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md).
-
-## Native Runtime Capability Completion
-
-The native RCC implementation adds a C11 user-space task/inventory core, deterministic descriptor-only code generation, a Linux bubblewrap C11 compiler and worker process, generation switching with lease-aware rollback, and a Mora System-page panel. The device inventory combines existing host providers and, on Linux, bounded read-only sysfs metadata for PCI, USB, input, DRM, audio, Bluetooth, block storage, power and hwmon classes.
-
-This is host/user-space orchestration, not yet a booted-kernel service or native Duck Device Fabric enumerator. The generator can describe only operations already reported by trusted inventory; it cannot generate kernel, driver, firmware, boot or ABI behavior. Module activation requires a trusted receipt verifier and capability grant. The current headphone provider reports inspection/PCM only, so advanced controls remain blocked until an actual device/driver control API and live broker enforcement exist.
-
-See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md) for the build pipeline, module ABI, sandbox limits, tests and remaining production gates.

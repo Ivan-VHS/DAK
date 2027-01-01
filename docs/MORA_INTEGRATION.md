@@ -22,9 +22,7 @@ Mora follows the fixed DAK black/white/yellow visual identity: deep black struct
 
 The seven original apps remain: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. Mora Boost is an additional system tool that opens the native OPlague gaming workbench; it does not make the browser a privileged driver or telemetry service.
 
-The browser reference preview also contains 13 extended first-party app concepts: Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE. The Qt shell now additionally registers native Mora v3 panels for DAK Store, Reaper Terminal, Workspaces, Control Center, Expedition, Mora Monitor, Kavun Gallery, VHS Planet Studio, DAK Cloud and Settings. Their exact maturity and access boundaries are documented in [Mora v3 system apps](MORA_V3_SYSTEM_APPS.md). These are still host/user-space applications: virtual desktop isolation, remote cloud sync, package installation and kernel-owned services remain separate work.
-
-See [Mora v3 system apps](MORA_V3_SYSTEM_APPS.md) for the screen-by-screen implementation map, local data handling and native/browser capability boundaries.
+The browser reference preview also contains 13 extended first-party app concepts: Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE. Their initial roles are working interpretations because the names were supplied without briefs. Those panels provide bounded browser interactions and do not claim native service implementations. The Qt shell currently integrates only the native Poi, Abriganza and illustrative VentuSample panels; other catalogue entries open descriptive placeholder windows.
 
 ## Run and validate
 
@@ -162,10 +160,3 @@ The release edition adds four first-party workbench panels to the Mora system-ap
 - **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
 
 Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
-
-
-## Mora System Atlas
-
-The former Sestem tile is now **System Atlas**. It reads the canonical \`catalogs/dak-component-fabric.v1.json\` registry and presents its seven layers, components, dependency/dependent links, source paths, contracts and catalogue maturity in one Mora panel. Search, layer/maturity filters and a deterministic prerequisite plan make the graph navigable without creating a second registry.
-
-The browser panel is a read-only projection. It validates the registry and never edits it, builds projects, executes manifest commands, loads modules, grants capabilities or changes kernel/host state. Its maturity labels describe the catalogue; they are not process health, native boot evidence or hardware qualification. Live runtime telemetry remains an explicit future adapter, not inferred from the presence of a component entry. See [Mora System Atlas v1](DAK_SYSTEM_ATLAS_V1.md).

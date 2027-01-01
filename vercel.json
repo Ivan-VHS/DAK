@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "portal",
-  "buildCommand": "node tools/build_download_portal.mjs"
+  "outputDirectory": "portal"
 }

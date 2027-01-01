@@ -2,25 +2,25 @@
   "schema": "DAK.repository-federation.v1",
   "version": 1,
   "owner": "Ivan-VHS",
-  "integration_host": "Dak",
+  "integration_host": "DAK",
   "checkout_strategy": "git-submodules",
-  "projects_root": "ecosystem",
+  "projects_root": "projects",
   "repositories": [
     {
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
-      "path": "ecosystem/Pytyliki",
+      "path": "projects/pytyliki",
       "default_branch": "main",
-      "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "pinned_commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
-      "responsibility": "Native C11 host inspection, processor and memory inventory, bounded measurements, diagnostics, software-GPU fallback and Embedded C workflows.",
+      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities.",
       "integration_mode": [
         "versioned C ABI",
-        "bounded read-only host evidence",
-        "user-space inspection and diagnostics workbench"
+        "JSON evidence reports",
+        "user-space inspection adapter"
       ],
       "runtime_boundary": "user-space-read-only",
       "build_system": "CMake / C11",
@@ -34,18 +34,18 @@
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
-      "path": "ecosystem/Reaper",
+      "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "pinned_commit": "188b6782c9b672624891a14fff08d337e78092ea",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language semantics, compiler and toolchain, reference runtime, diagnostics, CLI, Studio, LSP/DAP and ImageForge.",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts.",
       "integration_mode": [
         "native DAK Desktop workbench",
         "bounded user-space subprocess bridge",
         "versioned JSON protocol",
-        "opt-in sandboxed extension ABI"
+        "sandboxed extension ABI"
       ],
       "runtime_boundary": "user-space-only",
       "build_system": "CMake / C17 plus Python reference runtime",
@@ -59,13 +59,13 @@
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
-      "path": "ecosystem/OPlague",
+      "path": "projects/oplague",
       "default_branch": "main",
-      "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "pinned_commit": "b04346240171b9bfe7e723ae08db040cc0174c64",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
-      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM metadata and explicitly guarded Windows user-mode actions.",
+      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes and SBOM metadata.",
       "integration_mode": [
         "read-only user-space service",
         "versioned JSON evidence reports",
@@ -85,9 +85,9 @@
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
-      "path": "ecosystem/VentuSample",
+      "path": "projects/ventusample",
       "default_branch": "main",
-      "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
@@ -95,7 +95,7 @@
       "integration_mode": [
         "versioned C/C++ library boundary",
         "offline render jobs",
-        "versioned JSON pack manifests"
+        "JSON manifests"
       ],
       "runtime_boundary": "user-space-offline-by-default",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
@@ -103,30 +103,6 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
-      "auto_build": false,
-      "auto_execute": false
-    },
-    {
-      "id": "kaskad",
-      "repository": "Ivan-VHS/Kaskad",
-      "url": "https://github.com/Ivan-VHS/Kaskad.git",
-      "path": "ecosystem/Kaskad",
-      "default_branch": "main",
-      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
-      "license": "Apache-2.0",
-      "license_file": "LICENSE",
-      "domain": "mathematical-research",
-      "responsibility": "Definitions, assumptions, claims, proofs, counterexamples, K3 notation and bounded exact-computation evidence.",
-      "integration_mode": [
-        "versioned research artifact exchange",
-        "bounded host CLI integration",
-        "provenance-preserving proof and computation records"
-      ],
-      "runtime_boundary": "user-space-research-tools",
-      "build_system": "Python / native exact-arithmetic tooling",
-      "depends_on": [],
-      "optional_dependencies": [],
       "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false

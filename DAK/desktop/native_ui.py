@@ -15,9 +15,9 @@ from .service import DesktopService, move_desktop_items_to_inbox
 from .reaper import ReaperIntegrationError, ReaperWorkbench
 
 COLORS = {
-    "background": "#07090B", "surface": "#111519", "raised": "#1D252B",
-    "text": "#F4F1E8", "muted": "#B0B8BB", "accent": "#F4C66A",
-    "accent_text": "#15120B", "border": "#3C4951",
+    "background": "#101010", "surface": "#1B1B1B", "raised": "#252525",
+    "text": "#F7F7F7", "muted": "#BDBDBD", "accent": "#FFD400",
+    "accent_text": "#111111", "border": "#454545",
 }
 
 
@@ -48,47 +48,15 @@ class DesktopWindow:
         style.configure("TFrame", background=COLORS["background"])
         style.configure("TLabel", background=COLORS["background"], foreground=COLORS["text"], font=("Segoe UI", 10))
         style.configure("Muted.TLabel", foreground=COLORS["muted"])
-        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 22))
-        style.configure("TButton", padding=(14, 10), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
-        style.map("TButton", background=[("disabled", COLORS["raised"]), ("pressed", COLORS["accent"]), ("active", COLORS["accent"])], foreground=[("disabled", COLORS["muted"]), ("pressed", COLORS["accent_text"]), ("active", COLORS["accent_text"])])
-        style.configure("Accent.TButton", padding=(16, 10), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
+        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 20))
+        style.configure("TButton", padding=(12, 8), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
+        style.map("TButton", background=[("active", COLORS["accent"])], foreground=[("active", COLORS["accent_text"])])
+        style.configure("Accent.TButton", padding=(14, 9), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
         style.configure("TNotebook", background=COLORS["background"], borderwidth=0)
-        style.configure("TNotebook.Tab", padding=(18, 11), background=COLORS["raised"], foreground=COLORS["text"])
+        style.configure("TNotebook.Tab", padding=(16, 9), background=COLORS["raised"], foreground=COLORS["text"])
         style.map("TNotebook.Tab", background=[("selected", COLORS["accent"])], foreground=[("selected", COLORS["accent_text"])])
-        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=34)
+        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=28)
         style.configure("Treeview.Heading", background=COLORS["raised"], foreground=COLORS["accent"])
-        style.map(
-            "Treeview",
-            background=[("selected", "#34413B")],
-            foreground=[("selected", "#FFF1C9")],
-        )
-        style.configure(
-            "Treeview.Heading",
-            padding=(10, 9),
-            font=("Segoe UI Semibold", 9),
-            relief="flat",
-        )
-        style.configure("TNotebook", tabmargins=(4, 8, 4, 0))
-        style.configure("TNotebook.Tab", font=("Segoe UI Semibold", 10))
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", "#2C352D"), ("active", "#273238")],
-            foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"])],
-        )
-        style.configure("TLabelframe", background=COLORS["background"], bordercolor=COLORS["border"])
-        style.configure("TLabelframe.Label", background=COLORS["background"], foreground=COLORS["accent"], font=("Segoe UI Semibold", 10))
-        style.configure("TSeparator", background=COLORS["border"])
-        style.configure("TEntry", fieldbackground=COLORS["surface"], foreground=COLORS["text"], insertcolor=COLORS["accent"], bordercolor=COLORS["border"], padding=(10, 8), focusthickness=2)
-        style.map("TEntry", bordercolor=[("focus", COLORS["accent"])], fieldbackground=[("disabled", COLORS["raised"])])
-        style.configure("TCombobox", fieldbackground=COLORS["surface"], background=COLORS["raised"], foreground=COLORS["text"], arrowcolor=COLORS["accent"], bordercolor=COLORS["border"], padding=(9, 7))
-        style.map("TCombobox", fieldbackground=[("readonly", COLORS["surface"]), ("disabled", COLORS["raised"])], foreground=[("readonly", COLORS["text"]), ("disabled", COLORS["muted"])], selectbackground=[("readonly", COLORS["raised"])], selectforeground=[("readonly", COLORS["text"])])
-        style.configure("TCheckbutton", background=COLORS["background"], foreground=COLORS["text"], padding=(6, 6), indicatorcolor=COLORS["raised"])
-        style.map("TCheckbutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], indicatorcolor=[("selected", COLORS["accent"]), ("active", COLORS["raised"])])
-        style.configure("TRadiobutton", background=COLORS["background"], foreground=COLORS["text"], padding=(6, 6), indicatorcolor=COLORS["raised"])
-        style.map("TRadiobutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], indicatorcolor=[("selected", COLORS["accent"])])
-        style.configure("TProgressbar", background=COLORS["accent"], troughcolor=COLORS["raised"], bordercolor=COLORS["border"], thickness=8)
-        style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
-
 
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))

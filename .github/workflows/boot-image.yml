@@ -14,13 +14,9 @@ on:
       - "boot/build-iso.sh"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
-      - "tests/test_text_console.c"
-      - "tests/test_framebuffer_console.c"
-      - "tests/qemu/run-stage1-smoke.sh"
       - "tests/test_idt.c"
       - "tests/test_gdt.c"
       - "CMakeLists.txt"
-      - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
   push:
     branches: [main]
@@ -36,13 +32,7 @@ on:
       - "boot/build-iso.sh"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
-      - "tests/test_text_console.c"
-      - "tests/test_framebuffer_console.c"
-      - "tests/qemu/run-stage1-smoke.sh"
-      - "tests/test_idt.c"
-      - "tests/test_gdt.c"
       - "CMakeLists.txt"
-      - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
   workflow_dispatch:
 
@@ -59,9 +49,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: recursive
+      - uses: actions/checkout@v4
 
       - name: Install native image and emulator tools
         run: |
@@ -104,22 +92,6 @@ jobs:
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH"
 
-      - name: Record reproducible boot evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          {
-            echo "commit=$GITHUB_SHA"
-            printf 'qemu='
-            qemu-system-x86_64 --version | head -n 1
-            printf 'iso='
-            sha256sum build/DAK-Stage1-x86_64.iso
-            printf 'ovmf_code='
-            sha256sum "$OVMF_CODE_PATH"
-            printf 'ovmf_vars='
-            sha256sum "$OVMF_VARS_PATH"
-          } | tee build/qemu/build-evidence.txt
-
       - name: Publish bootable ISO and checksum
         uses: actions/upload-artifact@v7
         with:
@@ -128,6 +100,5 @@ jobs:
             build/DAK-Stage1-x86_64.iso
             build/DAK-Stage1-x86_64.iso.sha256
             build/qemu/*.log
-            build/qemu/build-evidence.txt
           if-no-files-found: error
           retention-days: 30

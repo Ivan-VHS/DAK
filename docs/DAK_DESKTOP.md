@@ -1,14 +1,14 @@
 # DAK / MORA — Native Desktop
 
-**Product:** DAK  
-**Desktop shell:** MORA  
-**Native host UI:** Qt 6 Widgets / C++20  
-**Implementation:** `desktop-native/`  
-**Status:** implemented host-native shell; kernel-owned desktop session remains a separate milestone.
+**Project:** Ivan-VHS/DAK  
+**Architecture and engineering direction:** Ivan-VHS  
+**DAK policy language:** Reaper  
+**Native host UI adapter:** Qt 6 Widgets / C++17  
+**Browser demo:** `desktop/demo/index.html`
 
 MORA is the native desktop shell for DAK. It owns the host desktop presentation, the application catalogue, workspace selection and the launch hand-off to bounded native panels and allowlisted application processes.
 
-## Composition
+DAK Desktop contains three separately verified layers:
 
 1. **Native host desktop.** The Qt 6 application creates separate top-level windows, uses the host OS window manager for focus and input routing, and persists local shell preferences. It is a native application on the host OS, not a kernel-launched DAK session.
 2. **Reaper policy layer.** `DAK/ui/shell_policy.rpr` validates workspace IDs, density profiles, window modes/actions, user-session scope, geometry, window counts, focus targets and versioned session snapshots. It does not allocate kernel surfaces, route hardware input or enforce process isolation.
@@ -93,39 +93,18 @@ ctest --test-dir build/desktop -C Release --output-on-failure
 .\build\desktop\Release\duckos-desktop.exe --root $PWD
 ```
 
-### Native Mora Control Center
-
-The Qt host desktop contains a **SYSTEM CONTROL** action. It opens a native Qt 6 Widgets catalogue window backed by `control-center/catalog.json`; local file openings are validated by the C11 repository-path policy and then constrained to the canonical repository root. A separate offscreen smoke test is available:
-
-```sh
-cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
-ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
-```
-
-The browser Control Center and desktop demo remain optional visual references. The native desktop does not embed HTML, WebView or a local HTTP server.
-
 ## Run the HTML demo
 
 ## Architecture boundary
 
 The Qt desktop is a native **host application**. The host OS currently owns top-level window creation, focus and input routing. This implementation is not started by the DAK Stage 1 kernel and does not prove a kernel-owned compositor, user process model, syscall boundary, desktop IPC transport or target-OS driver stack.
 
-The DAK kernel boot path, native contracts, Reaper policy, host-native MORA desktop and browser reference UI are separate layers. A successful host desktop build must never be presented as a completed kernel desktop session.
+## Reaper contracts
 
-For backend API limits and safety guarantees, see [DAK Native Shell Backend](DAK_SHELL_BACKEND.md). For the consolidated product specification, see [MORA Shell Specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md). For real-window/DPI qualification, see [Native Desktop Qualification](NATIVE_DESKTOP_QUALIFICATION.md).
+The Reaper policy is imported by `contract_tests.rpr` and exercised by tree-walk and VM CI jobs. It rejects unknown workspaces/profiles/actions, privileged machine scope, invalid window geometry, excess windows and invalid session snapshots.
 
+## Authoring and design standard
 
-## Reaper Studio integration
+This work applies the Ivan-VHS engineering style: explicit contracts, bounded inputs, deterministic policy functions, readable `craft` names, narrow responsibilities and evidence-based maturity claims. The interface uses Imperial Noir & Glass: near-black surfaces, restrained warm gold, monochrome typography, thin borders and reduced-motion support.
 
-The `reaper-workbench` launcher now opens the actual `projects/reaper/reaper_desktop.py` Studio entry point with the local Python reference runtime. It is not routed to the C17 `--capabilities` diagnostic command anymore. The launcher is a fixed `python-script` manifest entry; `ApplicationLauncher` verifies the script and working directory remain inside the DAK package, selects the host Python interpreter and starts it with `QProcess` without a shell. Reaper Studio's existing native Tk desktop provides the project explorer, editor, diagnostics, run output, language services and debug tooling described in the [Reaper IDE guide](../projects/reaper/docs/REAPER_IDE.md).
-
-These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
-
-## MORA Native Desktop Shell v1
-
-The visual desktop surface, catalogue-backed Start menu, app grid, pinned and running-window dock, four DAK-owned shell workspaces, quick settings, calendar and bounded local shell notification panel are implemented in `desktop-native/src/desktop_window.cpp`. The shared C11 geometry and motion-budget contract is `foundation/desktop_scene.h` / `.c`; its regression target is `native-desktop-scene-contract`.
-
-This is a host-native Qt shell. The taskbar and four workspaces manage DAK-owned Qt dialogs only; external application processes remain under the host OS window manager. The implementation does not claim a kernel-owned compositor or system-wide notification service. See [MORA Desktop Shell v1 implementation addendum](DAK_DESKTOP_ADDENDUM.md) and [task NEXT-10](engineering/next10/mora-native-desktop-shell-v1.md).
-
-Qt 6.4+ Widgets build and offscreen smoke verification are required before treating the native UI as platform-verified.
+**Architecture and engineering credit: Ivan-VHS.** Toolkit and peer-project licenses remain separate and must be respected.

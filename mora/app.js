@@ -1,5 +1,4 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { mediaStudioPanelMarkup, initMediaStudioPanel } from "./media-studio.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
 
 import {
@@ -53,34 +52,6 @@ const appDefinitions = {
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
 };
 
-const SUITE_APP_ALIASES = Object.freeze({
-  cockos: "ventusample-workbench",
-  "concrete-thump": "ventusample-workbench",
-  orriganize: "projects",
-  abriganza: "abriganza",
-  olaab: "kavun",
-  "gamecharager": "illidia",
-  "exedotexe": "duckbridge",
-  "mora-boost": "oplague-workbench",
-  "mora-commons": "overview",
-  "desktop": "desktop",
-  "runtime": "duckbridge",
-  "provenance": "provenance",
-  "poi": "poi",
-  "poi-2": "poi-2",
-  "po-2": "po",
-  "love-il": "love-il",
-  "seu-beu": "seu-beu",
-  "red-sparrow": "red-sparrow",
-  "setupup": "workspace",
-  "sestem": "overview",
-  "dak-store": "overview",
-  "reaper-terminal": "terminal",
-  "expedition": "files",
-  "mora-control-center": "workspace",
-  "settings": "workspace"
-});
-
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
 const toastElement = document.getElementById("toast");
@@ -90,323 +61,41 @@ let toastTimeout = null;
 
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
-let dakSystemRegistry = null;
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"ЕДИНАЯ СРЕДА DAK", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"DAK 统一工作空间", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
   catch { return "ru-RU"; }
 }
-
-const [localeRegistry, commonCatalogSet, moraCatalogSet] = await Promise.all([
-  readJsonCatalog("./i18n/languages.v1.json"),
-  readJsonCatalog("./i18n/catalogs.v1.json"),
-  readJsonCatalog("./i18n/mora.v1.json")
-]);
-
-let localeTags = Array.isArray(localeRegistry?.languages)
-  ? localeRegistry.languages
-  : ["en", "ru", "uk", "zh-Hans", "ar"];
-let translatedLocaleTags = Array.isArray(localeRegistry?.translationLocales)
-  ? localeRegistry.translationLocales
-  : ["en", "ru", "uk", "zh-Hans", "ar"];
-const commonLocaleCatalogs = commonCatalogSet?.locales || {};
-const moraLocaleCatalogs = moraCatalogSet?.locales || {};
-
-const PACK_INDEX_ID = "i18n.packs.index";
-const PACK_STORAGE_PREFIX = "i18n.pack.";
-const MAX_LANGUAGE_PACK_BYTES = 240 * 1024;
-const installedLanguagePacks = new Map();
-let pendingLanguagePack = null;
-
-function validateLanguagePack(pack) {
-  return validateLanguagePackDocument(pack, {
-    common: commonLocaleCatalogs.en?.messages || {},
-    mora: moraLocaleCatalogs.en?.messages || {}
-  });
-}
-
-function applyLanguagePack(pack) {
-  const commonEntry = {
-    name: pack.name,
-    direction: pack.direction,
-    status: pack.coverage,
-    messages: { ...pack.messages.common }
-  };
-  const moraEntry = {
-    name: pack.name,
-    direction: pack.direction,
-    status: pack.coverage,
-    messages: { ...pack.messages.mora }
-  };
-  commonLocaleCatalogs[pack.locale] = commonEntry;
-  moraLocaleCatalogs[pack.locale] = moraEntry;
-  if (!localeTags.includes(pack.locale)) localeTags = [...localeTags, pack.locale];
-  if (!translatedLocaleTags.includes(pack.locale)) translatedLocaleTags = [...translatedLocaleTags, pack.locale];
-  installedLanguagePacks.set(pack.locale, pack.coverage);
-}
-
-async function loadInstalledLanguagePacks() {
-  try {
-    const index = await readLocalDocument(PACK_INDEX_ID);
-    const locales = Array.isArray(index?.locales) ? index.locales.slice(0, 350) : [];
-    for (const locale of locales) {
-      if (typeof locale !== "string") continue;
-      try {
-        const raw = await readLocalDocument(PACK_STORAGE_PREFIX + locale);
-        const pack = validateLanguagePack(raw);
-        if (pack.locale !== locale) continue;
-        applyLanguagePack(pack);
-      } catch {
-        // A corrupt or unsupported pack is ignored; the bundled fallback remains available.
-      }
-    }
-  } catch {
-    // Local pack storage is optional; the bundled catalogs remain available.
-  }
-}
-
-await loadInstalledLanguagePacks();
-
-function describeInstalledPack(locale) {
-  const coverage = installedLanguagePacks.get(locale);
-  if (!coverage) return "";
-  const messageId = coverage === "complete" ? "workspace.packComplete" : "workspace.packPartial";
-  const message = moraLocaleCatalogs[locale]?.messages?.[messageId];
-  return typeof message === "string" ? message
-    : coverage === "complete"
-      ? "A reviewed pack covers every common and Mora catalog key."
-      : "A reviewed partial pack is installed. Untranslated catalog keys fall back to English.";
-}
-
-function refreshLocalePicker(panel) {
-  const select = panel?.querySelector("[data-locale-select]");
-  if (!select) return;
-  const selected = currentLocale;
-  select.innerHTML = languageOptionsMarkup();
-  select.value = selected;
-}
-
-
-const WORKSPACE_TEXT = {
-  en: {
-    heading: "Duck workspace", language: "Interface language",
-    help: "Choose one of 350 registered languages. Catalog-backed strings fall back to English; some app and native surfaces still retain their existing source text.",
-    resources: "Resource profile", resourcesHelp: "Desktop preference only; it does not control the kernel scheduler.",
-    saver: "Saver", balanced: "Balanced", performance: "Performance",
-    focus: "Focus mode", focusHelp: "Reduce secondary interface elements",
-    motion: "Reduce motion", motionHelp: "Reduce decorative transitions and movement",
-    enabled: "On", disabled: "Off",
-    shellHelp: "Responsive layout and accessibility preferences apply to the desktop shell. Hardware profiles, VRR and NPU scheduling require native services.",
-    local: "Settings are stored in this browser profile."
-  },
-  ru: {
-    heading: "Рабочая среда Duck", language: "Язык интерфейса",
-    help: "Выберите один из 350 зарегистрированных языков. Строки из каталогов без перевода показываются на английском; часть экранов приложений и нативной ОС пока остаётся на исходном языке.",
-    resources: "Профиль ресурсов", resourcesHelp: "Настройка оболочки; не управляет планировщиком ядра.",
-    saver: "Экономия", balanced: "Баланс", performance: "Производительность",
-    focus: "Режим фокуса", focusHelp: "Приглушить второстепенные элементы интерфейса",
-    motion: "Снижение движения", motionHelp: "Убрать декоративные переходы и перемещения",
-    enabled: "Включено", disabled: "Выключено",
-    shellHelp: "Адаптивная сетка и доступность работают в оболочке. Аппаратные профили, VRR и NPU требуют нативных служб.",
-    local: "Настройки хранятся локально в профиле браузера."
-  },
-  uk: {
-    heading: "Робочий простір Duck", language: "Мова інтерфейсу",
-    help: "Виберіть одну з 350 зареєстрованих мов. Неперекладені рядки з каталогів показуються англійською; частина екранів застосунків і нативної ОС поки залишається мовою джерела.",
-    resources: "Профіль ресурсів", resourcesHelp: "Налаштування оболонки; не керує планувальником ядра.",
-    saver: "Економія", balanced: "Збалансований", performance: "Продуктивність",
-    focus: "Режим фокусування", focusHelp: "Приховати другорядні елементи інтерфейсу",
-    motion: "Зменшити рух", motionHelp: "Прибрати декоративні переходи й переміщення",
-    enabled: "Увімкнено", disabled: "Вимкнено",
-    shellHelp: "Адаптивна сітка й доступність працюють в оболонці. Апаратні профілі, VRR і NPU потребують нативних служб.",
-    local: "Налаштування зберігаються локально в профілі браузера."
-  },
-  "zh-Hans": {
-    heading: "Duck 工作空间", language: "界面语言",
-    help: "从 350 种已登记语言中选择。目录中的缺失字符串回退到英语；部分应用和原生系统界面仍保留现有源语言文本。",
-    resources: "资源配置", resourcesHelp: "仅影响桌面偏好，不控制内核调度。",
-    saver: "节能", balanced: "均衡", performance: "性能",
-    focus: "专注模式", focusHelp: "弱化次要界面元素",
-    motion: "减少动态效果", motionHelp: "减少装饰性过渡和移动",
-    enabled: "已开启", disabled: "已关闭",
-    shellHelp: "响应式布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。",
-    local: "设置保存在当前浏览器配置中。"
-  },
-  ar: {
-    heading: "مساحة عمل Duck", language: "لغة الواجهة",
-    help: "اختر لغة من بين 350 لغة مسجلة. تعود النصوص الموجودة في الكتالوجات إلى الإنجليزية عند غياب الترجمة؛ وقد تظل بعض شاشات التطبيقات والنظام الأصلية بلغتها الحالية.",
-    resources: "ملف الموارد", resourcesHelp: "تفضيل لسطح المكتب فقط؛ لا يتحكم بجدولة النواة.",
-    saver: "توفير الطاقة", balanced: "متوازن", performance: "الأداء",
-    focus: "وضع التركيز", focusHelp: "تقليل عناصر الواجهة الثانوية",
-    motion: "تقليل الحركة", motionHelp: "تقليل الانتقالات والحركة الزخرفية",
-    enabled: "مفعّل", disabled: "متوقف",
-    shellHelp: "تعمل تفضيلات التخطيط وإمكانية الوصول داخل الواجهة. تتطلب ملفات الأجهزة وVRR وجدولة NPU خدمات أصلية.",
-    local: "تُحفظ الإعدادات محليًا في ملف المتصفح."
-  }
-};
-
-const WORKSPACE_MESSAGE_IDS = {
-  heading: "workspace.heading",
-  language: "common.settings.language",
-  help: "common.settings.languageHelp",
-  resources: "workspace.resources",
-  resourcesHelp: "workspace.resourcesHelp",
-  saver: "workspace.saver",
-  balanced: "workspace.balanced",
-  performance: "workspace.performance",
-  focus: "workspace.focus",
-  focusHelp: "workspace.focusHelp",
-  motion: "workspace.motion",
-  motionHelp: "workspace.motionHelp",
-  enabled: "workspace.enabled",
-  disabled: "workspace.disabled",
-  shellHelp: "workspace.shellHelp",
-  local: "workspace.local"
-};
-
-function workspaceText(key) {
-  const dictionary = WORKSPACE_TEXT[currentLocale] || WORKSPACE_TEXT.en;
-  const messageId = WORKSPACE_MESSAGE_IDS[key];
-  if (messageId) {
-    const translated = moraMessages[messageId] ?? commonMessages[messageId];
-    if (typeof translated === "string") return translated;
-  }
-  return dictionary[key] || WORKSPACE_TEXT.en[key] || key;
-}
-
-function refreshLocaleMessages() {
-  commonMessages = resolveLocaleMessages(commonLocaleCatalogs, currentLocale, "en");
-  moraMessages = resolveLocaleMessages(moraLocaleCatalogs, currentLocale, "en");
-}
-
-let commonMessages = {};
-let moraMessages = {};
-
-function translateMora(key, fallback = key) {
-  const value = moraMessages[key];
-  return typeof value === "string" ? value : fallback;
-}
-
-function translateCommon(key, fallback = key) {
-  const value = commonMessages[key];
-  return typeof value === "string" ? value : fallback;
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[character]);
-}
-
-function localeDisplayName(tag) {
-  try {
-    const displayNames = new Intl.DisplayNames([currentLocale], { type: "language" });
-    return displayNames.of(tag) || tag;
-  } catch {
-    return tag;
-  }
-}
-
-function languageOptionsMarkup() {
-  const visibleTags = localeTags.includes(currentLocale) ? localeTags : [...localeTags, currentLocale];
-  const options = visibleTags.map((tag) => ({ tag, name: localeDisplayName(tag) }));
-  try {
-    const collator = new Intl.Collator(currentLocale, { usage: "sort", sensitivity: "base" });
-    options.sort((left, right) => collator.compare(left.name, right.name) || left.tag.localeCompare(right.tag));
-  } catch {
-    options.sort((left, right) => left.tag.localeCompare(right.tag));
-  }
-  return options.map(({ tag, name }) =>
-    '<option value="' + escapeHtml(tag) + '"' + (tag === currentLocale ? " selected" : "") +
-    '>' + escapeHtml(name) + ' · ' + escapeHtml(tag) + '</option>'
-  ).join("");
-}
-
-function localeStatusText() {
-  const installed = describeInstalledPack(currentLocale);
-  if (installed) return installed;
-
-  if (translatedLocaleTags.includes(currentLocale)) {
-    const messages = {
-      en: "A core catalog exists for this language; system apps and native OS surfaces still need complete translation and review.",
-      ru: "Для этого языка есть базовый каталог; системные приложения и нативные экраны ОС ещё требуют полного перевода и проверки.",
-      uk: "Для цієї мови є базовий каталог; системні застосунки й нативні екрани ОС ще потребують повного перекладу та перевірки.",
-      "zh-Hans": "此语言已有核心目录；系统应用和原生操作系统界面仍需完整翻译与审核。",
-      ar: "يتوفر كتالوج أساسي لهذه اللغة؛ لا تزال تطبيقات النظام وواجهات نظام التشغيل الأصلية بحاجة إلى ترجمة ومراجعة كاملتين。"
-    };
-    return messages[currentLocale] || messages.en;
-  }
-  const messages = {
-    ru: "Полного пакета для этого языка ещё нет. Каталожные строки используют английский fallback; другие экраны могут оставаться на исходном языке.",
-    uk: "Повного пакета для цієї мови ще немає. Рядки каталогів використовують англійський fallback; інші екрани можуть залишатися мовою джерела.",
-    "zh-Hans": "此语言尚无完整语言包。目录中的缺失字符串回退到英语；其他界面可能仍使用源语言。",
-    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. تعود نصوص الكتالوج غير المترجمة إلى الإنجليزية؛ وقد تظل الواجهات الأخرى بلغة المصدر。"
-  };
-  return messages[currentLocale] || "No reviewed pack is installed. Catalog-backed strings fall back to English; other surfaces may retain their source language.";
-}
-
-function readLocale() {
-  try {
-    const saved = localStorage.getItem(LOCALE_KEY);
-    return normalizeLocaleTag(saved || "ru", localeTags, true) || "ru";
-  } catch {
-    return "ru";
-  }
-}
-
 let currentLocale = readLocale();
-refreshLocaleMessages();
-
 function applyChromeLocale() {
+  const dictionary = LOCALE_TEXT[currentLocale];
   document.documentElement.lang = currentLocale;
-  document.documentElement.dir = resolveLocaleDirection(localeRegistry, currentLocale, {
-    ...commonLocaleCatalogs,
-    ...moraLocaleCatalogs
-  });
   document.querySelectorAll("[data-i18n]").forEach((element) => {
-    if (!element.dataset.i18nSource) element.dataset.i18nSource = element.textContent;
-    const key = element.dataset.i18n;
-    const fallback = translateCommon(key, element.dataset.i18nSource);
-    element.textContent = translateMora(key, fallback);
+    const value = dictionary[element.dataset.i18n];
+    if (typeof value === "string") element.textContent = value;
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
-    if (!element.dataset.i18nAriaSource) element.dataset.i18nAriaSource = element.getAttribute("aria-label") || "";
-    const key = element.dataset.i18nAria;
-    element.setAttribute("aria-label", translateCommon(key, element.dataset.i18nAriaSource));
+    const value = dictionary[element.dataset.i18nAria];
+    if (typeof value === "string") element.setAttribute("aria-label", value);
   });
-  if (windowLayer.querySelectorAll(".app-window").length === 0) {
-    activeAppLabel.textContent = translateMora("desktop", "Desktop");
-  }
+  if (windowLayer.querySelectorAll(".app-window").length === 0) activeAppLabel.textContent = dictionary.desktop;
 }
-
-function setLocale(requestedLocale) {
-  const locale = normalizeLocaleTag(requestedLocale, localeTags);
-  if (!locale) {
-    showToast(translateMora("localeInvalid", "Invalid language tag."));
-    return false;
-  }
-  try {
-    localStorage.setItem(LOCALE_KEY, locale);
-  } catch {
-    showToast(translateMora("localeSaveError", "Could not save the language preference."));
-    return false;
-  }
+function setLocale(locale) {
+  if (locale !== "ru-RU" && locale !== "zh-CN") return false;
+  try { localStorage.setItem(LOCALE_KEY, locale); }
+  catch { showToast(locale === "zh-CN" ? "无法保存语言设置" : "Не удалось сохранить язык"); return false; }
   currentLocale = locale;
-  refreshLocaleMessages();
   applyChromeLocale();
   updateClock();
-  const control = findDakSystemPanelWindow("workspace");
+  const control = windowLayer.querySelector('[data-window="workspace"]');
   if (control) control.querySelector(".window-body").innerHTML = panelMarkup("workspace");
-  const suite = windowLayer.querySelector(".duck-suite-window");
-  const suiteContent = suite && suite.querySelector(".duck-suite-content[data-suite-module=\"workspace\"]");
-  if (suiteContent && typeof suite.__openSuiteSection === "function") suite.__openSuiteSection("workspace");
   updateWorkspacePanel();
-  const sparrow = findDakSystemPanelWindow("red-sparrow");
+  const sparrow = windowLayer.querySelector('[data-window="red-sparrow"]');
   if (sparrow) {
     const note = sparrow.querySelector("[data-red-sparrow-note]")?.value || "";
     sparrow.querySelector(".window-body").innerHTML = redSparrowPanelMarkup();
@@ -414,7 +103,7 @@ function setLocale(requestedLocale) {
     if (input) input.value = note;
     initRedSparrowPanel(sparrow);
   }
-  showToast(translateMora("localeChanged", "Interface language changed."));
+  showToast(locale === "zh-CN" ? "已切换到简体中文" : "Язык интерфейса: русский");
   return true;
 }
 
@@ -423,12 +112,6 @@ function applyPreferences() {
   document.documentElement.dataset.theme = "DAK";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
-  document.documentElement.dataset.cursorTheme = preferences.cursor.themeId;
-  document.documentElement.style.setProperty("--dak-cursor-size", preferences.cursor.sizePx + "px");
-  document.documentElement.classList.toggle(
-    "cursor-reduced-motion",
-    preferences.cursor.reducedMotion || preferences.appearance.reducedMotion
-  );
 
 }
 
@@ -449,40 +132,6 @@ function profileButton(id, title) {
   const active = preferences.powerProfile === id;
   return '<button class="profile-choice' + (active ? ' active' : '') +
     '" data-power-profile="' + id + '" aria-pressed="' + String(active) + '">' + title + '</button>';
-}
-
-function cursorToggleMarkup(key, title, value) {
-  const enabled = value === true;
-  return '<div class="permission-row cursor-setting-row"><div class="permission-copy"><strong>' + title +
-    '</strong></div><button type="button" class="permission-toggle" data-cursor-toggle="' + key +
-    '" aria-pressed="' + String(enabled) + '">' + (enabled ? "Включено" : "Выключено") + '</button></div>';
-}
-
-function cursorStudioMarkup() {
-  const p = preferences.cursor;
-  const options = CURSOR_THEMES.map(([id, name]) =>
-    '<option value="' + id + '"' + (p.themeId === id ? " selected" : "") + '>' + name + '</option>'
-  ).join("");
-  const accent = CURSOR_THEME_COLORS[p.themeId] || "#FFD400";
-  const effectiveReducedMotion = p.reducedMotion || preferences.appearance.reducedMotion || !p.animationEnabled;
-  const themeName = CURSOR_THEMES.find(([id]) => id === p.themeId)?.[1] || "Моно-сигнал";
-  return '<section class="cursor-studio" aria-label="Mora Cursor Studio">' +
-    '<div class="cursor-studio-heading"><div><p class="window-kicker">DAK CURSOR SYSTEM · V1</p><h3>Mora Cursor Studio</h3>' +
-    '<p>Один профиль курсора для Mora и системных настроек DAK.</p></div><span class="cursor-studio-count">20 THEMES · 16 ROLES</span></div>' +
-    '<div class="cursor-preview' + (effectiveReducedMotion ? ' is-static' : '') + '" data-cursor-preview style="--cursor-accent:' + accent + '">' +
-    '<span class="cursor-preview-glyph" aria-hidden="true">➤</span><div><strong>Предпросмотр профиля</strong><small data-cursor-preview-name>' + themeName + ' · ' + p.sizePx + ' px</small></div></div>' +
-    '<div class="cursor-studio-grid">' +
-    '<label class="cursor-field"><span>Тема курсора</span><select data-cursor-field="themeId">' + options + '</select></label>' +
-    '<label class="cursor-field"><span>Масштабирование</span><select data-cursor-field="scaleMode"><option value="system"' + (p.scaleMode === "system" ? " selected" : "") + '>По масштабу дисплея</option><option value="fixed"' + (p.scaleMode === "fixed" ? " selected" : "") + '>Фиксированный размер</option></select></label>' +
-    '<label class="cursor-range-field"><span>Размер указателя</span><output data-cursor-value="sizePx">' + p.sizePx + ' px</output><input type="range" min="16" max="96" step="2" value="' + p.sizePx + '" data-cursor-field="sizePx"></label>' +
-    '<label class="cursor-range-field"><span>Скорость анимации</span><output data-cursor-value="animationSpeedPercent">' + p.animationSpeedPercent + '%</output><input type="range" min="25" max="200" step="5" value="' + p.animationSpeedPercent + '" data-cursor-field="animationSpeedPercent"></label></div>' +
-    cursorToggleMarkup("animationEnabled","Анимация темы",p.animationEnabled) +
-    cursorToggleMarkup("reducedMotion","Уменьшить движение",p.reducedMotion) +
-    cursorToggleMarkup("highContrast","Высокая контрастность",p.highContrast) +
-    cursorToggleMarkup("outlineEnabled","Чёткая обводка",p.outlineEnabled) +
-    cursorToggleMarkup("trailEnabled","След указателя",p.trailEnabled) +
-    '<p class="cursor-studio-note" data-cursor-status>Профиль сохраняется локально. Нативный адаптер композитора пока не подключён: здесь доступны настройки и предпросмотр, а не системное переключение курсора.</p>' +
-    '<button type="button" class="subtle-button cursor-reset" data-action="reset-cursor-profile">Сбросить профиль курсора</button></section>';
 }
 
 function recoveryStatus() {
@@ -539,8 +188,7 @@ function executeApprovedPlan() {
 
   persistPreferences();
   pendingIntentPlan = null;
-  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]') ||
-    windowLayer.querySelector('.duck-suite-content[data-suite-module="mora-ai"]');
+  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]');
   if (agentWindow) {
     renderIntentPlan(agentWindow, null);
     agentWindow.querySelector("[data-intent-status]").textContent = "Подтверждённые локальные настройки применены.";
@@ -550,14 +198,12 @@ function executeApprovedPlan() {
 }
 
 function setRecoveryStatus(message) {
-  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]') ||
-    windowLayer.querySelector('.duck-suite-content[data-suite-module="updates"] [data-recovery-status]');
+  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]');
   if (status) status.textContent = message;
 }
 
 function updateSecurityPanel() {
-  const panel = windowLayer.querySelector('[data-window="security"]') ||
-    windowLayer.querySelector('.duck-suite-content[data-suite-module="security"]');
+  const panel = windowLayer.querySelector('[data-window="security"]');
   if (!panel) return;
   panel.querySelectorAll("[data-capability]").forEach((button) => {
     const enabled = preferences.permissions[button.dataset.capability] === true;
@@ -567,13 +213,10 @@ function updateSecurityPanel() {
 }
 
 function updateWorkspacePanel() {
-  const panel = windowLayer.querySelector('[data-window="workspace"]') ||
-    windowLayer.querySelector('.duck-suite-content[data-suite-module="workspace"]');
+  const panel = windowLayer.querySelector('[data-window="workspace"]');
   if (!panel) return;
   const localeSelect = panel.querySelector("[data-locale-select]");
   if (localeSelect) localeSelect.value = currentLocale;
-  const localeStatus = panel.querySelector("[data-locale-status]");
-  if (localeStatus) localeStatus.textContent = localeStatusText();
   panel.querySelectorAll("[data-power-profile]").forEach((button) => {
     const active = button.dataset.powerProfile === preferences.powerProfile;
     button.classList.toggle("active", active);
@@ -585,29 +228,8 @@ function updateWorkspacePanel() {
       : preferences.appearance.reducedMotion;
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = enabled
-      ? workspaceText("enabled")
-      : workspaceText("disabled");
-  });
-  panel.querySelectorAll("[data-cursor-field]").forEach((field) => {
-    const key = field.dataset.cursorField;
-    if (Object.hasOwn(preferences.cursor, key)) field.value = String(preferences.cursor[key]);
-  });
-  panel.querySelectorAll("[data-cursor-toggle]").forEach((button) => {
-    const enabled = preferences.cursor[button.dataset.cursorToggle] === true;
-    button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = enabled ? "Включено" : "Выключено";
-  });
-  const preview = panel.querySelector("[data-cursor-preview]");
-  if (preview) {
-    preview.style.setProperty("--cursor-accent", CURSOR_THEME_COLORS[preferences.cursor.themeId] || "#FFD400");
-    const theme = CURSOR_THEMES.find(([id]) => id === preferences.cursor.themeId);
-    const name = preview.querySelector("[data-cursor-preview-name]");
-    if (name) name.textContent = (theme ? theme[1] : "Моно-сигнал") + " · " + preferences.cursor.sizePx + " px";
-    preview.classList.toggle("is-static", preferences.cursor.reducedMotion || preferences.appearance.reducedMotion || !preferences.cursor.animationEnabled);
-  }
-  panel.querySelectorAll("[data-cursor-value]").forEach((output) => {
-    const key = output.dataset.cursorValue;
-    output.textContent = preferences.cursor[key] + (key === "sizePx" ? " px" : "%");
+      ? (currentLocale === "zh-CN" ? "已开启" : "Включено")
+      : (currentLocale === "zh-CN" ? "已关闭" : "Выключено");
   });
 }
 
@@ -939,141 +561,51 @@ function federatedProjectPanel(projectId) {
   const projects = {
     reaper: {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
-      summary: "Язык Reaper, компиляторная инфраструктура, CLI, Studio, LSP/DAP и пользовательские расширения.",
+      summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
       boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
-      sourcePath: "source-portfolio/Reaper", source: "../source-portfolio/Reaper/README.md",
-      license: "../source-portfolio/Reaper/LICENSE",
-      build: "cmake -S source-portfolio/Reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
-      test: "ctest --test-dir build/reaper --output-on-failure",
-      command: "release/bin/reaper-c"
+      source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
+      build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
+      test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
     },
     pytyliki: {
       name: "Pytyliki", kind: "НАТИВНЫЙ C11 COMPUTE",
-      summary: "Вычислительные и системные утилиты, профилирование, host inventory, диагностика и C ABI.",
-      boundary: "Пользовательский уровень. Инвентаризация хоста и аппаратные отчёты ограничены read-only операциями.",
-      sourcePath: "source-portfolio/Pytyliki", source: "../source-portfolio/Pytyliki/README.md",
-      license: "../source-portfolio/Pytyliki/LICENSE",
-      build: "cmake -S source-portfolio/Pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
-      test: "ctest --test-dir build/pytyliki --output-on-failure",
-      command: "release/bin/pytyliki"
+      summary: "Инструменты измерений, профилирования, системных отчётов и локальной диагностики.",
+      boundary: "Пользовательский уровень. Инвентаризация хоста ограничена read-only операциями.",
+      source: "../projects/pytyliki/README.md", license: "../projects/pytyliki/LICENSE",
+      build: "cmake -S projects/pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      test: "ctest --test-dir build/pytyliki --output-on-failure", command: "release/bin/pytyliki"
     },
     oplague: {
       name: "OPlague", kind: "READ-ONLY DEVICE WORKBENCH",
-      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей, подписей и SBOM.",
+      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей и совместимости.",
       boundary: "Python/Tk user-space. Не устанавливает, не включает и не выгружает драйверы.",
-      sourcePath: "source-portfolio/OPlague", source: "../source-portfolio/OPlague/README.md",
-      license: "../source-portfolio/OPlague/LICENSE",
-      build: "python3 -m compileall -q source-portfolio/OPlague/oplague_app.py source-portfolio/OPlague/oplague",
-      test: "python3 -m unittest discover -s source-portfolio/OPlague/tests -v",
-      command: "python3 source-portfolio/OPlague/oplague_app.py"
+      source: "../projects/oplague/README.md", license: "../projects/oplague/LICENSE",
+      build: "python3 -m compileall -q projects/oplague/oplague_app.py projects/oplague/oplague",
+      test: "cd projects/oplague && python3 -m unittest discover -s tests -v",
+      command: "python3 projects/oplague/oplague_app.py"
     },
     ventusample: {
       name: "VentuSample", kind: "C++20 · C11 DSP · QT 6",
-      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP, синтез, эффекты и анализ.",
+      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP и локальные пресеты.",
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
-      sourcePath: "source-portfolio/VentuSample", source: "../source-portfolio/VentuSample/README.md",
-      license: "../source-portfolio/VentuSample/LICENSE",
-      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/source-portfolio/Reaper",
-      test: "ctest --test-dir build/ventusample --output-on-failure",
-      command: "release/bin/VentuSample"
-    },
-    sam: {
-      name: "SAM", kind: "DELIVERY GOVERNANCE · USER-SPACE",
-      summary: "Управление PR eligibility, очередью слияния, required checks, запросами auto-merge и аудитом.",
-      boundary: "GitHub остаётся источником полномочий. SAM не обходит reviews, branch protection или repository rulesets.",
-      sourcePath: "source-portfolio/SAM", source: "../source-portfolio/SAM/README.md",
-      license: "../source-portfolio/SAM/LICENSE",
-      command: "Контрольный центр и CLI — по документации исходного проекта."
-    },
-    dind: {
-      name: "DIND", kind: "AI FILM & ANIMATION WORK ORDERS",
-      summary: "Reaper-native production-планы для сцен, кадров, движения, композитинга, звука и доставки.",
-      boundary: "DIND создаёт work orders; рендер и inference требуют отдельного установленного и подтверждённого host adapter.",
-      sourcePath: "source-portfolio/DIND", source: "../source-portfolio/DIND/README.md",
-      license: "../source-portfolio/DIND/LICENSE.rpr",
-      command: "Открытие DIND work orders выполняется через совместимый Reaper user-space workflow."
-    },
-    potreby: {
-      name: "Potreby", kind: "NATIVE GAME · USER-SPACE",
-      summary: "Игровой проект, движок, игровые данные, контент и ресурсы.",
-      boundary: "Непривилегированное игровое приложение. Запуск делегирован Illidia после проверки native build.",
-      sourcePath: "source-portfolio/Potreby", source: "../source-portfolio/Potreby/README.md",
-      license: "../source-portfolio/Potreby/LICENSE",
-      command: "Запуск через Illidia после отдельной сборки и проверки игрового runtime."
-    },
-    kaskad: {
-      name: "Kaskad", kind: "MATHEMATICAL RESEARCH ATLAS",
-      summary: "Точная арифметика, математические корпуса, доказательства, контрпримеры и исследовательские материалы.",
-      boundary: "Исследовательский user-space проект. Источники доступны для чтения; сборка и запуск не заявляются без соответствующего адаптера.",
-      sourcePath: "source-portfolio/Kaskad", source: "../source-portfolio/Kaskad/README.md",
-      license: "../source-portfolio/Kaskad/LICENSE",
-      command: "Исследовательский корпус и документы — в исходном дереве Kaskad."
-    },
-    kungen: {
-      name: "Kungen", kind: "EDUCATION & OFFLINE HANDBOOK",
-      summary: "Учебный архив: терминология, история, методические материалы, техники и offline-handbook workflow.",
-      boundary: "Образовательный архив, не орган сертификации и не замена очной практике с квалифицированным инструктором.",
-      sourcePath: "source-portfolio/Kungen", source: "../source-portfolio/Kungen/README.md",
-      license: "../source-portfolio/Kungen/LICENSE",
-      command: "Сборка офлайн-справочника описана в README и tools/ исходного проекта."
-    },
-    noi: {
-      name: "Noi", kind: "OFFLINE VIDEO PLAYER · FFPLAY / FFMPEG",
-      summary: "Полноценный видеоплеер с Player, Image, Look, Lens, Motion, Tools, очередью и Command Deck.",
-      boundary: "Локальное desktop-приложение. Требуются Python 3.10+, Tk, Pillow и совместимые FFplay/FFmpeg; AI/GPU функции зависят от установленных провайдеров.",
-      sourcePath: "source-portfolio/Noi", source: "../source-portfolio/Noi/README.md",
-      license: "../source-portfolio/Noi/LICENSE",
-      build: "python -m pip install -e 'source-portfolio/Noi[test]'",
-      test: "python -m pytest -q source-portfolio/Noi/tests",
-      command: "noi"
-    },
-    "builder-upt": {
-      name: "Builder-UPT", kind: "LOCAL BUILD ORCHESTRATOR",
-      summary: "Инспекция проектов, проверка toolchain, планирование сборок, guarded execution, receipts и portable ZIP.",
-      boundary: "Локальный user-space инструмент. Каждая сборочная команда требует проверки плана и явного подтверждения; автоматический запуск отключён.",
-      sourcePath: "source-portfolio/Builder-UPT", source: "../source-portfolio/Builder-UPT/README.md",
-      license: "../source-portfolio/Builder-UPT/LICENSE",
-      build: "python -m pip install -e 'source-portfolio/Builder-UPT'",
-      test: "python -m pytest -q source-portfolio/Builder-UPT/tests",
-      command: "python source-portfolio/Builder-UPT/desktop/builder_upt.py"
+      source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
+      build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
+      test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
     }
   };
   const project = projects[projectId];
   if (!project) return '<h2 class="window-heading">Workbench not found</h2>';
-  const build = project.build
-    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Build</strong><br><code>' + dakSystemEscape(project.build) + '</code></span></div>'
-    : '';
-  const test = project.test
-    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Verify</strong><br><code>' + dakSystemEscape(project.test) + '</code></span></div>'
-    : '';
-  const command = project.command
-    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Entry / workflow</strong><br><code>' + dakSystemEscape(project.command) + '</code></span></div>'
-    : '';
-  return '<p class="window-kicker">' + dakSystemEscape(project.kind) + '</p>' +
-    '<h2 class="window-heading">' + dakSystemEscape(project.name) + '</h2>' +
-    '<p class="window-copy">' + dakSystemEscape(project.summary) + '</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>' + dakSystemEscape(project.boundary) + '</span></div>' +
-    '<div class="setting-block"><strong>Локальное дерево исходников</strong><span>' + dakSystemEscape(project.sourcePath) + ' · полный pinned snapshot, включая скрытые tracked files и лицензию.</span></div>' +
-    build + test + command +
-    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener noreferrer">Открыть локальный README</a>' +
-    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener noreferrer">Лицензия</a></div>' +
-    '<p class="window-copy">Команды приведены как справка и не запускаются из браузерной панели. Реальный процесс запускается только отдельным проверенным host adapter с явным подтверждением пользователя.</p>';
-}
-async function initializeSystemToolsPanel(appWindow){
- const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
- const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
- const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
- const providersNode=appWindow.querySelector("[data-system-tools-providers]");
- if(!summary||!notice||!search||!domain||!list)return;
- try{
-  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
-  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
-  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
-  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
-  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
-   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
-   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
-  }
+  return '<p class="window-kicker">' + project.kind + '</p>' +
+    '<h2 class="window-heading">' + project.name + '</h2>' +
+    '<p class="window-copy">' + project.summary + '</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>' + project.boundary + '</span></div>' +
+    '<div class="setting-block"><strong>В релизном образе</strong><span>Полные исходники, документация и лицензия включены в каталог projects/. Сборки находятся в release/bin/ и предназначены для Linux x86_64 host.</span></div>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.build + '</code></span></div>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.test + '</code></span></div>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>Исполняемая точка: <code>' + project.command + '</code>. DAK показывает команду как справку и не запускает её.</span></div>' +
+    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener">Открыть локальный README</a>' +
+    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
+    '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
 function panelMarkup(appId) {
@@ -1085,8 +617,6 @@ function panelMarkup(appId) {
         '<div class="control-row"><div class="control-copy"><strong>Микрофон</strong><span>Входной уровень</span></div><input type="range" min="0" max="100" value="58" data-range="mic"><span class="value-label" data-range-value="mic">58%</span></div>' +
         '<div class="control-row"><div class="control-copy"><strong>Запись</strong><span data-record-status>Готово к записи · 00:00</span></div><button class="action-button" data-action="record"><span class="record-dot"></span><span data-record-label>Начать запись</span></button></div>' +
         '<p class="window-copy">Показатели демонстрационные. Управление реальными аудиоустройствами появится через системный аудиосервис DAK.</p>';
-    case "media-studio":
-      return mediaStudioPanelMarkup();
     case "kavun":
       return '<p class="window-kicker">ГАЛЕРЕЯ · ДЕМОАЛЬБОМ</p><h2 class="window-heading">Сохранённые моменты</h2>' +
         '<div class="photo-grid">' +
@@ -1152,8 +682,6 @@ function panelMarkup(appId) {
         '<p class="window-copy">Браузерная DAK показывает только точку входа. Она не изображает системный монитор, оконный менеджер или привилегированный доступ.</p>';
     case "mora-commons":
       return commonsPanelMarkup();
-    case "dak-system":
-      return dakSystemPanelMarkup();
     case "mora-ai":
       return '<p class="window-kicker">MORA INTENT ENGINE · ЛОКАЛЬНЫЙ РЕЖИМ</p>' +
         '<h2 class="window-heading">Сформулируйте задачу</h2>' +
@@ -1166,18 +694,7 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
-    case "dak-system":
-      return '<p class="window-kicker">DAK OS · SOVEREIGN SYSTEM</p>' +
-        '<h2 class="window-heading">DAK System</h2>' +
-        '<p class="window-copy">Один системный центр вместо набора разрозненных панелей. Все 22 направления принадлежат трём kernel cores и используют общий реестр зрелости.</p>' +
-        '<div class="dak-system-summary"><div><strong>22</strong><span>раздела</span></div><div><strong>3</strong><span>kernel cores</span></div><div><strong>55</strong><span>kernel subsystems</span></div></div>' +
-        '<div class="dak-system-notice" data-dak-system-notice>Загрузка единого манифеста…</div>' +
-        '<div class="dak-system-toolbar"><input type="search" data-dak-system-search maxlength="120" placeholder="Найти системный раздел…"><select data-dak-system-core aria-label="Фильтр по kernel core"><option value="all">Все три ядра</option></select></div>' +
-        '<div class="dak-system-count" data-dak-system-count>Ожидание реестра…</div>' +
-        '<div class="dak-system-workspace"><div class="dak-system-list" data-dak-system-list aria-label="22 системных раздела"></div>' +
-        '<section class="dak-system-details" data-dak-system-details aria-live="polite"><p class="window-copy">Выберите раздел слева.</p></section></div>' +
-        '<p class="window-copy">Доступен только просмотр локального manifest и source evidence. Запись дисков, загрузка драйверов, изменение capability, подпись и запуск сборки требуют отдельных нативных adapters и явного допуска.</p>';
-        case "security":
+    case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
         capabilityRow("microphone", "Микрофон", "Для приложений, которым нужен аудиоввод") +
@@ -1220,7 +737,6 @@ function panelMarkup(appId) {
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
-        cursorStudioMarkup() +
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
@@ -1238,91 +754,13 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
-    case "sam-workbench":
-      return federatedProjectPanel("sam");
-    case "dind-workbench":
-      return federatedProjectPanel("dind");
-    case "potreby-workbench":
-      return federatedProjectPanel("potreby");
-    case "kaskad-workbench":
-      return federatedProjectPanel("kaskad");
-    case "kungen-workbench":
-      return federatedProjectPanel("kungen");
-    case "noi-workbench":
-      return federatedProjectPanel("noi");
-    case "builder-upt-workbench":
-      return federatedProjectPanel("builder-upt");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
 }
 
-function portfolioProjectPanel(projectId) {
-  const projects = {
-    "kaskad-k3": {
-      directory: "Pytyliki", name: "Kaskad K3", kind: "ТОЧНАЯ АРИФМЕТИКА",
-      summary: "Ограниченный вычислительный модуль K3: позиционная система radix-1000, точные целочисленные операции и проверяемые результаты.",
-      boundary: "User-space calculator. Диапазон и точность ограничены контрактом; вычисление конечного случая не заменяет математическое доказательство.",
-      readme: "docs/KASKAD_K3_BOUNDED_NATIVE_V1.md", license: "LICENSE"
-    },
-    "kaskad-research": {
-      directory: "Kaskad", name: "Kaskad Research", kind: "МАТЕМАТИЧЕСКАЯ ЛАБОРАТОРИЯ",
-      summary: "Единая исследовательская библиотека K3: определения, утверждения, доказательства, контрпримеры и воспроизводимые вычисления.",
-      boundary: "Научные источники остаются авторитетными и read-only. Гипотезы, конечные вычисления и доказанные результаты не смешиваются.",
-      readme: "README.md", license: "LICENSE"
-    },
-    sam: {
-      directory: "SAM", name: "SAM", kind: "SAFE AUTO-MERGE CONTROL PLANE",
-      summary: "Проверка готовности pull request, планирование очередей, объяснимые решения и сверка реального состояния GitHub.",
-      boundary: "Средство разработки и сопровождения репозиториев. Не является службой ядра Duck; доступ GitHub предоставляется только отдельному разрешённому host-адаптеру.",
-      readme: "README.md", license: "LICENSE"
-    },
-    potreby: {
-      directory: "Potreby", name: "Potreby", kind: "NATIVE FIGHTING GAME",
-      summary: "Игровой модуль с боевой симуляцией, персонажами, визуальными атласами, данными раундов и проверкой ресурсов.",
-      boundary: "Обычное непривилегированное приложение. Запуск выполняется через Illidia после явного подтверждения; автозапуск из оболочки запрещён.",
-      readme: "README.md", license: "LICENSE"
-    },
-    dind: {
-      directory: "DIND", name: "DIND", kind: "AI FILM & ANIMATION STUDIO",
-      summary: "Производственный контур для сценария, раскадровки, моделей персонажей, ключевых кадров, анимации, композитинга и мастер-проверок.",
-      boundary: "Планирование work-order не означает выполненный рендер. Модели, inference и рендер-провайдеры требуют отдельного подтверждённого host-адаптера.",
-      readme: "README.md", license: "LICENSE.rpr"
-    },
-    kungen: {
-      directory: "Kungen", name: "Kungen", kind: "KARATE KNOWLEDGE LIBRARY",
-      summary: "Структурированная учебная библиотека: curriculum, kihon, kata, bunkai, kumite, техника, заметки и офлайн-справочник.",
-      boundary: "Образовательный материал, а не орган сертификации или замена квалифицированному инструктору.",
-      readme: "README.md", license: "LICENSE"
-    },
-    noi: {
-      directory: "Noi", name: "Noi", kind: "OFFLINE VIDEO WORKBENCH",
-      summary: "Локальное воспроизведение видео, очередь, покадровая навигация, цветокоррекция, LUT, профили оптики и инструменты изображения.",
-      boundary: "Пользовательский медиаплеер. Производственный звук и DSP остаются исключительно в VentuSample.",
-      readme: "README.md", license: "LICENSE"
-    },
-    "builder-upt": {
-      directory: "Builder-UPT", name: "Builder-UPT", kind: "BUILD & DELIVERY FOUNDRY",
-      summary: "Поиск проектов и toolchain, детерминированный граф сборки, проверка зависимостей, receipts, верификация артефактов и упаковка.",
-      boundary: "Команды сборки выполняются только локальным host-адаптером после явного подтверждения. Открытие панели не запускает компиляторы и скрипты.",
-      readme: "README.md", license: "LICENSE"
-    }
-  };
-  const project = projects[projectId];
-  if (!project) return '<h2 class="window-heading">Workbench not found</h2>';
-  const base = "../source-portfolio/" + project.directory + "/";
-  return '<p class="window-kicker">' + project.kind + '</p>' +
-    '<h2 class="window-heading">' + project.name + '</h2>' +
-    '<p class="window-copy">' + project.summary + '</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>' + project.boundary + '</span></div>' +
-    '<div class="setting-block"><strong>Встроено в единое приложение DAK</strong><span>Исходный проект, документация, тесты и лицензия хранятся в отдельном пространстве внутри одного репозитория DAK. Все разделы открываются из Mora; отдельная оболочка не запускается.</span></div>' +
-    '<div class="approval-actions"><a class="action-button" href="' + base + project.readme + '" target="_blank" rel="noopener">Открыть документацию</a>' +
-    '<a class="subtle-button" href="' + base + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
-    '<p class="window-copy">Статус: исходный код закреплён на точном upstream-коммите. Эта панель не заявляет о готовности нативного backend и не выполняет импортированный код.</p>';
-}
-
 function redSparrowPanelMarkup() {
-  if (currentLocale === "zh-Hans") {
+  if (currentLocale === "zh-CN") {
     return '<div class="red-sparrow-panel"><p class="window-kicker">赤雀 · CHÌQUÈ · WUXIA WORKSHOP</p>' +
       '<h2 class="window-heading">赤雀 · 红色雀鸟</h2>' +
       '<p class="window-copy">原创银幕武侠与安全动作编排工作室：融合手工艺的精准、雀鸟般的轻盈、翡翠梦魇的视觉隐喻与 UK Grime 节奏。</p>' +
@@ -1357,116 +795,10 @@ async function initRedSparrowPanel(appWindow) {
     const saved = await readLocalDocument("red-sparrow.notes");
     if (!input.dataset.dirty && saved && typeof saved.text === "string") input.value = saved.text.slice(0, 6000);
   } catch {
-    status.textContent = currentLocale === "zh-Hans"
+    status.textContent = currentLocale === "zh-CN"
       ? "本地存储不可用，请先复制重要内容。"
       : "Локальное хранилище недоступно; скопируйте важный текст перед закрытием.";
   }
-}
-
-
-function dakSystemEscape(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[character]);
-}
-
-function dakSystemPanelMarkup() {
-  return '<div class="dak-system-home">' +
-    '<div class="dak-system-hero"><span class="window-kicker">DAK OS / MORA SYSTEM CENTER</span>' +
-    '<h2>Одна система. Единая точка управления.</h2>' +
-    '<p>Системные инструменты и проекты экосистемы собраны в одном приложении. Разделы открываются внутри этого окна; внешние проекты остаются отдельными пользовательскими компонентами и запускаются только по явному действию.</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>Каталог модулей не является доказательством готовности ядра, драйверов или внешних бинарных файлов.</span></div></div>' +
-    '<div class="dak-system-toolbar"><input type="search" maxlength="100" data-dak-system-search placeholder="Найти раздел, проект или инструмент…" aria-label="Поиск разделов DAK System">' +
-    '<span class="dak-system-state" data-dak-system-count>Загрузка каталога…</span></div>' +
-    '<div data-dak-system-content aria-live="polite"><div class="system-notice">Читаю локальный реестр модулей DAK System…</div></div>' +
-    '<p class="window-copy">Все действия остаются в пользовательском контексте. Нет автоматического запуска, произвольного shell или неявного повышения привилегий.</p></div>';
-}
-
-async function initializeDakSystemPanel(appWindow) {
-  const content = appWindow.querySelector("[data-dak-system-content]");
-  const search = appWindow.querySelector("[data-dak-system-search]");
-  const count = appWindow.querySelector("[data-dak-system-count]");
-  if (!content || !search || !count) return;
-  try {
-    if (!dakSystemRegistry) {
-      const response = await fetch("./system-modules.v1.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const registry = await response.json();
-      if (registry.schema !== "dak.mora.system-modules.v1" ||
-          registry.version !== 1 || !Array.isArray(registry.sections) ||
-          !Array.isArray(registry.modules) || registry.modules.length > 64) {
-        throw new Error("Неподдерживаемая схема реестра модулей.");
-      }
-      dakSystemRegistry = registry;
-    }
-    const render = () => {
-      const query = search.value.trim().toLocaleLowerCase("ru-RU");
-      let visible = 0;
-      const groups = [];
-      for (const section of dakSystemRegistry.sections) {
-        const entries = dakSystemRegistry.modules.filter((module) =>
-          module.section === section.id &&
-          (!query || [module.name, module.description, module.repository, module.status_note]
-            .filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(query))
-        );
-        if (!entries.length) continue;
-        visible += entries.length;
-        groups.push('<section class="dak-system-section"><h3>' +
-          dakSystemEscape(section.name) + '</h3><div class="dak-system-grid">' +
-          entries.map((module) => '<button class="dak-system-module" type="button" data-system-module="' +
-            dakSystemEscape(module.id) + '"><strong>' + dakSystemEscape(module.name) +
-            '</strong><small>' + dakSystemEscape(module.description) +
-            '</small><span class="dak-system-state">' + dakSystemEscape(module.maturity) +
-            '</span></button>').join("") + '</div></section>');
-      }
-      content.innerHTML = groups.join("") || '<div class="system-notice">Ничего не найдено.</div>';
-      count.textContent = visible + " внутренних модулей";
-    };
-    search.addEventListener("input", render);
-    render();
-  } catch (error) {
-    count.textContent = "Реестр недоступен";
-    content.innerHTML = '<div class="system-notice warning">Не удалось прочитать локальный каталог: ' +
-      dakSystemEscape(error instanceof Error ? error.message : "неизвестная ошибка") +
-      '</div><p class="window-copy">Остальные функции не запускаются автоматически.</p>';
-  }
-}
-
-function findDakSystemPanelWindow(moduleId) {
-  const standalone = windowLayer.querySelector('[data-window="' + moduleId + '"]');
-  if (standalone) return standalone;
-  return Array.from(windowLayer.querySelectorAll('[data-window="dak-system"]'))
-    .find((item) => item.dataset.activeModule === moduleId) || null;
-}
-
-function initializeDakSystemModulePanel(appWindow, moduleId) {
-  if (moduleId === "mora-commons") initializeCommonsPanel(appWindow);
-  if (moduleId === "system-tools") initializeSystemToolsPanel(appWindow);
-  if (moduleId === "red-sparrow") initRedSparrowPanel(appWindow);
-}
-
-function renderDakSystemModule(appWindow, module) {
-  if (!appWindow || !module) return;
-  const body = appWindow.querySelector(".window-body");
-  if (!body) return;
-  const moduleId = module.panel_id || module.id;
-  appWindow.dataset.activeModule = moduleId;
-  const back = '<button class="dak-system-back" type="button" data-system-home>← DAK System</button>';
-  if (module.panel_id && appDefinitions[module.panel_id]) {
-    body.innerHTML = back + panelMarkup(module.panel_id);
-    initializeDakSystemModulePanel(appWindow, module.panel_id);
-    return;
-  }
-  const url = module.repository_url
-    ? '<p><a href="' + dakSystemEscape(module.repository_url) + '" target="_blank" rel="noopener noreferrer">Открыть репозиторий ' + dakSystemEscape(module.repository || "") + ' ↗</a></p>'
-    : "";
-  body.innerHTML = back + '<div class="dak-system-detail"><span class="window-kicker">' +
-    dakSystemEscape(module.maturity || "UNCLASSIFIED") +
-    '</span><h2 class="window-heading">' + dakSystemEscape(module.name) + '</h2><p>' +
-    dakSystemEscape(module.description) + '</p><div class="system-notice warning">' +
-    dakSystemEscape(module.status_note || "Нет подтверждённого исполняемого адаптера.") +
-    '</div>' + url +
-    '<p class="window-copy">Этот модуль отображается в DAK System как интеграционная точка. Каталожная запись или ссылка не означает, что приложение собрано или установлено.</p></div>';
 }
 
 function updateClock() {
@@ -1476,7 +808,7 @@ function updateClock() {
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
   document.getElementById("hero-clock").textContent = time;
   document.getElementById("status-time").textContent = time;
-  document.getElementById("hero-date").textContent = currentLocale === "zh-Hans" ? date : date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
+  document.getElementById("hero-date").textContent = currentLocale === "zh-CN" ? date : date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
 }
 
 function showToast(message) {
@@ -1489,7 +821,7 @@ function showToast(message) {
 function updateActiveApp() {
   const windows = Array.from(windowLayer.querySelectorAll(".app-window"));
   if (windows.length === 0) {
-    activeAppLabel.textContent = translateMora("desktop", "Desktop");
+    activeAppLabel.textContent = LOCALE_TEXT[currentLocale].desktop;
   } else {
     windows.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
     const topWindow = windows[0];
@@ -1505,37 +837,17 @@ function focusWindow(appWindow) {
   updateActiveApp();
 }
 
-function openApp(requestedAppId) {
-  let appId = requestedAppId;
-  let initialModule = null;
-
-  if (CONCEPT_APP_IDS.has(requestedAppId) || LEGACY_SUITE_MODULE_IDS.has(requestedAppId)) {
-    appId = "duck-suite";
-    initialModule = requestedAppId;
-  } else if (Object.prototype.hasOwnProperty.call(SUITE_APP_ALIASES, requestedAppId)) {
-    appId = "duck-suite";
-    initialModule = SUITE_APP_ALIASES[requestedAppId];
-  }
-
+function openApp(appId) {
   const definition = appDefinitions[appId];
   if (!definition) return;
-  if (appId !== "rcc-center") {
-    recordRccBrowserUsage(appId, "window.open");
-    if (appId === "cockos" || appId === "ventusample-workbench") {
-      recordRccBrowserUsage(appId, "surface.partial");
-    }
-  }
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
-    if (initialModule && typeof appWindow.__openSuiteSection === "function") {
-      appWindow.__openSuiteSection(initialModule);
-    }
     focusWindow(appWindow);
     return;
   }
 
   appWindow = document.createElement("section");
-  appWindow.className = "app-window" + (appId === "duck-suite" ? " duck-suite-window" : "");
+  appWindow.className = "app-window";
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
@@ -1543,42 +855,15 @@ function openApp(requestedAppId) {
   appWindow.style.setProperty("--accent", definition.color);
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
-    '<header class="window-titlebar" data-cursor="move"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
+    '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
-  if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
-  if (appId === "duck-suite") {
-    const disposeSuite = mountConceptSuite(windowBody, {
-      initialModule,
-      openApp,
-      notify: showToast,
-      renderLegacyPanel: (moduleId, target) => {
-        target.innerHTML = panelMarkup(moduleId);
-      }
-    });
-    if (typeof disposeSuite === "function") {
-      appWindow.__disposeConceptPanel = disposeSuite;
-      appWindow.__openSuiteSection = (moduleId) => disposeSuite.openSection(moduleId);
-    }
-  } else {
-    windowBody.innerHTML = panelMarkup(appId);
-  }
-
-  renderExtensionEntries(appWindow);
-  if (appId === "dak-system") initializeDakSystemPanel(appWindow);
-  if (appId === "mora-commons") initializeCommonsPanel(appWindow);
-  if (appId === "sestem") initializeSystemAtlasPanel(appWindow);
-  if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
-  if (appId === "rcc-center") initializeRccBrowserCenter(appWindow);
-  if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
-  if (appId === "media-studio") initMediaStudioPanel(appWindow);
-
-  const left = Math.max(12, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
-  const top = Math.max(12, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 12);
+  const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
+  const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
   appWindow.style.left = left + "px";
   appWindow.style.top = top + "px";
   appWindow.style.transform = "none";
@@ -1589,10 +874,6 @@ function openApp(requestedAppId) {
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
-  if (typeof appWindow.__disposeConceptPanel === "function") {
-    appWindow.__disposeConceptPanel();
-    delete appWindow.__disposeConceptPanel;
-  }
   appWindow.remove();
   updateActiveApp();
 }
@@ -1637,23 +918,6 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
-  const rccRefresh = event.target.closest('[data-action="rcc-refresh"]');
-  if (rccRefresh) {
-    renderRccBrowserCenter(rccRefresh.closest(".app-window"));
-    return;
-  }
-  const rccClear = event.target.closest('[data-action="rcc-clear"]');
-  if (rccClear) {
-    try {
-      localStorage.removeItem(RCC_BROWSER_USAGE_KEY);
-      renderRccBrowserCenter(rccClear.closest(".app-window"));
-      showToast("Локальная история RCC очищена");
-    } catch {
-      showToast("Не удалось очистить локальную историю RCC");
-    }
-    return;
-  }
-
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -1661,12 +925,12 @@ document.addEventListener("click", (event) => {
     const status = owner && owner.querySelector("[data-red-sparrow-status]");
     const note = input ? input.value.slice(0, 6000) : "";
     writeLocalDocument("red-sparrow.notes", { text: note }).then((result) => {
-      if (status) status.textContent = currentLocale === "zh-Hans"
+      if (status) status.textContent = currentLocale === "zh-CN"
         ? (result.backend === "indexeddb" ? "已保存到本机 IndexedDB。" : "已保存到本机浏览器备用存储。")
         : (result.backend === "indexeddb" ? "Сохранено в локальную IndexedDB." : "Сохранено в локальном резервном хранилище браузера.");
-      showToast(currentLocale === "zh-Hans" ? "创作笔记已保存" : "Творческие заметки сохранены");
+      showToast(currentLocale === "zh-CN" ? "创作笔记已保存" : "Творческие заметки сохранены");
     }).catch(() => {
-      if (status) status.textContent = currentLocale === "zh-Hans" ? "保存失败；请复制文本。" : "Не удалось сохранить; скопируйте текст.";
+      if (status) status.textContent = currentLocale === "zh-CN" ? "保存失败；请复制文本。" : "Не удалось сохранить; скопируйте текст.";
     });
     return;
   }
@@ -1729,45 +993,8 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const systemHome = event.target.closest("[data-system-home]");
-  if (systemHome) {
-    const owner = systemHome.closest(".app-window");
-    if (owner && owner.dataset.window === "dak-system") {
-      owner.dataset.activeModule = "dak-system";
-      owner.querySelector(".window-body").innerHTML = panelMarkup("dak-system");
-      initializeDakSystemPanel(owner);
-    }
-    return;
-  }
-
-  const systemModuleButton = event.target.closest("[data-system-module]");
-  if (systemModuleButton) {
-    const owner = systemModuleButton.closest(".app-window");
-    const module = dakSystemRegistry && dakSystemRegistry.modules.find(
-      (item) => item.id === systemModuleButton.dataset.systemModule
-    );
-    if (owner && owner.dataset.window === "dak-system" && module) {
-      renderDakSystemModule(owner, module);
-    }
-    return;
-  }
-
   const opener = event.target.closest("[data-app]");
   if (opener) {
-    const owner = opener.closest(".app-window");
-    if (owner && owner.dataset.window === "dak-system") {
-      const module = dakSystemRegistry && dakSystemRegistry.modules.find(
-        (item) => item.panel_id === opener.dataset.app || item.id === opener.dataset.app
-      );
-      renderDakSystemModule(owner, module || {
-        id: opener.dataset.app,
-        name: appDefinitions[opener.dataset.app]?.name || opener.dataset.app,
-        description: appDefinitions[opener.dataset.app]?.subtitle || "Внутренний раздел DAK System.",
-        panel_id: opener.dataset.app,
-        maturity: "internal-panel"
-      });
-      return;
-    }
     openApp(opener.dataset.app);
     return;
   }
@@ -1783,13 +1010,12 @@ document.addEventListener("click", (event) => {
     const enabled = switchButton.getAttribute("aria-checked") !== "true";
     switchButton.setAttribute("aria-checked", String(enabled));
     const owner = switchButton.closest(".app-window");
-    const activeModule = owner ? (owner.dataset.activeModule || owner.dataset.window) : "";
-    if (owner && activeModule === "gloverty") {
+    if (owner && owner.dataset.window === "gloverty") {
       const active = Array.from(owner.querySelectorAll('.switch[aria-checked="true"]')).length;
       const status = owner.querySelector("[data-scene-status]");
       status.textContent = active ? "Активных сценариев: " + active + ". Реальные устройства не затрагиваются." : "Все сценарии выключены.";
     }
-    if (owner && activeModule === "unify") {
+    if (owner && owner.dataset.window === "unify") {
       const status = owner.querySelector("[data-device-status]");
       status.textContent = "Состояния демонстрационных подключений обновлены. Реальное подключение не выполняется.";
       const state = switchButton.getAttribute("aria-checked") === "true" ? "ПОДКЛЮЧЕНО" : "ОТКЛЮЧЕНО";
@@ -1839,13 +1065,6 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
-  const cursorRange = event.target.closest('[data-cursor-field="sizePx"], [data-cursor-field="animationSpeedPercent"]');
-  if (cursorRange) {
-    const key = cursorRange.dataset.cursorField;
-    const output = cursorRange.closest(".cursor-range-field")?.querySelector("[data-cursor-value]");
-    if (output) output.textContent = cursorRange.value + (key === "sizePx" ? " px" : "%");
-    return;
-  }
   const beatRange = event.target.closest("[data-beat-range]");
   if (beatRange) {
     const output = beatRange.closest(".extension-range-row").querySelector('[data-beat-value="' + beatRange.dataset.beatRange + '"]');
@@ -1949,25 +1168,6 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const cursorToggle = event.target.closest("[data-cursor-toggle]");
-  if (cursorToggle) {
-    const key = cursorToggle.dataset.cursorToggle;
-    if (!Object.hasOwn(preferences.cursor, key) || typeof preferences.cursor[key] !== "boolean") return;
-    preferences.cursor[key] = !preferences.cursor[key];
-    persistPreferences();
-    updateWorkspacePanel();
-    showToast("Профиль курсора сохранён");
-    return;
-  }
-  const resetCursor = event.target.closest('[data-action="reset-cursor-profile"]');
-  if (resetCursor) {
-    preferences.cursor = normalizePreferences({}).cursor;
-    persistPreferences();
-    updateWorkspacePanel();
-    showToast("Профиль курсора сброшен");
-    return;
-  }
-
   const setting = event.target.closest("[data-setting]");
   if (setting) {
     if (setting.dataset.setting === "focusMode") {
@@ -2025,36 +1225,8 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
-  const rccConsent = event.target.closest("[data-rcc-browser-consent]");
-  if (rccConsent) {
-    try {
-      localStorage.setItem(RCC_BROWSER_ENABLED_KEY, rccConsent.checked ? "true" : "false");
-      renderRccBrowserCenter(rccConsent.closest(".app-window"));
-      showToast(rccConsent.checked ? "Локальный сбор RCC включён" : "Локальный сбор RCC выключен");
-    } catch {
-      rccConsent.checked = false;
-      showToast("Не удалось изменить настройку локального сбора RCC");
-    }
-    return;
-  }
-
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
-  const cursorField = event.target.closest("[data-cursor-field]");
-  if (cursorField) {
-    const key = cursorField.dataset.cursorField;
-    if (!Object.hasOwn(preferences.cursor, key)) return;
-    let value = cursorField.value;
-    if (key === "sizePx" || key === "animationSpeedPercent") value = Number(value);
-    if (key === "themeId" && !CURSOR_THEMES.some(([id]) => id === value)) return;
-    if (key === "scaleMode" && !["system", "fixed"].includes(value)) return;
-    if (typeof preferences.cursor[key] === "boolean" || !Number.isFinite(key === "sizePx" || key === "animationSpeedPercent" ? value : 1)) return;
-    preferences.cursor[key] = value;
-    persistPreferences();
-    updateWorkspacePanel();
-    showToast("Профиль курсора сохранён");
-    return;
-  }
   const archiveInput = event.target.closest("[data-archive-file]");
   if (archiveInput) {
     const report = archiveInput.closest(".app-window").querySelector("[data-archive-report]");

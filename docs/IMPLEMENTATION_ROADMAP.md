@@ -58,7 +58,7 @@ A policy model, browser preference, catalogue entry, manifest, generated archive
 
 ### D2 — Physical memory and virtual address spaces
 
-**Status: Partial — reusable single-core frame allocator and owned four-level page-table bootstrap are implemented; demand paging and process address spaces remain pending.**
+**Status: Partial — early monotonic physical-frame allocator.**
 
 - Implement a physical page-frame allocator from the validated firmware memory map.
 - **Delivered in Stage 1:** freestanding 4 KiB monotonic allocation from validated USABLE regions, with a 1 MiB low-memory floor and HHDM zeroing of the first allocated frame. There is no free/reclaim path, page-table construction or heap yet.
