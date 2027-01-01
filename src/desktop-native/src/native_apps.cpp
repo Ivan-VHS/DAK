@@ -11,6 +11,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -1410,7 +1411,8 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         const QString applicationDirectory = QCoreApplication::applicationDirPath();
         const QStringList searchDirectories{
             applicationDirectory,
-            QDir(applicationDirectory).filePath(QStringLiteral("../.."))
+            QDir(applicationDirectory).filePath(QStringLiteral("../..")),
+            QDir(applicationDirectory).filePath(QStringLiteral("../../../../"))
         };
         for (const QString &directory : searchDirectories) {
             const QFileInfo candidate(QDir(directory).filePath(executableName));
