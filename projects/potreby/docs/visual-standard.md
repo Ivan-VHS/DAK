@@ -1,13 +1,13 @@
 # Potreby — визуальный и анимационный стандарт
 
-Это краткая карта визуального контракта Potreby. Полная производственная версия всех 100 правил находится в `VISUAL_STANDARD_100_EXPANDED_V2.md`, а машинный реестр — в `../visual/standard.v2.json`. Исходная нумерация 1–100 сохранена; этот файл не является заменой полного стандарта.
+Это рабочая контрольная выжимка визуального стандарта Potreby. Канонический исходный документ на 100 правил `POTREBY_CANON_v1.md` остаётся исходным нормативным материалом; этот файл не заменяет его дословную версию и не изобретает отсутствующие числовые значения.
 
 ## 1. Геометрия и пиксельная сетка
 
 - Все бойцы, арены, HUD-элементы и VFX используют согласованные пропорции, pivots и одну целую пиксельную систему координат.
 - Контуры, толщина линий, масштабы и anchors не должны случайно меняться между кадрами и масштабами камеры.
 - Анимационные перемещения и hitbox transforms детерминированы; визуальное сглаживание не меняет gameplay coordinates.
-- Различие всех пятнадцати бойцов должно читаться по силуэту, позе, крупным цветовым маркерам и движению даже без HUD; исходные жёлтая палитра Ивана и фиолетовая палитра Моры сохраняются.
+- Различие всех четырнадцати бойцов должно читаться по силуэту, позе, крупным цветовым маркерам и движению даже без HUD; исходные жёлтая палитра Ивана и фиолетовая палитра Моры сохраняются.
 
 ## 2. Палитра и контраст
 
@@ -53,27 +53,17 @@
 - Утверждённые fighter/arena данные берутся из `data/*.v1.json`, арт-индекс — из `assets/fighters/fighter-art-index.json`; roster и базовые боевые параметры синхронизируются с Reaper tables.
 - Сгенерированные строки workbook placeholder не являются финальным контентом.
 
-## 8. Runtime rendering и atlas integrity
-
-- Формат каждой atlas page объявляется явно: RGBA8 или INDEX8; все страницы одного texture-array set имеют одинаковые размеры, mip levels, alpha mode и pixel format.
-- Для INDEX8 индекс читается nearest/texel-exact и лишь затем разрешается через palette ID кадра/спрайта. Нельзя билинейно фильтровать числовые индексы как RGB: это создаёт случайные цвета на границах. Палитра для прозрачных страниц хранит premultiplied RGBA.
-- Pixel-art кадры используют nearest sampling; pixel-snap округляет только визуальную позицию anchor. Gameplay coordinates, Reaper ticks, hitboxes и camera state не подменяются округлёнными render coordinates.
-- Linear RGBA sampling использует центры крайних texels кадра; mipmapped кадры помечаются mip-safe и упаковываются с edge extrusion на каждом уровне mip chain.
-- Полная проверка atlas catalog выполняется при загрузке/смене версии. На каждом кадре разрешение asset ID, сборка instance records и stable sort выполняются по заранее проверенным таблицам без аллокаций/локов.
-- Opaque pass требует depth test/write; premultiplied translucent pass сортируется far-to-near и не пишет depth. При отсутствии depth buffer renderer обязан использовать painter-order path, не переупорядочивать прозрачные кадры ради батчинга.
-- Regression набор фиксирует frame ID, palette, pivot, UV rectangle, sampler, blend mode, layer/depth и fallback state. Проверяются linear edge bleed, mip bleed, PMA halos, indexed palette seams, fractional camera motion и missing-page streaming.
-
 ## 8. Гейты перед объявлением art-complete
 
-- Все 15 игровых бойцов имеют отдельные прозрачные SVG-атласы 4×4; каждый атлас содержит idle, punch, kick и guard по четыре кадра. Стиль стойки, направление удара, тип ноги, манера защиты и палитра различаются по персонажам. Портретный атлас остаётся отдельным ресурсом и не заменяет боевую анимацию.
-- Для базовых действий каждого бойца существует frame-by-frame sequence; текущие 16 кадров покрывают idle/punch/kick/guard. Специальные приёмы, hit-reaction, knockdown, KO, intro/victory и полный move-by-move timing atlas остаются следующими animation clips.
+- 14 библиотечных бойцов имеют зафиксированные портреты в `assets/fighters/fighters_atlas.png`; Щербатый (fighter 15) использует отдельный процедурный портрет и силуэт. Полноразмерные turnaround/silhouette sheets и полный набор основных состояний остаются отдельным гейтом.
+- Для каждого удара существует frame-by-frame sprite sequence, связанный с move data.
 - Для девяти арен есть отдельные foreground/background/parallax layers и единый lighting pass.
 - Atlas build, palette validation, animation lint, frame-data validation и visual regression проходят автоматические проверки.
 - Debug overlay показывает actual hit/hurt boxes поверх тех же кадров, что видит игрок.
 
 ## Источник
 
-Полный исходный список 100 пунктов: `apps/potreby/visual/standard.v1.ru.md`. Развёрнутая производственная редакция: `VISUAL_STANDARD_100_EXPANDED_V2.md`; машинный реестр: `../visual/standard.v2.json`. Этот краткий индекс не заменяет детальные критерии приёмки и тесты.
+Пользовательский исходный стандарт: `POTREBY_CANON_v1.md` в материалах Potreby. Полная таблица из 100 пунктов должна оставаться нормативной и импортироваться сюда без потерь при доступе к исходному файлу. Текущая выжимка фиксирует подтверждённые принципы, а не подменяет этот документ.
 
 ## 0.4.0 portrait integration
 

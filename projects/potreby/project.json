@@ -1,141 +1,101 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.1",
+  "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "DAK",
+  "product": "Duck",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
   "source_of_truth": {
-    "fighter_roster_runtime": "src/combat.c::potreby_fighter_at",
-    "fighter_roster_metadata": "data/fighters.v1.json",
+    "fighter_roster": "data/fighters.v1.json",
     "arenas": "data/arenas.v1.json",
     "reaper_public_api": "reaper/source/potreby.rpr",
     "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
     "reaper_game_data": "reaper/source/potreby_data.rpr",
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
-    "visual_standard": "docs/VISUAL_STANDARD_100_EXPANDED_V2.md",
-    "implementation_status": "docs/status.md",
-    "visual_rule_registry": "visual/standard.v2.json",
-    "visual_contract_header": "include/potreby/visual_contract.h",
-    "visual_contract_source": "src/visual_contract.c"
+    "visual_standard": "docs/visual-standard.md",
+    "implementation_status": "docs/status.md"
   },
-  "playable_roster": [
+  "roster": [
     "ivan",
-    "mora"
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max",
+    "shcherbaty"
   ],
   "stage_count": 9,
   "canonical_runtime": {
-    "language": "C17",
-    "host_language": "C++17",
+    "language": "Reaper",
+    "source_extension": ".rpr",
     "simulation_rate_hz": 60,
-    "authority": "src/combat.c",
-    "network_authority": "deterministic-local-simulation",
-    "modes": [
-      "offline-1p-vs-cpu",
-      "offline-local-2p"
-    ]
+    "network_authority": "deterministic-local-simulation"
   },
   "host_prototype": {
-    "language": "C++17",
-    "backend": "Qt 6 Widgets + HopeYouRise HYR ARGB8888 software renderer",
-    "mode": "offline 1v1 combat with optional local CPU opponent",
-    "entrypoint": "host/qt/hyr_main.cpp",
-    "build_target": "potreby_native",
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "legacy-tactical-presentation",
+    "entrypoint": "source/main.cpp",
+    "build_target": "potreby",
     "dependencies": [
-      "Qt6 Widgets",
-      "Qt6 Multimedia",
-      "dak_potreby_combat",
-      "dak_potreby_hyr_engine"
-    ],
-    "cpu_toggle": "C",
-    "smoke_test": "potreby-native-smoke",
-    "visual_contract_runtime": "dak_potreby_hyr_engine"
+      "X11",
+      "libpng"
+    ]
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
-    "game_voice_clips_only": true,
     "online_pvp_claimed": false,
-    "rollback_claimed": false,
-    "final_animation_assets_claimed": false
+    "final_sprite_assets_claimed": false
   },
   "artwork": {
-    "status": "reference-art-only",
-    "portrait_source": "Library:/Potreby/Character Art/Fighter Atlas/fighters_atlas.png",
-    "portrait_index_source": "Library:/Potreby/Character Art/Fighter Atlas/fighter-art-index.json",
+    "portrait_atlas": "assets/fighters/fighters_atlas.png",
+    "portrait_index": "assets/fighters/fighter-art-index.json",
     "portrait_count": 14,
-    "playable_fighters": 15,
-    "production_animation_atlases": 0,
-    "note": "Portrait and static-pose sources remain in the Library; they are not yet packaged as production fighter animation atlases."
+    "tile_size": [
+      64,
+      64
+    ],
+    "animation_references": [
+      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
+    ],
+    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
+    "procedural_fighter_portraits": [
+      "shcherbaty"
+    ],
+    "playable_fighters": 15
   },
   "release": {
+    "source_archive": "source-package-v0.5.0.tar.xz",
+    "art_sources": 8,
     "named_fighters": 15,
-    "arenas_in_metadata": 9,
-    "game_voice_clips": 15,
-    "online_modes": false,
-    "production_animation_atlases": 0
+    "arenas": 9,
+    "legacy_art_sources": 1,
+    "derived_portrait_crops": 14,
+    "library_artwork_fighters": 14,
+    "original_additions": 1
   },
   "animation_runtime": {
-    "contract": "hope-you-rise.presentation/v1",
-    "owner": "HopeYouRise HYR presentation runtime; Potreby owns fighter content",
-    "api_header": "include/potreby/hyr_engine.h",
-    "native_library": "dak_potreby_hyr_engine",
-    "authoritative_tick_source": "HYR 60 Hz accumulator budget; successful Potreby steps drive animation cursors",
+    "contract": "dak.game-animation-runtime/v1",
+    "owner": "DAK",
+    "api_header": "include/dak/game/animation.h",
+    "native_library": "dak_game_engine",
+    "host_adapter": "integration/potreby_dak_animation_bridge.hpp",
+    "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
     "asset_catalog_owner": "Potreby host",
-    "sampling": "nearest-neighbour ARGB8888",
-    "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
-    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and CPU Duelist are wired into the native Qt host; the 14-portrait atlas is now embedded for roster selection only; full-body animation clips and native GPU backend remain separate production gates."
-  },
-  "engine_stack": {
-    "contract": "hope-you-rise.engine/v1",
-    "runtime_owner": "HopeYouRise HYR",
-    "native_language": "C17",
-    "runtime_library": "dak_potreby_hyr_engine",
-    "combat_policy": "Potreby src/combat.c is authoritative; HYR is presentation-only",
-    "decision_adapter": "dak_potreby_combat",
-    "fixed_step_rate_hz": 60,
-    "simulation_authority": "Potreby",
-    "runtime_capabilities": [
-      "generation-checked-entity-world",
-      "Q16.16-fixed-step-accumulator",
-      "layer-masked-AABB-broadphase",
-      "canonical-world-state-hash",
-      "ARGB8888-software-fallback-renderer",
-      "nearest-neighbour-sprite-atlas-renderer",
-      "deterministic-tick-animation-clips-and-events",
-      "Aggressor-Duelist-Breaker-CPU-policy",
-      "100-rule-visual-contract-validation"
-    ],
-    "offline_only": true,
-    "network_required": false,
-    "host_integration": {
-      "host_owns": "input-devices-window-surface-presentation-and-asset-decoding",
-      "Potreby_owns": "fighter-state, combat hit-confirmation, damage, stun, rounds and replays",
-      "HYR_owns": "fixed-step-budget-entity-projection-broadphase-hash-and-presentation"
-    },
-    "release_boundaries": {
-      "GPU_backend": "not-included",
-      "authored_sprite_atlases": "portrait_atlas_packaged; full_body_animation_atlases_not_yet_authored",
-      "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
-    }
-  },
-  "managed_presentation": {
-    "language": "C#",
-    "target_framework": "net10.0",
-    "source_archive": "csharp/potreby-csharp-presentation-v1.tar.gz.b64",
-    "source_archive_sha256": "f0dfd7a366b33d1ab5f9ae3ffef223b63a57d31f219f61e76c6978e9ae7aed2b",
-    "project": "csharp/Potreby.Presentation.csproj",
-    "tests": "csharp/tests/Potreby.Presentation.Tests.csproj",
-    "role": "deterministic confirmed-impact to animation/VFX/camera/audio/haptics cue adapter",
-    "combat_authority": "C17/Reaper",
-    "event_source_status": "native confirmed-impact event export remains a host integration gate",
-    "host_sink_status": "Qt presentation sink wiring remains a host integration gate",
-    "source_texture_max_edge_px": 8192,
-    "pixel_art_sampling": "nearest",
-    "offline_only": true
+    "streaming_policy": "bounded host cache; deterministic prefetch hints",
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
   }
 }

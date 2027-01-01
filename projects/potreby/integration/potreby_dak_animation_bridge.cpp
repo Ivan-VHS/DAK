@@ -38,11 +38,6 @@ DakGameStatus DakAnimationBridge::expandRenderSprites(const DakGameAnimationPose
                                        &required_count_out);
 }
 
-DakGameStatus DakAnimationBridge::validateRenderCatalog(
-    const DakGameRenderCatalog &catalog) const noexcept {
-    return dak_game_render_catalog_validate(&catalog);
-}
-
 DakGameStatus DakAnimationBridge::prepareRenderFrame(
     const DakGameAnimationPose &pose,
     const DakGameRenderSprite &actor,

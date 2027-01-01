@@ -1,1032 +1,601 @@
 {
-  "schema": "potreby.fighter-roster.v1",
-  "version": 1,
-  "match_profile": {
-    "frame_rate_hz": 60,
-    "input_buffer_capacity": 16,
-    "input_buffer_window_frames": 12,
-    "rounds_to_win": 2,
-    "round_seconds": 99,
-    "chip_damage_can_ko": false,
-    "combo_proration_percent_per_hit": 10,
-    "minimum_combo_damage_percent": 50
-  },
-  "match_capacity": 2,
-  "selectable_roster_count": 13,
+  "schema": "potreby.fighters.v1",
+  "version": 3,
+  "roster_policy": "14-named-fighters-from-approved-artwork-plus-shcherbaty-original-character",
+  "portrait_atlas": "assets/fighters/fighters_atlas.png",
   "fighters": [
     {
+      "id": "ivan",
+      "fighter_id": 1,
+      "name": "Иван",
+      "display_name_en": "Ivan",
+      "alias": "THE YELLOW STANDARD",
+      "archetype": "counter-boxer / rhythm pressure",
+      "identity_accent": "#FFE600",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 0,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1000,
+        "punch": 68,
+        "kick": 82,
+        "speed_rating": 7,
+        "guard": 100,
+        "signature_input": "PKP",
+        "signature_name": "YELLOW LINE",
+        "signature_damage": 252,
+        "signature_priority": 8,
+        "desperation_input": "PGKPK",
+        "passive": "two-input rhythm routes gain priority; low-health five-beat comeback is unblockable"
+      },
+      "reaper_action": {
+        "archetype_id": "ivan",
+        "hp": 1000,
+        "stamina": 100,
+        "movement_speed": 8,
+        "power": 92,
+        "guard": 100,
+        "special_meter_cost": 42,
+        "special_name": "Yellow Line",
+        "special_input": 3,
+        "passive_id": "Ivan"
+      }
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "name": "Мора",
+      "display_name_en": "Mora",
+      "alias": "THE VIOLET SHIFT",
+      "archetype": "trickster / phase-shift control",
+      "identity_accent": "#B191FF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 1,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 960,
+        "punch": 62,
+        "kick": 85,
+        "speed_rating": 8,
+        "guard": 98,
+        "signature_input": "KPGK",
+        "signature_name": "MORA SHIFT",
+        "signature_damage": 268,
+        "signature_priority": 9,
+        "desperation_input": "GPKKP",
+        "passive": "signature phase shift evades selected pressure; close-range guard reflects chip damage"
+      },
+      "reaper_action": {
+        "archetype_id": "mora",
+        "hp": 960,
+        "stamina": 110,
+        "movement_speed": 9,
+        "power": 86,
+        "guard": 98,
+        "special_meter_cost": 46,
+        "special_name": "Violet Shift",
+        "special_input": 3,
+        "passive_id": "Mora"
+      }
+    },
+    {
       "id": "kurt",
-      "name": "Kurt",
       "fighter_id": 3,
-      "archetype": "Power striker",
-      "max_health": 1020,
-      "walk_speed_px_per_frame": 4,
-      "accent_argb": "FFCA8454",
-      "sprite_key": "potreby.kurt.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Курт",
+      "display_name_en": "Kurt",
+      "alias": "THE GLASS CANNON",
+      "archetype": "technical / feint specialist",
+      "identity_accent": "#5EA5E6",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 2,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 940,
+        "punch": 74,
+        "kick": 67,
+        "speed_rating": 7,
+        "guard": 92,
+        "signature_input": "PPKK",
+        "signature_name": "GLASS BREAK",
+        "signature_damage": 242,
+        "signature_priority": 8,
+        "desperation_input": "KPGPP",
+        "passive": "technical feints chain into a high-priority punish; low guard stability"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 12,
-          "damage": 70,
-          "hitstun_frames": 18,
-          "blockstun_frames": 11,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 10,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 34,
-            "height": 28
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 8,
-          "active_frames": 3,
-          "recovery_frames": 19,
-          "damage": 125,
-          "hitstun_frames": 25,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 15,
-          "hitbox": {
-            "x": 14,
-            "y": -66,
-            "width": 48,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 27,
-          "damage": 175,
-          "hitstun_frames": 32,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 20,
-          "hitbox": {
-            "x": 18,
-            "y": -70,
-            "width": 64,
-            "height": 42
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "kurt",
+        "hp": 940,
+        "stamina": 96,
+        "movement_speed": 8,
+        "power": 88,
+        "guard": 92,
+        "special_meter_cost": 48,
+        "special_name": "Glass Break",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "vita",
-      "name": "Vita",
       "fighter_id": 4,
-      "archetype": "Quick technical fighter",
-      "max_health": 950,
-      "walk_speed_px_per_frame": 5,
-      "accent_argb": "FF4C8ED8",
-      "sprite_key": "potreby.vita.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Вита",
+      "display_name_en": "Vita",
+      "alias": "THE BLUE GUARD",
+      "archetype": "armored / counter defender",
+      "identity_accent": "#50AAFF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 3,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 980,
+        "punch": 66,
+        "kick": 78,
+        "speed_rating": 8,
+        "guard": 95,
+        "signature_input": "KKPG",
+        "signature_name": "BLUE SENTINEL",
+        "signature_damage": 250,
+        "signature_priority": 8,
+        "desperation_input": "GPGKP",
+        "passive": "stable guard reduces incoming pressure; slower recovery after a heavy strike"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 3,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 56,
-          "hitstun_frames": 16,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 7,
-          "hitbox": {
-            "x": 10,
-            "y": -60,
-            "width": 32,
-            "height": 26
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 100,
-          "hitstun_frames": 22,
-          "blockstun_frames": 13,
-          "hitstop_frames": 5,
-          "chip_percent": 9,
-          "pushback_px": 12,
-          "hitbox": {
-            "x": 12,
-            "y": -65,
-            "width": 46,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 26,
-          "damage": 155,
-          "hitstun_frames": 28,
-          "blockstun_frames": 17,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -70,
-            "width": 60,
-            "height": 42
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "vita",
+        "hp": 980,
+        "stamina": 108,
+        "movement_speed": 8,
+        "power": 89,
+        "guard": 95,
+        "special_meter_cost": 45,
+        "special_name": "Blue Sentinel",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "r01",
-      "name": "R-01",
       "fighter_id": 5,
-      "archetype": "Armored machine",
-      "max_health": 1100,
-      "walk_speed_px_per_frame": 2,
-      "accent_argb": "FF9AA8B0",
-      "sprite_key": "potreby.r01.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Р-01",
+      "display_name_en": "R-01",
+      "alias": "THE IRON PROTOCOL",
+      "archetype": "heavy / mechanical zoner",
+      "identity_accent": "#FFE04A",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 4,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 1080,
+        "punch": 78,
+        "kick": 70,
+        "speed_rating": 4,
+        "guard": 110,
+        "signature_input": "PGGKP",
+        "signature_name": "IRON PULSE",
+        "signature_damage": 278,
+        "signature_priority": 9,
+        "desperation_input": "KGPKG",
+        "passive": "high guard and heavy impact; slow movement and costly evasions"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 5,
-          "active_frames": 2,
-          "recovery_frames": 14,
-          "damage": 68,
-          "hitstun_frames": 18,
-          "blockstun_frames": 11,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 10,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 34,
-            "height": 28
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 10,
-          "active_frames": 3,
-          "recovery_frames": 24,
-          "damage": 138,
-          "hitstun_frames": 26,
-          "blockstun_frames": 15,
-          "hitstop_frames": 6,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -68,
-            "width": 52,
-            "height": 38
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 15,
-          "active_frames": 4,
-          "recovery_frames": 31,
-          "damage": 188,
-          "hitstun_frames": 35,
-          "blockstun_frames": 20,
-          "hitstop_frames": 8,
-          "chip_percent": 10,
-          "pushback_px": 26,
-          "hitbox": {
-            "x": 20,
-            "y": -72,
-            "width": 68,
-            "height": 46
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "r01",
+        "hp": 1080,
+        "stamina": 120,
+        "movement_speed": 4,
+        "power": 98,
+        "guard": 110,
+        "special_meter_cost": 56,
+        "special_name": "Iron Pulse",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "blop",
-      "name": "Blop",
       "fighter_id": 6,
-      "archetype": "Heavyweight brawler",
-      "max_health": 1150,
-      "walk_speed_px_per_frame": 3,
-      "accent_argb": "FFD29A38",
-      "sprite_key": "potreby.blop.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Блоп",
+      "display_name_en": "Blop",
+      "alias": "THE GOLDEN GRIN",
+      "archetype": "power / brawler grappler",
+      "identity_accent": "#FFB540",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 5,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 1030,
+        "punch": 75,
+        "kick": 72,
+        "speed_rating": 5,
+        "guard": 102,
+        "signature_input": "KKK",
+        "signature_name": "GOLD RUSH",
+        "signature_damage": 260,
+        "signature_priority": 8,
+        "desperation_input": "PKKGP",
+        "passive": "heavy contact gets bonus knockback; vulnerable to evasive control"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 5,
-          "active_frames": 2,
-          "recovery_frames": 14,
-          "damage": 72,
-          "hitstun_frames": 18,
-          "blockstun_frames": 11,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 10,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 36,
-            "height": 30
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 10,
-          "active_frames": 3,
-          "recovery_frames": 23,
-          "damage": 132,
-          "hitstun_frames": 27,
-          "blockstun_frames": 15,
-          "hitstop_frames": 6,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -68,
-            "width": 52,
-            "height": 38
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 16,
-          "active_frames": 4,
-          "recovery_frames": 32,
-          "damage": 195,
-          "hitstun_frames": 36,
-          "blockstun_frames": 21,
-          "hitstop_frames": 8,
-          "chip_percent": 10,
-          "pushback_px": 26,
-          "hitbox": {
-            "x": 20,
-            "y": -72,
-            "width": 68,
-            "height": 46
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "blop",
+        "hp": 1030,
+        "stamina": 112,
+        "movement_speed": 5,
+        "power": 95,
+        "guard": 102,
+        "special_meter_cost": 50,
+        "special_name": "Gold Rush",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "shadow",
-      "name": "Shadow",
       "fighter_id": 7,
-      "archetype": "Shadow rushdown",
-      "max_health": 920,
-      "walk_speed_px_per_frame": 7,
-      "accent_argb": "FF6F5A8E",
-      "sprite_key": "potreby.shadow.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Тень",
+      "display_name_en": "Shadow",
+      "alias": "THE BLACK VEIL",
+      "archetype": "evasive / ambush specialist",
+      "identity_accent": "#B191FF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 6,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 930,
+        "punch": 70,
+        "kick": 83,
+        "speed_rating": 8,
+        "guard": 86,
+        "signature_input": "GGPK",
+        "signature_name": "VOID STEP",
+        "signature_damage": 246,
+        "signature_priority": 9,
+        "desperation_input": "KPPGK",
+        "passive": "guard-to-strike transitions gain priority; low health and low guard"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 3,
-          "active_frames": 2,
-          "recovery_frames": 10,
-          "damage": 62,
-          "hitstun_frames": 16,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 7,
-          "hitbox": {
-            "x": 10,
-            "y": -60,
-            "width": 32,
-            "height": 26
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 18,
-          "damage": 105,
-          "hitstun_frames": 22,
-          "blockstun_frames": 13,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 12,
-          "hitbox": {
-            "x": 12,
-            "y": -65,
-            "width": 46,
-            "height": 32
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 11,
-          "active_frames": 4,
-          "recovery_frames": 26,
-          "damage": 165,
-          "hitstun_frames": 29,
-          "blockstun_frames": 17,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -70,
-            "width": 60,
-            "height": 40
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "shadow",
+        "hp": 930,
+        "stamina": 90,
+        "movement_speed": 10,
+        "power": 90,
+        "guard": 86,
+        "special_meter_cost": 52,
+        "special_name": "Void Step",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "skech",
-      "name": "Skech",
       "fighter_id": 8,
-      "archetype": "Counter tactician",
-      "max_health": 940,
-      "walk_speed_px_per_frame": 6,
-      "accent_argb": "FF64738D",
-      "sprite_key": "potreby.skech.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Скеч",
+      "display_name_en": "Skech",
+      "alias": "THE NIGHT SKETCH",
+      "archetype": "trick / range disruption",
+      "identity_accent": "#D2DCF8",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 7,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 1010,
+        "punch": 80,
+        "kick": 62,
+        "speed_rating": 5,
+        "guard": 108,
+        "signature_input": "GPK",
+        "signature_name": "INK TRAP",
+        "signature_damage": 244,
+        "signature_priority": 8,
+        "desperation_input": "PKPGG",
+        "passive": "short-range trap interrupts predictable pressure; weak chase speed"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 64,
-          "hitstun_frames": 17,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 8,
-          "hitbox": {
-            "x": 11,
-            "y": -61,
-            "width": 33,
-            "height": 27
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 8,
-          "active_frames": 3,
-          "recovery_frames": 19,
-          "damage": 112,
-          "hitstun_frames": 23,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 13,
-          "hitbox": {
-            "x": 13,
-            "y": -66,
-            "width": 47,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 27,
-          "damage": 170,
-          "hitstun_frames": 31,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 20,
-          "hitbox": {
-            "x": 17,
-            "y": -70,
-            "width": 62,
-            "height": 42
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "skech",
+        "hp": 1010,
+        "stamina": 105,
+        "movement_speed": 5,
+        "power": 88,
+        "guard": 108,
+        "special_meter_cost": 49,
+        "special_name": "Ink Trap",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "vera",
-      "name": "Vera",
       "fighter_id": 9,
-      "archetype": "Precision counter fighter",
-      "max_health": 980,
-      "walk_speed_px_per_frame": 5,
-      "accent_argb": "FFC18A68",
-      "sprite_key": "potreby.vera.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Вера",
+      "display_name_en": "Vera",
+      "alias": "THE CLEAN ANSWER",
+      "archetype": "counter / just-guard expert",
+      "identity_accent": "#FFD34B",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 8,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 970,
+        "punch": 73,
+        "kick": 79,
+        "speed_rating": 7,
+        "guard": 105,
+        "signature_input": "PKGK",
+        "signature_name": "CLEAN ANSWER",
+        "signature_damage": 258,
+        "signature_priority": 9,
+        "desperation_input": "GPKPG",
+        "passive": "perfect guard opens a stronger counter window; rewards timing"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 68,
-          "hitstun_frames": 17,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 8,
-          "hitbox": {
-            "x": 11,
-            "y": -61,
-            "width": 33,
-            "height": 27
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 110,
-          "hitstun_frames": 23,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 13,
-          "hitbox": {
-            "x": 13,
-            "y": -66,
-            "width": 47,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 13,
-          "active_frames": 4,
-          "recovery_frames": 27,
-          "damage": 165,
-          "hitstun_frames": 30,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 19,
-          "hitbox": {
-            "x": 17,
-            "y": -70,
-            "width": 61,
-            "height": 42
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "vera",
+        "hp": 970,
+        "stamina": 105,
+        "movement_speed": 8,
+        "power": 91,
+        "guard": 105,
+        "special_meter_cost": 45,
+        "special_name": "Clean Answer",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "leya",
-      "name": "Leya",
       "fighter_id": 10,
-      "archetype": "Tempo rushdown",
-      "max_health": 930,
-      "walk_speed_px_per_frame": 8,
-      "accent_argb": "FFB18A62",
-      "sprite_key": "potreby.leya.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Лея",
+      "display_name_en": "Leia",
+      "alias": "THE SIDEWIND",
+      "archetype": "agile / angle-breaker",
+      "identity_accent": "#DCC288",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 9,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 945,
+        "punch": 60,
+        "kick": 82,
+        "speed_rating": 9,
+        "guard": 88,
+        "signature_input": "KPK",
+        "signature_name": "SIDEWIND",
+        "signature_damage": 236,
+        "signature_priority": 8,
+        "desperation_input": "PGKKP",
+        "passive": "high movement speed and evasive low kick routes; weaker raw power"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 3,
-          "active_frames": 2,
-          "recovery_frames": 12,
-          "damage": 58,
-          "hitstun_frames": 16,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 7,
-          "hitbox": {
-            "x": 10,
-            "y": -60,
-            "width": 32,
-            "height": 26
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 100,
-          "hitstun_frames": 21,
-          "blockstun_frames": 13,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 11,
-          "hitbox": {
-            "x": 12,
-            "y": -65,
-            "width": 44,
-            "height": 32
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 28,
-          "damage": 158,
-          "hitstun_frames": 29,
-          "blockstun_frames": 17,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -70,
-            "width": 58,
-            "height": 40
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "leya",
+        "hp": 945,
+        "stamina": 108,
+        "movement_speed": 10,
+        "power": 82,
+        "guard": 88,
+        "special_meter_cost": 50,
+        "special_name": "Sidewind",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "marta",
-      "name": "Marta",
       "fighter_id": 11,
-      "archetype": "Zone-control specialist",
-      "max_health": 960,
-      "walk_speed_px_per_frame": 5,
-      "accent_argb": "FFCC4F4F",
-      "sprite_key": "potreby.marta.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Марта",
+      "display_name_en": "Marta",
+      "alias": "THE RED CIRCUIT",
+      "archetype": "pressure / combo technician",
+      "identity_accent": "#F5814F",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 10,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 950,
+        "punch": 78,
+        "kick": 68,
+        "speed_rating": 7,
+        "guard": 92,
+        "signature_input": "PKKG",
+        "signature_name": "RED CIRCUIT",
+        "signature_damage": 254,
+        "signature_priority": 8,
+        "desperation_input": "GPPKG",
+        "passive": "multi-hit pressure builds meter faster; weaker guard against heavy attacks"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 64,
-          "hitstun_frames": 17,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 8,
-          "hitbox": {
-            "x": 11,
-            "y": -61,
-            "width": 33,
-            "height": 27
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 8,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 108,
-          "hitstun_frames": 23,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 13,
-          "hitbox": {
-            "x": 13,
-            "y": -66,
-            "width": 47,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 13,
-          "active_frames": 4,
-          "recovery_frames": 28,
-          "damage": 170,
-          "hitstun_frames": 31,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 20,
-          "hitbox": {
-            "x": 17,
-            "y": -70,
-            "width": 62,
-            "height": 42
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "marta",
+        "hp": 950,
+        "stamina": 100,
+        "movement_speed": 8,
+        "power": 93,
+        "guard": 92,
+        "special_meter_cost": 44,
+        "special_name": "Red Circuit",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "nika",
-      "name": "Nika",
       "fighter_id": 12,
-      "archetype": "Evasive striker",
-      "max_health": 920,
-      "walk_speed_px_per_frame": 8,
-      "accent_argb": "FF836B9B",
-      "sprite_key": "potreby.nika.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Ника",
+      "display_name_en": "Nika",
+      "alias": "THE SILENT EDGE",
+      "archetype": "mid-range / whiff punisher",
+      "identity_accent": "#BBB4CD",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 11,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 980,
+        "punch": 71,
+        "kick": 84,
+        "speed_rating": 8,
+        "guard": 94,
+        "signature_input": "KGP",
+        "signature_name": "SILENT EDGE",
+        "signature_damage": 250,
+        "signature_priority": 9,
+        "desperation_input": "PKGKP",
+        "passive": "longer counter range after a clean sidestep; standard guard"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 3,
-          "active_frames": 2,
-          "recovery_frames": 12,
-          "damage": 66,
-          "hitstun_frames": 16,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 7,
-          "hitbox": {
-            "x": 10,
-            "y": -60,
-            "width": 32,
-            "height": 26
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 105,
-          "hitstun_frames": 22,
-          "blockstun_frames": 13,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 12,
-          "hitbox": {
-            "x": 12,
-            "y": -65,
-            "width": 45,
-            "height": 33
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 28,
-          "damage": 160,
-          "hitstun_frames": 29,
-          "blockstun_frames": 17,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 18,
-          "hitbox": {
-            "x": 16,
-            "y": -70,
-            "width": 60,
-            "height": 41
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "nika",
+        "hp": 980,
+        "stamina": 105,
+        "movement_speed": 9,
+        "power": 90,
+        "guard": 94,
+        "special_meter_cost": 46,
+        "special_name": "Silent Edge",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "boris",
-      "name": "Boris",
       "fighter_id": 13,
-      "archetype": "Heavy tank",
-      "max_health": 1200,
-      "walk_speed_px_per_frame": 2,
-      "accent_argb": "FF9F9486",
-      "sprite_key": "potreby.boris.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Борис",
+      "display_name_en": "Boris",
+      "alias": "THE LAST SIP",
+      "archetype": "heavy / endurance bruiser",
+      "identity_accent": "#FFE600",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 12,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 1080,
+        "punch": 82,
+        "kick": 66,
+        "speed_rating": 4,
+        "guard": 108,
+        "signature_input": "PPGK",
+        "signature_name": "LAST SIP",
+        "signature_damage": 270,
+        "signature_priority": 8,
+        "desperation_input": "GKKPG",
+        "passive": "high endurance and strong punish damage; slow startup and movement"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 5,
-          "active_frames": 2,
-          "recovery_frames": 14,
-          "damage": 76,
-          "hitstun_frames": 19,
-          "blockstun_frames": 11,
-          "hitstop_frames": 4,
-          "chip_percent": 10,
-          "pushback_px": 11,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 36,
-            "height": 30
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 10,
-          "active_frames": 3,
-          "recovery_frames": 24,
-          "damage": 142,
-          "hitstun_frames": 28,
-          "blockstun_frames": 16,
-          "hitstop_frames": 6,
-          "chip_percent": 10,
-          "pushback_px": 19,
-          "hitbox": {
-            "x": 16,
-            "y": -68,
-            "width": 54,
-            "height": 40
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 16,
-          "active_frames": 4,
-          "recovery_frames": 33,
-          "damage": 205,
-          "hitstun_frames": 38,
-          "blockstun_frames": 22,
-          "hitstop_frames": 8,
-          "chip_percent": 10,
-          "pushback_px": 28,
-          "hitbox": {
-            "x": 20,
-            "y": -74,
-            "width": 70,
-            "height": 48
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "boris",
+        "hp": 1080,
+        "stamina": 120,
+        "movement_speed": 5,
+        "power": 100,
+        "guard": 108,
+        "special_meter_cost": 54,
+        "special_name": "Last Sip",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "max",
-      "name": "Max",
       "fighter_id": 14,
-      "archetype": "Showman brawler",
-      "max_health": 1000,
-      "walk_speed_px_per_frame": 6,
-      "accent_argb": "FFD65B9C",
-      "sprite_key": "potreby.max.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Макс",
+      "display_name_en": "Max",
+      "alias": "THE PINK MIRAGE",
+      "archetype": "rushdown / stylish mix-up",
+      "identity_accent": "#F450BC",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 13,
+        "cell": 64
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 930,
+        "punch": 76,
+        "kick": 78,
+        "speed_rating": 9,
+        "guard": 88,
+        "signature_input": "KKPGK",
+        "signature_name": "PINK MIRAGE",
+        "signature_damage": 265,
+        "signature_priority": 9,
+        "desperation_input": "PPPKG",
+        "passive": "fast mix-ups and stronger chase; vulnerable when blocked"
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 70,
-          "hitstun_frames": 17,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 8,
-          "hitbox": {
-            "x": 11,
-            "y": -61,
-            "width": 34,
-            "height": 28
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 19,
-          "damage": 118,
-          "hitstun_frames": 24,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 14,
-          "hitbox": {
-            "x": 13,
-            "y": -66,
-            "width": 48,
-            "height": 35
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 13,
-          "active_frames": 4,
-          "recovery_frames": 28,
-          "damage": 180,
-          "hitstun_frames": 33,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 22,
-          "hitbox": {
-            "x": 18,
-            "y": -71,
-            "width": 64,
-            "height": 43
-          }
-        }
-      ]
+      "reaper_action": {
+        "archetype_id": "max",
+        "hp": 930,
+        "stamina": 95,
+        "movement_speed": 10,
+        "power": 94,
+        "guard": 88,
+        "special_meter_cost": 47,
+        "special_name": "Pink Mirage",
+        "special_input": 3,
+        "passive_id": "None"
+      }
     },
     {
       "id": "shcherbaty",
-      "name": "Shcherbaty",
       "fighter_id": 15,
-      "archetype": "Wild pressure fighter",
-      "max_health": 1050,
-      "walk_speed_px_per_frame": 4,
-      "accent_argb": "FFBC6A3A",
-      "sprite_key": "potreby.shcherbaty.body",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
+      "name": "Щербатый",
+      "display_name_en": "Shcherbaty",
+      "alias": "GAPJACK / THE MISSING TOOTH",
+      "archetype": "counter thief / setup trap",
+      "identity_accent": "#DA8E3D",
+      "portrait": {
+        "type": "procedural",
+        "key": "shcherbaty-amber-tooth",
+        "note": "The library atlas is deliberately 14 portraits; this original character uses a runtime-drawn portrait."
       },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
+      "native_tactical": {
+        "hp": 980,
+        "punch": 70,
+        "kick": 78,
+        "speed_rating": 8,
+        "guard": 94,
+        "signature_input": "KPGPK",
+        "signature_name": "LOST FRUIT",
+        "signature_damage": 286,
+        "signature_priority": 9,
+        "desperation_input": "GPKPG",
+        "passive": "Row Ledger: repeated opponent action in adjacent cells burns their next action cell; Pickpocket Guard: close block reflects 12 damage."
       },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 5,
-          "active_frames": 2,
-          "recovery_frames": 12,
-          "damage": 72,
-          "hitstun_frames": 18,
-          "blockstun_frames": 11,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 9,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 35,
-            "height": 29
-          }
+      "reaper_action": {
+        "archetype_id": "shcherbaty",
+        "hp": 980,
+        "stamina": 104,
+        "movement_speed": 8,
+        "power": 88,
+        "guard": 94,
+        "special_meter_cost": 48,
+        "special_name": "Плод упущения",
+        "special_input": 3,
+        "passive_id": "Shcherbaty"
+      },
+      "combat": {
+        "row_ledger": "If the opponent repeats the same attack in adjacent tactical cells, their next cell is replaced by a lost initiative beat. The already-started action is not cancelled.",
+        "pickpocket_guard": {
+          "range": 270,
+          "reflected_damage": 12
         },
-        {
-          "kind": "heavy",
-          "startup_frames": 9,
-          "active_frames": 3,
-          "recovery_frames": 22,
-          "damage": 128,
-          "hitstun_frames": 26,
-          "blockstun_frames": 15,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 16,
-          "hitbox": {
-            "x": 15,
-            "y": -67,
-            "width": 50,
-            "height": 36
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 14,
-          "active_frames": 4,
-          "recovery_frames": 30,
-          "damage": 190,
-          "hitstun_frames": 35,
-          "blockstun_frames": 20,
-          "hitstop_frames": 8,
-          "chip_percent": 10,
-          "pushback_px": 24,
-          "hitbox": {
-            "x": 19,
-            "y": -72,
-            "width": 66,
-            "height": 45
-          }
-        }
-      ]
+        "signature_effect": "guard break; +12% damage; steals up to 8 Reaper meter on hit"
+      }
     }
   ]
 }

@@ -28,11 +28,6 @@ typedef enum DakGameRenderSampler {
     DAK_RENDER_LINEAR_MIPMAP = 2
 } DakGameRenderSampler;
 
-typedef enum DakGameRenderPixelFormat {
-    DAK_RENDER_PIXEL_RGBA8 = 0,
-    DAK_RENDER_PIXEL_INDEX8 = 1
-} DakGameRenderPixelFormat;
-
 typedef enum DakGameRenderAlpha {
     DAK_RENDER_ALPHA_OPAQUE = 0,
     DAK_RENDER_ALPHA_PREMULTIPLIED = 1
@@ -60,7 +55,6 @@ typedef struct DakGameRenderPage {
     uint32_t height;
     uint16_t mip_levels;
     uint16_t alpha_mode;
-    uint16_t pixel_format;
     uint32_t resident;
 } DakGameRenderPage;
 
@@ -85,77 +79,6 @@ typedef struct DakGameRenderCatalog {
     size_t page_count;
     uint64_t fallback_asset_id;
 } DakGameRenderCatalog;
-
-/* Flattened, immutable time-based animation data suitable for GPU upload. */
-#define DAK_GAME_RENDER_MAX_RATE_Q16 UINT32_C(1048576)
-
-typedef struct DakGameRenderTimelineClip {
-    uint64_t clip_id;
-    uint64_t total_duration_ticks;
-    uint64_t cycle_duration_ticks;
-    uint32_t loop_mode;
-    uint32_t first_frame;
-    uint32_t frame_count;
-    uint32_t first_part;
-    uint32_t part_count;
-    uint32_t first_entry;
-    uint32_t entry_count;
-} DakGameRenderTimelineClip;
-
-typedef struct DakGameRenderTimelineFrame {
-    uint64_t asset_id;
-    uint32_t first_part;
-    uint32_t part_count;
-    uint32_t duration_ticks;
-    uint32_t palette_id;
-    int32_t support_x_q16;
-    int32_t support_y_q16;
-    int32_t draw_offset_x_q16;
-    int32_t draw_offset_y_q16;
-    int32_t layer;
-    uint16_t phase;
-    uint16_t flags;
-} DakGameRenderTimelineFrame;
-
-typedef struct DakGameRenderTimelineEntry {
-    uint64_t start_tick;
-    uint32_t frame_index;
-    uint32_t reserved;
-} DakGameRenderTimelineEntry;
-
-typedef struct DakGameRenderTimelineCatalog {
-    const DakGameRenderTimelineClip *clips;
-    size_t clip_count;
-    const DakGameRenderTimelineFrame *frames;
-    size_t frame_count;
-    const DakGameAnimationPart *parts;
-    size_t part_count;
-    const DakGameRenderTimelineEntry *entries;
-    size_t entry_count;
-} DakGameRenderTimelineCatalog;
-
-typedef struct DakGameRenderTimelineTrack {
-    uint32_t clip_index;
-    uint32_t reserved;
-    uint64_t start_time_q16; /* same monotonic simulation-time domain as current_time_q16 */
-    uint64_t local_time_offset_q16; /* accumulated local time at this anchor; lets tracks pause/rebase */
-    uint32_t playback_rate_q16;
-    uint32_t world_time_scale_q16; /* zero pauses this presentation track */
-} DakGameRenderTimelineTrack;
-
-typedef struct DakGameRenderTimelineResolved {
-    uint32_t frame_index; /* global index in DakGameRenderTimelineCatalog.frames */
-    uint32_t completed;
-    uint64_t local_time_q16;
-} DakGameRenderTimelineResolved;
-
-typedef struct DakGameRenderTimelineBuildReport {
-    uint32_t struct_size;
-    size_t required_clips;
-    size_t required_frames;
-    size_t required_parts;
-    size_t required_entries;
-} DakGameRenderTimelineBuildReport;
 
 typedef struct DakGameRenderSprite {
     uint64_t asset_id;
@@ -275,40 +198,6 @@ DakGameStatus dak_game_render_expand_pose(
 );
 
 DakGameStatus dak_game_render_catalog_validate(const DakGameRenderCatalog *catalog);
-
-DakGameStatus dak_game_render_timeline_build(
-    const DakGameAnimationClip *clips,
-    size_t clip_count,
-    DakGameRenderTimelineClip *timeline_clips,
-    size_t clip_capacity,
-    DakGameRenderTimelineFrame *timeline_frames,
-    size_t frame_capacity,
-    DakGameAnimationPart *timeline_parts,
-    size_t part_capacity,
-    DakGameRenderTimelineEntry *timeline_entries,
-    size_t entry_capacity,
-    DakGameRenderTimelineBuildReport *report_out
-);
-
-DakGameStatus dak_game_render_timeline_catalog_validate(
-    const DakGameRenderTimelineCatalog *catalog
-);
-
-DakGameStatus dak_game_render_timeline_resolve(
-    const DakGameRenderTimelineCatalog *catalog,
-    const DakGameRenderTimelineTrack *track,
-    uint64_t current_time_q16,
-    DakGameRenderTimelineResolved *resolved_out
-);
-
-DakGameStatus dak_game_render_expand_timeline_frame(
-    const DakGameRenderTimelineCatalog *catalog,
-    uint32_t frame_index,
-    const DakGameRenderSprite *actor,
-    DakGameRenderSprite *output,
-    size_t output_capacity,
-    size_t *required_count_out
-);
 
 /*
  * Builds sorted GPU instance data without allocation or locks. Sort, scratch,

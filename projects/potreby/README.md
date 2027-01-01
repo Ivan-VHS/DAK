@@ -1,78 +1,54 @@
-# Potreby
+# Potreby — файтинг Duck 0.5.0
 
-**Potreby is the local-versus fighting game for Duck, integrated into Ivan-VHS/DAK.** The canonical project path is `projects/potreby/`. The current combat runtime admits **Ivan** and **Mora**; the visual roster now contains seven identities, with five new concept-only slots pending deterministic combat data.
+Ростер открыт: **15 играбельных бойцов** — 14 именованных персонажей из библиотеки `/Potreby/Character Art` и сохранённый оригинальный боец Щербатый/GAPJACK. Все доступны в Character Select, Arcade, Training и Gallery. Девять арен и прежние механики Ивана и Моры сохранены.
 
-## Implementation stack
+## Что изменено
 
-| Layer | Language / tool | Responsibility |
-|---|---|---|
-| Deterministic combat core | C17 | Fixed 60 Hz simulation, Q16.16 positions, bounded move tables, hit detection, blocking and state digest |
-| Host renderer | C++17 / Qt 6 Widgets | Pixel-grid presentation, keyboard input, HUD and local-versus window |
-| Gameplay contract | Reaper `.rpr` | Human-authored numeric match rules and versioned contract |
-| Fighter content | JSON | Fighter stats, moves, hitboxes and palette data outside the C/C++ source |
-| Build and tests | CMake / CTest, Bash and PowerShell-compatible CMake commands | Native build and deterministic regression tests |
+- Слоты выбора и галерея перестроены в сетку 5×3, вертикальная навигация и карточки соответствуют пятнадцати бойцам.
+- ID 1–14 и 14 библиотечных портретов сохранены без перенумерации; Щербатый добавлен как ID 15 с отдельной процедурной графикой.
+- Щербатый: Row Ledger крадёт следующую ячейку за повтор атаки в соседних ячейках; Pickpocket Guard отражает 12 урона на дистанции до 270; Lost Fruit (`KPGPK`) пробивает защиту и усиливает урон на 12%.
+- В Reaper добавлены его профиль, стоимость суперприёма 48 meter, guard-break и кража до 8 meter при попадании.
+- Native host использует PCG32 с фиксированным seed; seed попадает в запись матча.
+- Валидация ростера, native self-test и Reaper acceptance tests расширены до 15 бойцов.
 
-Python is not a Potreby dependency. No Python scripts, runtime, asset packer or tests are added under this project.
+## Единый animation runtime
 
-The Reaper file records the numeric match contract. The current Reaper compiler still has a limited native lowering surface; Potreby therefore does not invoke the Python reference runtime or claim that this `.rpr` file is compiled into the game binary. The tested C17 combat core is the executable runtime contract for this increment.
+Potreby использует общий animation ABI DAK вместо собственного фиксированного списка клипов. C17-модуль описывает одноразовое, циклическое и ping-pong воспроизведение, независимые palette IDs, фазы удара, опорную точку стоп, визуальные offsets, root motion и составные кадры из нескольких asset IDs.
 
-## Current vertical slice
+Каталог кадров и кэш остаются во владении игрового хоста: движок не ограничивает число клипов статической таблицей и не загружает весь архив в RAM. Предсказатель prefetch возвращает IDs следующих кадров в ограниченный буфер; асинхронная загрузка, eviction и GPU upload выполняет host asset service.
 
-- The executable combat baseline still admits `ivan` and `mora` in canonical player order. The seven-entry visual roster is documented in `data/roster.v1.json`; its five new concepts are not yet admitted by the C17 runtime.
-- The simulation advances one fixed tick per call at 60 Hz.
-- Simulation state uses signed Q16.16 integers; no floating-point arithmetic or dynamic allocation occurs in the combat hot path.
-- Move timing, damage, hurtbox dimensions and hitbox geometry are loaded from fighter JSON by the Qt host, not hard-coded in the combat core.
-- Inputs support left, right, attack and block. A completed hit is registered once per move.
-- Simultaneous hit checks are resolved before damage is applied, so player iteration order does not silently suppress a trade.
-- A stable FNV-1a state digest is available for replay and determinism checks.
-- The game is local/offline. No networking, rollback transport, mod execution, audio subsystem or kernel privilege is claimed.
+Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
 
-## Controls
-
-| Player | Move | Attack | Block |
-|---|---|---|---|
-| Ivan | A / D | F | G |
-| Mora | Left / Right | K | Down |
-
-Press **R** to reset the match. The host renderer polls at a short interval but advances simulation only in whole 60 Hz ticks; rendering cadence never changes combat time.
-
-## Data layout
-
-```text
-projects/potreby/
-├── CMakeLists.txt
-├── README.md
-├── include/potreby/combat.h
-├── src/combat.c
-├── tests/test_combat.c
-├── host/qt/main.cpp
-├── data/roster.v1.json
-├── data/creature-identities.v1.json
-├── assets/fighters/ (seven nonhuman vector sources)
-├── assets/lineup.v1.svg
-├── data/fighters/
-│   ├── ivan/{fighter,moves,hitboxes,palette}.json
-│   └── mora/{fighter,moves,hitboxes,palette}.json
-├── reaper/round_contract.rpr
-└── integration/app.manifest.json
+Сборка и проверки общего runtime:
+```sh
+cmake -S . -B build/game -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests --parallel
+ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
 ```
 
-## Build and verify
+В renderer-контуре добавлен backend-neutral API `dak/game/render.h`: оно раскрывает animation pose в draw records, разрешает atlas frame/page IDs, готовит GPU instance records, сохраняет layer order, группирует texture-array layers в batches, выбирает nearest для pixel art и PMA для прозрачных кадров, а при отсутствии резидентной страницы использует fallback asset. Полный каталог проверяется при загрузке/смене версии, а не в каждом кадре; runtime буферы принадлежат host и не требуют аллокаций в frame loop.
 
-From the DAK repository root:
+C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
+
+## Editable source tree
+
+The v0.5.0 release bundle remains the checksum-verified source snapshot. The Potreby validation workflow now expands that exact archive into `unpacked-source-v0.5.0/` after package validation, so the native game implementation can be reviewed and maintained as ordinary files. The expanded tree is a faithful snapshot of v0.5.0, not a claim that the remaining renderer, artwork, rollback or online-play gates are complete.
+
+## Сборка
+
+Архив хранится в Git как текстовый Base64-файл, а CI декодирует его перед сборкой. Локальная распаковка:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build --target potreby_combat_tests --parallel
-ctest --test-dir build --output-on-failure -R potreby
-# Optional host window and Mora launcher (requires Qt 6 Widgets):
-cmake --build build --target potreby_native dak_mora_native --parallel
+base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > projects/potreby/source-package-v0.5.0.tar.xz
+tar -xJf projects/potreby/source-package-v0.5.0.tar.xz -C projects/potreby
+cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel 2
+ctest --test-dir build/potreby --output-on-failure
+projects/potreby/release/bin/potreby --self-test
 ```
 
-The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found. The first host renderer uses geometric pixel-grid stand-ins; importing final fighter sprite sheets, frame animation, arena art and golden-frame visual regression is a separate asset pass. The build uses DAK's Qt 6 / C++17 toolchain; no Python interpreter, package or test runner is added to Potreby.
+Зависимости: CMake 3.20+, C++20, X11 и libpng development headers.
 
-## Integration boundary
+## Честные границы
 
-Mora registers Potreby in its application catalogue. In the native Qt host shell, opening the Potreby entry requires a user confirmation and launches the build-tree executable through `QProcess` without a command shell. The standalone Duck app manifest is included for packaging work.
-
-This is a host-native user-space application. It is not a kernel process, privileged service or claim that the Duck kernel already provides a complete desktop runtime. Installation into a protected system-app directory, signed `.pak` updates and atomic OS deployment remain separate release gates.
+Reaper combat simulation использует логический тик 60 Hz. Нативный X11 host остаётся отдельным tactical presentation/input adapter. PCG32 seed и native regression tests уже добавлены, но production rollback netcode, replay playback/rollback, zero-allocation hot loop, Reaper DSL bytecode compiler, полные анимационные spritesheets и Duck shell file associations/atomic updater остаются следующими release gates. Reaper acceptance tests написаны, но требуют Reaper reference runtime и пока не отмечаются как выполненные. Безымянные портреты с board «Roster 22» не повышаются до бойцов без подтверждённой идентичности.
