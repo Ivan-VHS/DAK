@@ -37,11 +37,48 @@ public final class Main {
         }
         return out.toString();
     }
+    private static boolean coverageComplete(ScanResult result) {
+        return !result.cancelled() && result.skipped() == 0 && result.failures() == 0;
+    }
+
+    private static QuietDefensePolicy.Decision policyDecision(ScanResult result) {
+        boolean complete = coverageComplete(result);
+        if (result.findings().isEmpty()) {
+            return QuietDefensePolicy.evaluate(new QuietDefensePolicy.Context(
+                    QuietDefensePolicy.Verdict.NO_FINDING, QuietDefensePolicy.Evidence.NONE,
+                    complete, true, true, false, false, false));
+        }
+
+        boolean onlyEicar = result.findings().stream()
+                .allMatch(finding -> "EICAR test file".equals(finding.name()));
+        if (onlyEicar) {
+            return QuietDefensePolicy.evaluate(new QuietDefensePolicy.Context(
+                    QuietDefensePolicy.Verdict.TEST_SIGNAL, QuietDefensePolicy.Evidence.EICAR_TEST,
+                    complete, true, true, false, false, false));
+        }
+
+        boolean heuristic = result.findings().stream().anyMatch(finding ->
+                "Suspicious script pattern".equals(finding.name()) ||
+                        "SUSPICIOUS".equalsIgnoreCase(finding.severity()));
+        QuietDefensePolicy.Evidence evidence = heuristic
+                ? QuietDefensePolicy.Evidence.HEURISTIC
+                : QuietDefensePolicy.Evidence.UNSIGNED_LOCAL_INDICATOR;
+        return QuietDefensePolicy.evaluate(new QuietDefensePolicy.Context(
+                QuietDefensePolicy.Verdict.SUSPICIOUS, evidence,
+                complete, true, true, false, false, false));
+    }
+
     private static String json(ScanResult r) {
+        QuietDefensePolicy.Decision policy = policyDecision(r);
         StringBuilder out = new StringBuilder("{\"schema\":\"beelzebub.scan-report.v1\",\"target\":\"")
                 .append(escape(r.target().toString())).append("\",\"files_scanned\":").append(r.filesScanned())
                 .append(",\"bytes_scanned\":").append(r.bytesScanned()).append(",\"skipped\":").append(r.skipped())
                 .append(",\"failures\":").append(r.failures()).append(",\"cancelled\":").append(r.cancelled())
+                .append(",\"coverage_complete\":").append(coverageComplete(r))
+                .append(",\"policy_action\":\"").append(policy.action().name()).append('"')
+                .append(",\"policy_code\":\"").append(policy.code()).append('"')
+                .append(",\"policy_reason\":\"").append(escape(policy.reason())).append('"')
+                .append(",\"active_kernel_enforcement\":false")
                 .append(",\"duration_ms\":").append(r.duration().toMillis()).append(",\"findings\":[");
         for (int i=0;i<r.findings().size();i++) {
             var f=r.findings().get(i); if(i>0) out.append(',');

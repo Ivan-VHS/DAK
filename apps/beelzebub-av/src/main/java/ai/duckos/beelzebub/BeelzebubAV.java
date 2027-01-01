@@ -228,7 +228,7 @@ final class BeelzebubAV {
             display.append("Пока нет событий. Запустите локальный Go-мост и подключите к нему Beelzebub.\n");
             intelOutput.setText(display.toString()); return;
         }
-        List<Path> logs=new ArrayList<>();
+        java.util.List<Path> logs=new ArrayList<>();
         try(var stream=Files.list(root)) {
             stream.filter(path->!Files.isSymbolicLink(path) && Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
                     && path.getFileName().toString().matches("events-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}\\.ndjson"))

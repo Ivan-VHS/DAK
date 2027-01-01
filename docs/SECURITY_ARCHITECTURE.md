@@ -3,7 +3,7 @@
 **Status:** compiled C11 event/risk/authorization foundation, Python user-space evidence/snapshot services and Reaper OS policy contracts are implemented; live native sensors and enforcement remain gated.  
 **Scope:** DAK operating-system security services, coordinated with but distinct from the Beelzebub AV user-space application.
 
-**Runtime alignment:** DAK OS services continue to use the Reaper policy plane and existing native/Python user-space security contracts; no Java/JVM daemon is part of the privileged OS service layer. BAV is a separate, unprivileged Java 17 desktop/CLI application with its own lifecycle. Its Java scanner and context classifier do not replace the OS service ABI, Reaper policy contracts or native enforcement boundary.
+**Runtime alignment:** DAK OS services continue to use the Reaper policy plane and existing native/Python user-space security contracts; no Java/JVM daemon is part of the privileged OS service layer. BAV is the unified, unprivileged Java 21 desktop/CLI antivirus application with its own lifecycle. Its scanner and context classifier do not replace the OS service ABI, Reaper policy contracts or native enforcement boundary. The BAV quiet-defense decision mirror is defined in DAK/security/bav_guard.rpr and reports advisory response states; it does not install a kernel hook or authorize execution.
 
 ## Architecture
 

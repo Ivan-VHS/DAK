@@ -1,5 +1,8 @@
 name: ChatGPT x GitHub Fabric - DAK
 on:
+  push:
+    paths:
+      - ".github/workflows/chatgpt-github-fabric.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   issues:
@@ -17,8 +20,15 @@ permissions:
   pull-requests: read
   actions: read
 jobs:
+  skip-filtered-events:
+    if: ${{ github.event_name == 'push' || (github.event_name == 'issue_comment' && !startsWith(github.event.comment.body, '/ai')) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.name, 'ChatGPT x GitHub Fabric')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark intentionally filtered event as successful
+        run: echo "This event is intentionally filtered to avoid unrequested comments and recursive workflow runs."
+
   assistant:
-    if: ${{ (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/ai')) && (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.name, 'ChatGPT x GitHub Fabric')) }}
+    if: ${{ github.event_name != 'push' && (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/ai')) && (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.name, 'ChatGPT x GitHub Fabric')) }}
     uses: Ivan-VHS/Reaper/.github/workflows/chatgpt-github-fabric.yml@02f213bb0cf154b10f7796cb5dd10d679a9cb102
     with:
       profile_path: integrations/chatgpt-github/profile.v1.json
