@@ -79,6 +79,28 @@ jobs:
           python -m reaper --engine vm "$tests" | tee sovereign-kernel-vm.txt
           grep -qx "DAK_SOVEREIGN_KERNEL_RPR_V1:PASS" sovereign-kernel-vm.txt
 
+      - name: Validate and execute DAK Sovereign Fabric policy contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          sources=(
+            DAK/system/media_fabric.rpr
+            DAK/system/hidv.rpr
+            DAK/system/sovereign_fabric.rpr
+            DAK/drivers/udrv_package.rpr
+            DAK/kernel/zanosa_penalty.rpr
+            DAK/security/neural_sovereign.rpr
+            DAK/storage/temporal_fs.rpr
+            tests/reaper/sovereign_fabric_tests.rpr
+          )
+          for source in "${sources[@]}"; do
+            PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/$source"
+          done
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/tests/reaper/sovereign_fabric_tests.rpr" | tee sovereign-fabric.txt
+          grep -qx "DAK_SOVEREIGN_FABRIC_V1:PASS" sovereign-fabric.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/tests/reaper/sovereign_fabric_tests.rpr" | tee sovereign-fabric-vm.txt
+          grep -qx "DAK_SOVEREIGN_FABRIC_V1:PASS" sovereign-fabric-vm.txt
+
       - name: Validate and execute SaaS Common v1 across all 45 DAK applications
         shell: bash
         run: |
