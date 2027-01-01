@@ -1406,8 +1406,12 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
     GameCatalog gameCatalog;
     QString catalogueError;
     QVector<QFrame *> gameCards;
-    if (!GameCatalog::load(QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json")),
-                           &gameCatalog, &catalogueError)) {
+    QString gameCatalogPath = QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json"));
+    if (!QFileInfo::isFile(gameCatalogPath)) {
+        const QString sourceTreeCatalog = QDir(rootPath).filePath(QStringLiteral("../config/catalogs/games.v1.json"));
+        if (QFileInfo::isFile(sourceTreeCatalog)) gameCatalogPath = sourceTreeCatalog;
+    }
+    if (!GameCatalog::load(gameCatalogPath, &gameCatalog, &catalogueError)) {
         catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
         auto *problem = new QLabel(
             QStringLiteral("Список игр не загружен. Каталог не подменён пустыми или выдуманными данными.\n%1")
