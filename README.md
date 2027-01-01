@@ -1,7 +1,7 @@
 <!-- DAK README · English · top-tier repository identity v1 -->
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<h1>DAK — Experimental x86_64 Operating System</h1>
+<h1>DAK — Operating System Ecosystem</h1>
 <p><strong>A traceable systems foundation for DAK desktop and DAK Anthem mobile operating systems.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
@@ -33,7 +33,11 @@ The DAK Anthem architecture and roadmap are defined in [DAK Anthem Mobile OS v1]
 ## Boot and service architecture
 
 ```text
-BIOS / UEFI → Limine → validated handoff → DAK kernel → DABI64 → user-space services → Mora and applications.
+DESKTOP TARGET (experimental x86_64):
+BIOS / UEFI → Limine → DAK kernel → DABI64 → system services → Mora desktop shell.
+
+MOBILE TARGET (profile-qualified per device):
+Device firmware → architecture-specific boot / HAL → DAK Anthem kernel and mobile services → touch-first Anthem shell and apps.
 ```
 
 ## Quick start and verification
