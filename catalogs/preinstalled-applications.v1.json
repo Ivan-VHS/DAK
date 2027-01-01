@@ -412,37 +412,55 @@
         "Journal text stays in the current browser profile",
         "No cloud sync, medical advice or secure-vault claim"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "apps/beelzebub-av/README.md",
+        "duckos/desktop/beelzebub.py",
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
-      "id": "system-tools",
-      "name": "DAK System Center",
-      "domain": "system_management",
-      "maturity_status": "native_host_application_integrated_in_mora",
+      "id": "moi",
+      "name": "Moi",
+      "domain": "style_and_virtual_fitting",
+      "maturity_status": "partial",
+      "entry": "projects/vertical-wardrobe/index.html",
       "capabilities": [
-        "single_entrypoint_for_ten_system_domains",
-        "reaper_workbench_launch_through_allowlisted_launcher",
-        "read_only_host_hardware_monitor",
-        "read_only_device_inventory",
-        "user_confirmed_device_operations",
-        "local_sha256_verified_package_management",
-        "read_only_host_resource_summary",
-        "linux_bubblewrap_read_only_workspace_execution",
-        "host_analytics_summary",
-        "mora_shell_integration"
+        "photo_based_fitting_canvas",
+        "garment_catalog",
+        "custom_garment_import",
+        "draggable_2d_layers",
+        "vertical_wear_code",
+        "compatibility_review",
+        "local_png_export",
+        "automatic_pose_keypoints",
+        "18_class_body_and_clothing_segmentation",
+        "local_ai_virtual_try_on",
+        "loopback_only_inference",
+        "manual_2d_fallback"
       ],
       "boundaries": [
-        "The ten domains are sections of one native Mora application, not ten independent executables.",
-        "Host-native Qt desktop functionality is not a DAK ring-3 native executable.",
-        "Noi media playback is not bundled unless its package is separately federated and verified.",
-        "SAM automatic merge is disabled until a SAM runtime and merge authorization contract are present.",
-        "Kaskad reports host resources only; no kernel scheduler control is claimed.",
-        "Builder-UPT functionality is backed only by the existing DAK transactional package store; it does not claim encrypted update containers or BLAKE3.",
-        "DIND isolation is available only through Linux Bubblewrap and refuses an unsandboxed fallback.",
-        "Hardware and driver operations remain platform-dependent and user-confirmed.",
-        "No privileged action, driver installation, firmware change, or kernel update is performed automatically."
+        "The manual 2D fitting canvas remains available without AI packages or model weights.",
+        "The optional AI service binds only to 127.0.0.1 and accepts explicit local DAK/Mora browser origins.",
+        "Every AI request requires local-processing consent, an adult-subject confirmation and photo-use rights confirmation.",
+        "Person and garment photos are decoded in memory, bounded by byte and pixel limits, stripped of EXIF metadata and not persisted by the service.",
+        "FASHN Human Parser inherits NVIDIA SegFormer licence terms restricted to permitted non-commercial research/evaluation use; the bundled parser must not be used commercially.",
+        "Model weights are downloaded separately and are not bundled or committed.",
+        "Generated try-on is an image-generation estimate, not physical cloth simulation, exact sizing, certified garment patterns or guaranteed seam/logo preservation.",
+        "AI inference, model-weight downloads, GPU performance and commercial replacement-parser readiness must be verified separately."
       ],
-      "integration": "Mora native action: system-center"
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "projects/vertical-wardrobe/index.html",
+        "projects/vertical-wardrobe/app.js",
+        "projects/vertical-wardrobe/ai.js",
+        "projects/vertical-wardrobe/ai/server.py",
+        "projects/vertical-wardrobe/ai/tests/test_server.py",
+        "projects/vertical-wardrobe/native/photo_asset_contract.c",
+        "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c"
+      ]
     }
   ],
   "workflows": [

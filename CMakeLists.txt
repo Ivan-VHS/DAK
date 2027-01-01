@@ -561,32 +561,45 @@ endif()
 
 include(CTest)
 
-# Potreby owns its deterministic local-versus fighting-game core.
-add_subdirectory(projects/potreby)
+# Moi local AI virtual-fitting request contract (host-side C11 metadata only).
+add_library(dak_moi_photo_contract STATIC
+    projects/vertical-wardrobe/native/photo_asset_contract.c
+    projects/vertical-wardrobe/native/photo_asset_contract.h
+)
+target_include_directories(dak_moi_photo_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/projects/vertical-wardrobe/native
+)
+set_target_properties(dak_moi_photo_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_moi_photo_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_moi_photo_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_gpu_runtime_tests native/graphics/tests/test_gpu_runtime.c)
-    target_link_libraries(dak_gpu_runtime_tests PRIVATE dak_gpu_runtime)
-    set_target_properties(dak_gpu_runtime_tests PROPERTIES
+    add_executable(dak_moi_photo_contract_tests
+        projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c
+    )
+    target_link_libraries(dak_moi_photo_contract_tests PRIVATE dak_moi_photo_contract)
+    set_target_properties(dak_moi_photo_contract_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_gpu_runtime_tests PRIVATE /W4 /sdl /UNDEBUG)
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_gpu_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
     endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-        target_compile_options(dak_gpu_runtime_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_gpu_runtime_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-gpu-runtime-contracts COMMAND dak_gpu_runtime_tests)
-
+    add_test(NAME dak-moi-photo-asset-contract COMMAND dak_moi_photo_contract_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

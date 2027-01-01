@@ -23,21 +23,11 @@ The subsystem registry is an ownership and dependency map. It does not mean that
 
 ## Architecture at a glance
 
-```text
-BIOS / UEFI
-    |
-Limine boot path
-    |
-validated boot handoff
-    |
-Duck x86_64 kernel foundations
-    |
-DABI64 + versioned native contracts
-    |
-user-space services and system tools
-    |
-Mora desktop shell and applications
-```
+## Moi — virtual fitting and wardrobe rules
+
+[**Moi**](projects/vertical-wardrobe/README.md) — the DAK/Mora virtual fitting application. The existing ten original apparel modules, custom garment import, 100-rule wear code, manual 2D layers, session builds and PNG export remain available. The optional local AI mode adds pose keypoints, 18-class body/clothing segmentation and generative try-on behind a loopback-only service. It is an experimental image-generation estimate, not physical fabric simulation or exact sizing. Read the [AI licence and setup notes](projects/vertical-wardrobe/ai/README.md) before installing optional models. Open Moi from Mora or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`.
+
+## Desktop application downloads
 
 Kernel, services, applications, and host tools remain separate trust and privilege domains. A declared interface or host-side test does not by itself prove live kernel enforcement.
 

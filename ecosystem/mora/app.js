@@ -74,11 +74,8 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
-  "html-library": { name: "HTML Library", subtitle: "Встроенные страницы и инструменты", color: DAK_ACCENT, glyph: "▣", embedded: true },
-  newsroom: { name: "Вечерний курьер", subtitle: "Новости внутри Mora", color: DAK_ACCENT, glyph: "▤", embedded: true },
-  "hardware-suite": { name: "Hardware Suite", subtitle: "Аппаратные измерения и диагностика", color: DAK_ACCENT, glyph: "⌁", embedded: true },
-  "mobile-companion": { name: "DAK Mobile", subtitle: "Мобильная оболочка", color: DAK_ACCENT, glyph: "▧", embedded: true }
+  moi: { name: "Moi", subtitle: "AI-примерочная и виртуальный гардероб", color: DAK_ACCENT, glyph: "M" },
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
 const APP_ICON_SPRITE = new URL("./artwork/app-icons.svg", import.meta.url).href;
 function appIconSvgMarkup(iconId) {

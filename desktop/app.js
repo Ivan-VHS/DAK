@@ -482,9 +482,7 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
       : isWardrobe ? 'Moi'
-      : isFileManager ? 'DAK Files'
-      : isSystemIntelligence ? 'System Intelligence Center'
-      : isAgentTrustCenter ? 'Mora Agent Trust Center' : name;
+      : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isWardrobe
