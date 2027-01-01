@@ -17,6 +17,30 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
 )
 
+add_library(dak-desktop-repository-path-policy STATIC
+    ../foundation/repository_path_policy.c
+)
+target_include_directories(dak-desktop-repository-path-policy PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
+if(MSVC)
+    target_compile_options(dak-desktop-repository-path-policy PRIVATE /W4)
+else()
+    target_compile_options(dak-desktop-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(dak-control-center STATIC
+    src/control_center_dialog.cpp
+    src/control_center_dialog.hpp
+)
+target_link_libraries(dak-control-center PUBLIC Qt6::Widgets dak-desktop-repository-path-policy)
+target_include_directories(dak-control-center PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-control-center PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-control-center PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(reaper-dabi64-host-abi STATIC
     ../native/reaper/src/system.c
     ../native/reaper/src/dabi64_desktop.c
@@ -146,7 +170,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-control-center Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -170,6 +194,15 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-control-center-tests tests/test_control_center.cpp)
+    target_link_libraries(dak-control-center-tests PRIVATE dak-control-center Qt6::Widgets)
+    add_test(NAME native-control-center-maturity-filter
+        COMMAND dak-control-center-tests "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties(native-control-center-maturity-filter PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

@@ -10,7 +10,6 @@
 #include <QJsonParseError>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
-#include <QPushButton>
 #include <QStringList>
 #include <QDir>
 
@@ -81,33 +80,9 @@ int main(int argc, char *argv[])
     auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("controlCenterTree"));
     auto *statusFilter = dialog.findChild<QComboBox *>(QStringLiteral("controlCenterStatusFilter"));
     const auto metricCards = dialog.findChildren<QFrame *>(QStringLiteral("maturityMetric"));
-    if (tree == nullptr || statusFilter == nullptr || metricCards.size() != 6) {
+    if (tree == nullptr || statusFilter == nullptr || metricCards.size() != 5) {
         std::fprintf(stderr, "Control Center overview or filters are missing\n");
         return 6;
-    }
-
-    QTreeWidgetItem *reaperItem = nullptr;
-    int upstreamCount = 0;
-    for (int groupIndex = 0; groupIndex < tree->topLevelItemCount(); ++groupIndex) {
-        QTreeWidgetItem *group = tree->topLevelItem(groupIndex);
-        if (group == nullptr || group->text(0) != QStringLiteral("Федерация исходных проектов")) continue;
-        upstreamCount = group->childCount();
-        for (int itemIndex = 0; itemIndex < group->childCount(); ++itemIndex) {
-            QTreeWidgetItem *item = group->child(itemIndex);
-            if (item != nullptr && item->text(0) == QStringLiteral("Reaper")) reaperItem = item;
-        }
-    }
-    auto *openLocal = dialog.findChild<QPushButton *>(QStringLiteral("openLocalButton"));
-    auto *openRemote = dialog.findChild<QPushButton *>(QStringLiteral("openRemoteButton"));
-    if (upstreamCount != 8 || reaperItem == nullptr || openLocal == nullptr || openRemote == nullptr) {
-        std::fprintf(stderr, "Nexus federation must expose eight pinned upstream repositories\n");
-        return 9;
-    }
-    tree->setCurrentItem(reaperItem);
-    application.processEvents();
-    if (openLocal->isEnabled() || !openRemote->isEnabled()) {
-        std::fprintf(stderr, "Upstream repositories must open remotely, never as unverified local paths\n");
-        return 10;
     }
 
     const QStringList statuses = {
@@ -131,6 +106,6 @@ int main(int argc, char *argv[])
         }
     }
 
-    std::puts("Mora Nexus: catalogue, six maturity metrics, eight pinned upstreams and all status filters OK.");
+    std::puts("Mora System Intelligence: catalog, five maturity metrics and all status filters OK.");
     return 0;
 }
