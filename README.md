@@ -63,13 +63,13 @@ Kernel and platform adapters remain native. Reaper owns system policy and user-s
 
 ## DAK Mora — cross-platform themes and desktops
 
-- **[Download the tested DAK Appearance Suite preview](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — platform packages are published only after the Windows, Linux, macOS, web and Android CI lanes pass.
-- **[Download the source bundle](distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz)** — responsive offline PWA, Windows/Linux/macOS adapters, Mora Qt resources, Android HOME launcher project and tests.
-- [Appearance Suite source and installation guide](distribution/appearance-suite/README.md) · [Release workflow](.github/workflows/dak-appearance-suite.yml).
+- **[Download the tested DAK Appearance Suite source bundle](https://github.com/Ivan-VHS/DAK/releases/download/appearance-v1.0.0/DAK-Appearance-Suite-v1.0.0-source.zip)** — source and theme contracts.
+- **[Download platform packages](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — DAK OS native Mora, Windows, Linux, macOS, Android PWA and desktop PWA packs, with SHA256 checksums.
+- [Appearance Suite installation and platform notes](distribution/appearance-suite/README.md) · [Release workflow](.github/workflows/dak-appearance-suite.yml).
 
-The Android APK is a user-level DAK Mora Home launcher preview, not a DAK Anthem ROM. Windows/Linux/macOS packages apply supported appearance settings; they do not replace each platform's native system shell.
+Android is delivered as an installable mobile PWA shell, not a native APK or DAK Anthem ROM. Windows/Linux/macOS downloads are appearance resource packs and do not replace native system shells.
 
-## Documentation
+## Documentation## Documentation
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
