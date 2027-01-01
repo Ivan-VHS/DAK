@@ -27,7 +27,7 @@ if [[ -z "$LIMINE_DIR" ]]; then
     exit 1
 fi
 
-for tool in make python3 xorriso; do
+for tool in make python3 xorriso readelf nm; do
     command -v "$tool" >/dev/null 2>&1 || {
         echo "build-iso: missing required tool: $tool" >&2
         exit 1
@@ -66,6 +66,69 @@ if [[ -z "${REAPER_C:-}" || ! -x "${REAPER_C}" ]]; then
     exit 1
 fi
 make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld REAPER_C="${REAPER_C}"
+
+KERNEL_ELF="$NATIVE_ROOT/kernel/build/kernel.elf"
+readelf -h "$KERNEL_ELF" | grep -q 'ELF64'
+readelf -S "$KERNEL_ELF" | grep -q '\\.limine_requests'
+readelf -S "$KERNEL_ELF" | grep -q '\\.note.dak.abi'
+readelf -l "$KERNEL_ELF" | grep -q 'NOTE'
+nm -g --defined-only "$KERNEL_ELF" | grep -q ' reaper_kernel_stage0
+mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
+install -m 0644 "$NATIVE_ROOT/kernel/build/kernel.elf" "$STAGING/boot/kernel.elf"
+install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$STAGING/boot/limine-bios.sys"
+install -m 0644 "$LIMINE_DIR/limine-bios-cd.bin" "$STAGING/boot/limine-bios-cd.bin"
+install -m 0644 "$LIMINE_DIR/limine-uefi-cd.bin" "$STAGING/boot/limine-uefi-cd.bin"
+install -m 0644 "$EFI_BINARY" "$STAGING/boot/EFI/BOOT/BOOTX64.EFI"
+install -m 0644 "$NATIVE_ROOT/boot/limine.conf" "$STAGING/limine.conf"
+
+INITRAMFS_ROOT="$WORK_ROOT/initramfs"
+mkdir -p "$INITRAMFS_ROOT"
+cp -a "$NATIVE_ROOT/initramfs/root/." "$INITRAMFS_ROOT/"
+
+if [[ -n "$BUSYBOX_STATIC" ]]; then
+    [[ -f "$BUSYBOX_STATIC" ]] || {
+        echo "build-iso: BUSYBOX_STATIC does not name a file" >&2
+        exit 1
+    }
+    mkdir -p "$INITRAMFS_ROOT/bin"
+    install -m 0755 "$BUSYBOX_STATIC" "$INITRAMFS_ROOT/bin/busybox"
+    ln -sfn busybox "$INITRAMFS_ROOT/bin/sh"
+fi
+
+python3 "$NATIVE_ROOT/initramfs/mkinitramfs.py" \
+    --root "$INITRAMFS_ROOT" \
+    --output "$STAGING/boot/initramfs.cpio"
+
+# Normalize metadata so xorriso sees a stable input tree on repeated builds.
+find "$STAGING" -type d -exec chmod 0755 {} +
+find "$STAGING" -type f -exec chmod 0644 {} +
+find "$STAGING" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+
+mkdir -p "$(dirname "$ISO_PATH")"
+rm -f "$ISO_PATH"
+
+xorriso -as mkisofs \
+    -R -r -J -V DUCKOS_BOOT \
+    -b boot/limine-bios-cd.bin \
+    -no-emul-boot -boot-load-size 4 -boot-info-table \
+    --efi-boot boot/limine-uefi-cd.bin \
+    -efi-boot-part --efi-boot-image --protective-msdos-label \
+    "$STAGING" -o "$ISO_PATH"
+
+"$LIMINE_TOOL" bios-install "$ISO_PATH"
+
+[[ -s "$ISO_PATH" ]] || {
+    echo "build-iso: xorriso did not produce a non-empty ISO" >&2
+    exit 1
+}
+printf 'created %s (%s bytes; SOURCE_DATE_EPOCH=%s)\n' \
+    "$ISO_PATH" "$(stat -c '%s' "$ISO_PATH")" "$SOURCE_DATE_EPOCH"
+
+if [[ -n "$(nm -u "$KERNEL_ELF")" ]]; then
+    echo "build-iso: final kernel ELF has unresolved symbols" >&2
+    nm -u "$KERNEL_ELF" >&2
+    exit 1
+fi
 
 rm -rf "$STAGING"
 mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
