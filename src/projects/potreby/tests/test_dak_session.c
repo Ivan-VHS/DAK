@@ -90,33 +90,48 @@ static void test_refresh_and_suspend_revoke(void)
     PotrebyDakInputBatch batch = {41u, 3u, 7u, 8u, 8u, 1u, 0u};
     assert(potreby_dak_session_guard_init(&guard, &lease) == POTREBY_DAK_SESSION_OK);
     assert(potreby_dak_session_admit_input(&guard, &batch) == POTREBY_DAK_SESSION_OK);
+
     refreshed = lease;
-    refreshed.surface_generation = 6u;
+    refreshed.input_sequence_floor = 9u;
+    refreshed.tick_id_floor = 9u;
+    assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_OK);
+    batch.sequence = 9u;
+    batch.tick_id = 9u;
+    assert(potreby_dak_session_admit_input(&guard, &batch) == POTREBY_DAK_SESSION_STALE_LEASE);
+
+    refreshed.capabilities &= ~POTREBY_DAK_CAP_USER_DATA_WRITE;
+    assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_STALE_LEASE);
+    refreshed = lease;
+    refreshed.input_sequence_floor = 9u;
+    refreshed.tick_id_floor = 9u;
     refreshed.surface_width = 1920u;
     refreshed.surface_height = 1080u;
     refreshed.surface_pitch_bytes = 7680u;
     refreshed.surface_buffer_bytes = UINT64_C(8294400);
-    refreshed.input_sequence_floor = 8u;
-    refreshed.tick_id_floor = 8u;
-    assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_OK);
-    refreshed.authority_epoch = 6u;
     assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_STALE_LEASE);
+    refreshed.surface_generation = 6u;
+    assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_OK);
+
     refreshed.authority_epoch = 8u;
     refreshed.state = POTREBY_DAK_SESSION_SUSPENDED;
-    refreshed.input_sequence_floor = 8u;
-    refreshed.tick_id_floor = 8u;
+    refreshed.input_sequence_floor = 9u;
+    refreshed.tick_id_floor = 9u;
     assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_OK);
     batch.authority_epoch = 8u;
-    batch.sequence = 9u;
-    batch.tick_id = 9u;
+    batch.sequence = 10u;
+    batch.tick_id = 10u;
     assert(potreby_dak_session_admit_input(&guard, &batch) == POTREBY_DAK_SESSION_BAD_STATE);
+
     refreshed.state = POTREBY_DAK_SESSION_REVOKED;
     refreshed.capabilities = 0u;
     refreshed.authority_epoch = 9u;
     assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_OK);
     assert(potreby_dak_session_admit_input(&guard, &batch) == POTREBY_DAK_SESSION_STALE_LEASE);
+    refreshed.state = POTREBY_DAK_SESSION_ACTIVE;
+    refreshed.capabilities = POTREBY_DAK_CAP_ACTIVE_REQUIRED;
+    refreshed.authority_epoch = 10u;
+    assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_STALE_LEASE);
 }
-
 static void test_usage_limits_and_fail_closed_validation(void)
 {
     PotrebyDakSessionLease lease = valid_lease();
