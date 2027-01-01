@@ -28,6 +28,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QMenu>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -166,8 +167,27 @@ void BlacklineShellWindow::buildUi()
     auto *startButton = makeAction(QStringLiteral("DAK"), topbar, true);
     startButton->setObjectName(QStringLiteral("moraTopbarStart"));
     startButton->setMinimumWidth(64);
-    startButton->setToolTip(QStringLiteral("Открыть главный экран Mora"));
-    connect(startButton, &QPushButton::clicked, this, [this] { navigateTo(0); });
+    startButton->setToolTip(QStringLiteral("Главное меню DAK"));
+    auto *startMenu = new QMenu(startButton);
+    startMenu->setObjectName(QStringLiteral("moraStartMenu"));
+    const QList<QPair<QString, int>> startEntries = {
+        {QStringLiteral("Главный экран"), 0},
+        {QStringLiteral("Приложения"), 1},
+        {QStringLiteral("Файлы"), 2},
+        {QStringLiteral("Терминал"), 3},
+        {QStringLiteral("Система"), 4},
+        {QStringLiteral("Настройки"), 5},
+        {QStringLiteral("Рабочие столы"), 7},
+        {QStringLiteral("Уведомления"), 8},
+        {QStringLiteral("Центр управления"), 9}
+    };
+    for (const auto &entry : startEntries) {
+        QAction *action = startMenu->addAction(entry.first);
+        connect(action, &QAction::triggered, this, [this, page = entry.second] {
+            navigateTo(page);
+        });
+    }
+    startButton->setMenu(startMenu);
     topbarLayout->addWidget(startButton);
 
     pageTitle_ = new QLabel(QStringLiteral("COMMAND"), topbar);
