@@ -4,6 +4,8 @@
 #include <QApplication>
 #include <QDialog>
 #include <QEvent>
+#include <QFrame>
+#include <QLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
@@ -177,7 +179,9 @@ void WindowTaskbarController::rebuildButtons()
 
     while (QLayoutItem *item = windowLayout_->takeAt(0)) {
         if (QWidget *oldWidget = item->widget()) {
-            delete oldWidget;
+            if (oldWidget != emptyState_) {
+                delete oldWidget;
+            }
         }
         delete item;
     }
