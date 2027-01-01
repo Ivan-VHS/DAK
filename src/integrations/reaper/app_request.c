@@ -87,3 +87,43 @@ int dak_reaper_app_request_validate(
     validation->reserved = 0u;
     return 1;
 }
+
+
+uint32_t dak_reaper_provider_abi_compatible_v1(uint32_t requested_abi) {
+    return requested_abi == DAK_REAPER_APP_REQUEST_VERSION ? UINT32_C(1) : UINT32_C(0);
+}
+
+int32_t dak_reaper_process_admit_v1(uint64_t request_id, uint64_t capability_id) {
+    DakReaperAppRequestV1 request = {0};
+    DakReaperAppValidation validation = {0};
+    request.version = DAK_REAPER_APP_REQUEST_VERSION;
+    request.operation = DAK_REAPER_APP_OPERATION_PROCESS_ADMIT;
+    request.request_id = request_id;
+    request.capability_id = capability_id;
+    (void)dak_reaper_app_request_validate(&request, sizeof request, &validation);
+    return (int32_t)validation.status;
+}
+
+int32_t dak_reaper_memory_map_validate_v1(
+    uint64_t request_id,
+    uint64_t capability_id,
+    uint64_t virtual_address,
+    uint64_t physical_address,
+    uint64_t length,
+    uint32_t page_size,
+    uint32_t permissions
+) {
+    DakReaperAppRequestV1 request = {0};
+    DakReaperAppValidation validation = {0};
+    request.version = DAK_REAPER_APP_REQUEST_VERSION;
+    request.operation = DAK_REAPER_APP_OPERATION_MEMORY_MAP_ADMIT;
+    request.request_id = request_id;
+    request.capability_id = capability_id;
+    request.virtual_address = virtual_address;
+    request.physical_address = physical_address;
+    request.length = length;
+    request.page_size = page_size;
+    request.permissions = permissions;
+    (void)dak_reaper_app_request_validate(&request, sizeof request, &validation);
+    return (int32_t)validation.status;
+}
