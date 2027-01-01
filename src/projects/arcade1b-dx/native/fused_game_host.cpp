@@ -198,6 +198,119 @@ private:
                              x + archWidth * 0.38, skyline.bottom() - archHeight * 0.18);
         }
 
+        if (hogfather) {
+            // Snowbound village roofs and warm windows: the folk-horror arena.
+            for (int house = 0; house < 2; ++house) {
+                const qreal x = bounds.left() + (house == 0 ? 12.0 : bounds.width() - 132.0);
+                const qreal base = skyline.bottom() - 10.0;
+                QPainterPath roof;
+                roof.moveTo(x - 8.0, base - 26.0);
+                roof.lineTo(x + 52.0, base - 76.0);
+                roof.lineTo(x + 116.0, base - 25.0);
+                roof.closeSubpath();
+                painter.setPen(QPen(QColor(64, 43, 34, 230), 3.0));
+                painter.setBrush(QColor(35, 27, 25, 248));
+                painter.drawPath(roof);
+                painter.setPen(QPen(QColor(210, 196, 169, 125), 3.0, Qt::SolidLine,
+                                    Qt::RoundCap));
+                painter.drawLine(QPointF(x + 1.0, base - 30.0),
+                                 QPointF(x + 51.0, base - 69.0));
+                painter.drawLine(QPointF(x + 56.0, base - 70.0),
+                                 QPointF(x + 109.0, base - 28.0));
+                painter.setPen(QPen(QColor(86, 61, 45, 230), 2.0));
+                painter.setBrush(QColor(26, 24, 23, 245));
+                painter.drawRect(QRectF(x + 10.0, base - 29.0, 94.0, 42.0));
+                for (int window = 0; window < 2; ++window) {
+                    const QRectF pane(x + 25.0 + window * 45.0, base - 20.0, 15.0, 18.0);
+                    QRadialGradient windowGlow(pane.center(), 24.0);
+                    windowGlow.setColorAt(0.0, QColor(255, 181, 88, 110));
+                    windowGlow.setColorAt(1.0, QColor(255, 142, 52, 0));
+                    painter.setPen(Qt::NoPen);
+                    painter.setBrush(windowGlow);
+                    painter.drawEllipse(pane.center(), 24.0, 24.0);
+                    painter.setBrush(QColor(255, 180, 79, 220));
+                    painter.drawRect(pane);
+                }
+            }
+            painter.setPen(QPen(QColor(230, 219, 195, 78), 2.0));
+            painter.drawLine(QPointF(bounds.left(), floorTop + 2.0),
+                             QPointF(bounds.right(), floorTop + 2.0));
+        } else if (swamp) {
+            // A drowned graveyard replaces the village: headstones, dead roots and fungi.
+            painter.setPen(QPen(QColor(42, 54, 43, 210), 7.0, Qt::SolidLine, Qt::RoundCap));
+            for (int tree = 0; tree < 2; ++tree) {
+                const qreal x = bounds.left() + (tree == 0 ? 36.0 : bounds.width() - 36.0);
+                const qreal direction = tree == 0 ? 1.0 : -1.0;
+                painter.drawLine(QPointF(x, floorTop + 10.0),
+                                 QPointF(x + direction * 8.0, skyline.top() + 48.0));
+                painter.drawLine(QPointF(x + direction * 4.0, skyline.top() + 112.0),
+                                 QPointF(x + direction * 54.0, skyline.top() + 66.0));
+                painter.drawLine(QPointF(x + direction * 8.0, skyline.top() + 91.0),
+                                 QPointF(x - direction * 27.0, skyline.top() + 38.0));
+                painter.drawLine(QPointF(x + direction * 33.0, skyline.top() + 83.0),
+                                 QPointF(x + direction * 70.0, skyline.top() + 54.0));
+            }
+            for (int grave = 0; grave < 5; ++grave) {
+                const qreal x = bounds.left() + 105.0 + grave * 48.0;
+                const qreal y = floorTop - 18.0 - (grave % 2) * 8.0;
+                QPainterPath stone;
+                stone.moveTo(x - 13.0, y + 34.0);
+                stone.lineTo(x - 13.0, y + 10.0);
+                stone.cubicTo(x - 13.0, y - 9.0, x + 13.0, y - 9.0, x + 13.0, y + 10.0);
+                stone.lineTo(x + 13.0, y + 34.0);
+                stone.closeSubpath();
+                painter.setPen(QPen(QColor(99, 108, 88, 120), 1.6));
+                painter.setBrush(QColor(35, 43, 39, 226));
+                painter.drawPath(stone);
+                painter.setPen(QPen(QColor(148, 158, 126, 90), 1.0));
+                painter.drawLine(QPointF(x - 6.0, y + 12.0),
+                                 QPointF(x + 6.0, y + 12.0));
+            }
+            for (int fungus = 0; fungus < 7; ++fungus) {
+                const qreal x = bounds.left() + 56.0 + fungus * 71.0;
+                const qreal y = floorTop + 22.0 + (fungus % 3) * 5.0;
+                QRadialGradient glow(QPointF(x, y), 19.0);
+                glow.setColorAt(0.0, QColor(142, 183, 99, 112));
+                glow.setColorAt(1.0, QColor(94, 133, 69, 0));
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(glow);
+                painter.drawEllipse(QPointF(x, y), 19.0, 19.0);
+                painter.setBrush(QColor(149, 164, 102, 210));
+                painter.drawEllipse(QPointF(x, y), 3.0, 5.0);
+            }
+        } else {
+            // The executioner's courtyard is a mechanical castle, not another ruin.
+            for (int side = 0; side < 2; ++side) {
+                const QPointF gearCenter(
+                    bounds.left() + (side == 0 ? 77.0 : bounds.width() - 77.0),
+                    skyline.top() + skyline.height() * 0.49);
+                const qreal gearRadius = 32.0;
+                painter.setPen(QPen(QColor(129, 91, 56, 150), 4.0));
+                painter.setBrush(QColor(28, 27, 26, 214));
+                painter.drawEllipse(gearCenter, gearRadius, gearRadius);
+                painter.setPen(QPen(QColor(190, 139, 79, 150), 2.0));
+                painter.drawEllipse(gearCenter, 14.0, 14.0);
+                for (int tooth = 0; tooth < 12; ++tooth) {
+                    const double a = static_cast<double>(tooth) / 12.0 * 2.0 * Pi;
+                    const QPointF from(gearCenter.x() + std::cos(a) * (gearRadius - 3.0),
+                                       gearCenter.y() + std::sin(a) * (gearRadius - 3.0));
+                    const QPointF to(gearCenter.x() + std::cos(a) * (gearRadius + 7.0),
+                                     gearCenter.y() + std::sin(a) * (gearRadius + 7.0));
+                    painter.drawLine(from, to);
+                }
+            }
+            painter.setPen(QPen(QColor(139, 103, 69, 135), 3.0));
+            painter.drawLine(QPointF(bounds.left() + 22.0, skyline.top() + 30.0),
+                             QPointF(bounds.left() + 22.0, floorTop - 3.0));
+            painter.drawLine(QPointF(bounds.right() - 22.0, skyline.top() + 30.0),
+                             QPointF(bounds.right() - 22.0, floorTop - 3.0));
+            painter.setPen(QPen(QColor(186, 153, 113, 85), 2.0));
+            painter.drawLine(QPointF(bounds.left() + 22.0, skyline.top() + 38.0),
+                             QPointF(bounds.left() + 77.0, skyline.top() + 38.0));
+            painter.drawLine(QPointF(bounds.right() - 77.0, skyline.top() + 38.0),
+                             QPointF(bounds.right() - 22.0, skyline.top() + 38.0));
+        }
+
         // The three Warden masks tint the same arena without changing combat rules.
         const bool hogfather = state_.boss_hp > 4U;
         const bool swamp = state_.boss_hp > 2U && !hogfather;
