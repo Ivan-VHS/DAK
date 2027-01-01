@@ -1,0 +1,451 @@
+# RIFT WARDEN — deterministic Reaper gameplay rules for DAK Illidia.
+# The player remains anchored at the arena origin; the Warden traverses a
+# bounded Q16.16 orbit. This module contains policy/simulation only.
+# DAK revalidates every emitted host command and owns native presentation.
+
+import "../../../../config/policy/specs/gaming/engine_commands.rpr" as engine
+
+export make RIFT_WARDEN_SCHEMA := "dak.rift-warden.state.v1"
+export make RIFT_WARDEN_TICK_HZ := 60
+export make RIFT_WARDEN_MAX_SAFE_INTEGER := 9007199254740991
+export make RIFT_WARDEN_MAX_HULL := 1000
+export make RIFT_WARDEN_BOSS_HULL := 1200
+export make RIFT_WARDEN_MAX_TETHER := 100
+export make RIFT_WARDEN_MAX_RESONANCE := 100
+export make RIFT_WARDEN_MAX_COMBO := 6
+export make RIFT_WARDEN_ATTACK_INTERVAL := 45
+export make RIFT_WARDEN_PHASE_WINDOW := 60
+export make RIFT_WARDEN_BOSS_ARMOR := 25
+export make RIFT_WARDEN_RAW_STRIKE_DAMAGE := 200
+export make RIFT_WARDEN_PLAYER_ENTITY := [1, 1]
+export make RIFT_WARDEN_BOSS_ENTITY := [2, 1]
+
+# State tuple:
+# [schema,tick,score,hull,boss_hull,phase,orbit,boss_layer,player_layer,
+#  tether,resonance,combo,heat,shield,attack,last_result,outcome,seed,
+#  perfect_parries,landed_strikes]
+
+export craft rift_warden_integer_between(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 { yield false }
+    yield value >= minimum and value <= maximum
+}
+
+export craft rift_warden_phase_for_hull(boss_hull) {
+    when boss_hull <= 180 { yield 3 }
+    when boss_hull <= 480 { yield 2 }
+    when boss_hull <= 900 { yield 1 }
+    yield 0
+}
+
+export craft rift_warden_phase_name(phase) {
+    when phase == 0 { yield "Examination" }
+    when phase == 1 { yield "Fracture" }
+    when phase == 2 { yield "LastWarden" }
+    when phase == 3 { yield "Verdict" }
+    yield "Unknown"
+}
+
+export craft rift_warden_phase_damage_percent(phase) {
+    when phase == 0 { yield 100 }
+    when phase == 1 { yield 125 }
+    when phase == 2 { yield 150 }
+    when phase == 3 { yield 175 }
+    yield 0
+}
+
+export craft rift_warden_parry_result(delta_ms) {
+    when not rift_warden_integer_between(delta_ms, 0, 10000) { yield "miss" }
+    when delta_ms <= 110 { yield "perfect" }
+    when delta_ms <= 240 { yield "normal" }
+    when delta_ms <= 360 { yield "late" }
+    yield "miss"
+}
+
+# Integer-only equivalent of raw * 100/(100 + armor) * phase * combo.
+# Multipliers are expressed as whole-number percentages to keep the rule
+# reproducible in the fixed-tick DAK runtime.
+export craft rift_warden_damage(raw_damage, armor, phase_percent, combo_percent) {
+    when not rift_warden_integer_between(raw_damage, 0, 1000000) or
+         not rift_warden_integer_between(armor, 0, 10000) or
+         not rift_warden_integer_between(phase_percent, 1, 300) or
+         not rift_warden_integer_between(combo_percent, 1, 300) {
+        yield 0
+    }
+    make mitigated := (raw_damage * 100) // (100 + armor)
+    make phase_damage := (mitigated * phase_percent) // 100
+    yield (phase_damage * combo_percent) // 100
+}
+
+export craft rift_warden_attack_damage(attack_index, phase) {
+    when not rift_warden_integer_between(attack_index, 0, 3) or
+         not rift_warden_integer_between(phase, 0, 3) { yield 0 }
+    make base := [80, 105, 125, 150]
+    make phase_scale := [100, 110, 125, 150]
+    yield (base[attack_index] * phase_scale[phase]) // 100
+}
+
+export craft rift_warden_orbit_position(orbit_index) {
+    when not rift_warden_integer_between(orbit_index, 0, 7) { yield [] }
+    # Radius 1.5 in signed Q16.16. Diagonal values use a fixed integer
+    # approximation; no trigonometric or host floating-point calls occur.
+    make orbit := [
+        [98304, 0], [69433, 69433], [0, 98304], [-69433, 69433],
+        [-98304, 0], [-69433, -69433], [0, -98304], [69433, -69433]
+    ]
+    yield orbit[orbit_index]
+}
+
+export craft rift_warden_boss_layer(tick, seed) {
+    yield ((tick // RIFT_WARDEN_PHASE_WINDOW) + (seed % 2)) % 2
+}
+
+export craft rift_warden_boss_exposed(tick) {
+    make phase_tick := tick % RIFT_WARDEN_PHASE_WINDOW
+    yield phase_tick >= 20 and phase_tick <= 39
+}
+
+export craft rift_warden_attack_index(tick, seed) {
+    yield ((tick // RIFT_WARDEN_ATTACK_INTERVAL) + (seed % 4)) % 4
+}
+
+export craft rift_warden_score_add(score, increment) {
+    when score >= RIFT_WARDEN_MAX_SAFE_INTEGER - increment {
+        yield RIFT_WARDEN_MAX_SAFE_INTEGER
+    }
+    yield score + increment
+}
+
+export craft rift_warden_new_run(seed) {
+    when not rift_warden_integer_between(seed, 0, RIFT_WARDEN_MAX_SAFE_INTEGER) {
+        yield []
+    }
+    yield [
+        RIFT_WARDEN_SCHEMA, 0, 0, RIFT_WARDEN_MAX_HULL,
+        RIFT_WARDEN_BOSS_HULL, 0, seed % 8,
+        rift_warden_boss_layer(0, seed), 0,
+        0, 0, 0, 0, 0, rift_warden_attack_index(0, seed),
+        "ready", "running", seed, 0, 0
+    ]
+}
+
+export craft rift_warden_state_valid(state) {
+    when kind(state) != "list" or size(state) != 20 or
+         state[0] != RIFT_WARDEN_SCHEMA { yield false }
+    when not rift_warden_integer_between(state[1], 0, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         not rift_warden_integer_between(state[2], 0, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         not rift_warden_integer_between(state[3], 0, RIFT_WARDEN_MAX_HULL) or
+         not rift_warden_integer_between(state[4], 0, RIFT_WARDEN_BOSS_HULL) or
+         not rift_warden_integer_between(state[5], 0, 3) or
+         not rift_warden_integer_between(state[6], 0, 7) or
+         not rift_warden_integer_between(state[7], 0, 1) or
+         not rift_warden_integer_between(state[8], 0, 1) or
+         not rift_warden_integer_between(state[9], 0, RIFT_WARDEN_MAX_TETHER) or
+         not rift_warden_integer_between(state[10], 0, RIFT_WARDEN_MAX_RESONANCE) or
+         not rift_warden_integer_between(state[11], 0, RIFT_WARDEN_MAX_COMBO) or
+         not rift_warden_integer_between(state[12], 0, 100) or
+         not rift_warden_integer_between(state[13], 0, 1) or
+         not rift_warden_integer_between(state[14], 0, 3) or
+         kind(state[15]) != "text" or
+         not contains(["ready", "idle", "tether", "phase-shift", "phase-dodge",
+             "no-charge", "perfect-parry", "normal-parry", "late-parry",
+             "missed-parry", "empty-parry", "pulse-hit", "pulse-locked",
+             "pulse-undercharged", "boss-strike", "boss-shielded", "overheated"], state[15]) or
+         not contains(["running", "victory", "defeat"], state[16]) or
+         not rift_warden_integer_between(state[17], 0, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         not rift_warden_integer_between(state[18], 0, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         not rift_warden_integer_between(state[19], 0, 6) {
+        yield false
+    }
+    when state[5] != rift_warden_phase_for_hull(state[4]) { yield false }
+    when state[6] != ((state[1] + (state[17] % 8)) % 8) { yield false }
+    when state[7] != rift_warden_boss_layer(state[1], state[17]) { yield false }
+    when state[14] != rift_warden_attack_index(state[1], state[17]) { yield false }
+    when state[16] == "victory" and state[4] != 0 { yield false }
+    when state[16] == "defeat" and state[3] != 0 { yield false }
+    when state[16] == "running" and (state[3] == 0 or state[4] == 0) { yield false }
+    yield true
+}
+
+# Input tuple: [action, reaction_ms].
+# 0 idle, 1 tether, 2 phase shift, 3 parry, 4 pulse vault.
+export craft rift_warden_input_valid(input) {
+    when kind(input) != "list" or size(input) != 2 { yield false }
+    when not rift_warden_integer_between(input[0], 0, 4) or
+         not rift_warden_integer_between(input[1], 0, 360) { yield false }
+    when input[0] != 2 and input[0] != 3 and input[1] != 0 { yield false }
+    yield true
+}
+
+export make RIFT_WARDEN_INPUT_BUFFER_FRAMES := 3
+
+export craft rift_warden_input_buffer_valid(buffer, current_tick) {
+    when kind(buffer) != "list" or size(buffer) > RIFT_WARDEN_INPUT_BUFFER_FRAMES or
+         not rift_warden_integer_between(current_tick, 0, RIFT_WARDEN_MAX_SAFE_INTEGER) {
+        yield false
+    }
+    vary previous_tick := -1
+    each record in buffer {
+        when kind(record) != "list" or size(record) != 3 or
+             not rift_warden_input_valid([record[0], record[1]]) or
+             not rift_warden_integer_between(record[2], 0, current_tick) or
+             current_tick - record[2] > RIFT_WARDEN_INPUT_BUFFER_FRAMES or
+             record[2] <= previous_tick {
+            yield false
+        }
+        change previous_tick := record[2]
+    }
+    yield true
+}
+
+export craft rift_warden_buffer_head(buffer, current_tick) {
+    when not rift_warden_input_buffer_valid(buffer, current_tick) or size(buffer) == 0 {
+        yield []
+    }
+    yield buffer[0]
+}
+
+export craft rift_warden_advance(state, input) {
+    when not rift_warden_state_valid(state) or not rift_warden_input_valid(input) {
+        yield []
+    }
+    when state[16] != "running" { yield state }
+
+    make next_tick := state[1] + 1
+    make next_orbit := (next_tick + (state[17] % 8)) % 8
+    make next_boss_layer := rift_warden_boss_layer(next_tick, state[17])
+    make next_attack := rift_warden_attack_index(next_tick, state[17])
+    make attack_due := next_tick % RIFT_WARDEN_ATTACK_INTERVAL == 0
+
+    vary score := state[2]
+    vary hull := state[3]
+    vary boss_hull := state[4]
+    vary phase := state[5]
+    vary player_layer := state[8]
+    vary tether := state[9]
+    vary resonance := state[10]
+    vary combo := state[11]
+    vary heat := state[12]
+    vary shield := state[13]
+    vary last_result := "idle"
+    vary perfect_parries := state[18]
+    vary landed_strikes := state[19]
+    vary attack_blocked := false
+    vary late_parry := false
+    vary phase_dodged := false
+
+    when input[0] == 1 {
+        change tether := tether + 3
+        when tether > RIFT_WARDEN_MAX_TETHER { change tether := RIFT_WARDEN_MAX_TETHER }
+        change heat := heat + 1
+        when heat > 100 { change heat := 100 }
+        change last_result := "tether"
+    } otherwise {
+        when input[0] == 2 {
+            when tether >= 8 {
+                change tether := tether - 8
+                change player_layer := (player_layer + 1) % 2
+                change heat := heat + 8
+                when heat > 100 { change heat := 100 }
+                change last_result := "phase-shift"
+                when attack_due and input[1] >= 80 and input[1] <= 190 {
+                    change phase_dodged := true
+                    change resonance := resonance + 10
+                    when resonance > RIFT_WARDEN_MAX_RESONANCE { change resonance := RIFT_WARDEN_MAX_RESONANCE }
+                    change score := rift_warden_score_add(score, 60)
+                    change last_result := "phase-dodge"
+                }
+            } otherwise {
+                change last_result := "no-charge"
+            }
+        } otherwise {
+            when input[0] == 3 {
+                when attack_due {
+                    make parry := rift_warden_parry_result(input[1])
+                    when parry == "perfect" {
+                        change attack_blocked := true
+                        change shield := 1
+                        change resonance := resonance + 30
+                        when resonance > RIFT_WARDEN_MAX_RESONANCE { change resonance := RIFT_WARDEN_MAX_RESONANCE }
+                        change tether := tether + 10
+                        when tether > RIFT_WARDEN_MAX_TETHER { change tether := RIFT_WARDEN_MAX_TETHER }
+                        # Combo is reserved for confirmed phase-aligned boss hits.
+                        # A defensive parry rewards resonance and score, but cannot
+                        # inflate the next strike multiplier.
+                        change score := rift_warden_score_add(score, 150)
+                        change perfect_parries := perfect_parries + 1
+                        change last_result := "perfect-parry"
+                    } otherwise {
+                        when parry == "normal" {
+                            change attack_blocked := true
+                            change resonance := resonance + 15
+                            when resonance > RIFT_WARDEN_MAX_RESONANCE { change resonance := RIFT_WARDEN_MAX_RESONANCE }
+                            change tether := tether + 6
+                            when tether > RIFT_WARDEN_MAX_TETHER { change tether := RIFT_WARDEN_MAX_TETHER }
+                            change score := rift_warden_score_add(score, 60)
+                            change last_result := "normal-parry"
+                        } otherwise {
+                            when parry == "late" {
+                                change late_parry := true
+                                change combo := 0
+                                change last_result := "late-parry"
+                            } otherwise {
+                                change combo := 0
+                                change last_result := "missed-parry"
+                            }
+                        }
+                    }
+                } otherwise {
+                    change heat := heat + 6
+                    when heat > 100 { change heat := 100 }
+                    change last_result := "empty-parry"
+                }
+            } otherwise {
+                when input[0] == 4 {
+                    when tether >= 40 and resonance >= 20 {
+                        change tether := tether - 40
+                        change resonance := resonance - 20
+                        when rift_warden_boss_exposed(next_tick) and player_layer == next_boss_layer {
+                            make combo_percent := 100 + combo * 5
+                            make damage := rift_warden_damage(
+                                RIFT_WARDEN_RAW_STRIKE_DAMAGE,
+                                RIFT_WARDEN_BOSS_ARMOR,
+                                rift_warden_phase_damage_percent(phase),
+                                combo_percent)
+                            change boss_hull := boss_hull - damage
+                            when boss_hull < 0 { change boss_hull := 0 }
+                            change combo := combo + 1
+                            when combo > RIFT_WARDEN_MAX_COMBO { change combo := RIFT_WARDEN_MAX_COMBO }
+                            change landed_strikes := landed_strikes + 1
+                            change score := rift_warden_score_add(score, 250 + damage)
+                            change last_result := "pulse-hit"
+                        } otherwise {
+                            change heat := heat + 24
+                            when heat > 100 { change heat := 100 }
+                            change combo := 0
+                            change last_result := "pulse-locked"
+                        }
+                    } otherwise {
+                        change heat := heat + 10
+                        when heat > 100 { change heat := 100 }
+                        change last_result := "pulse-undercharged"
+                    }
+                } otherwise {
+                    when heat > 2 { change heat := heat - 2 }
+                    otherwise { change heat := 0 }
+                    change last_result := "idle"
+                }
+            }
+        }
+    }
+
+    # Boss attacks use an integer-tick cadence; presentation frame rate never
+    # changes their order. A perfect/normal parry or phase dodge blocks impact.
+    when attack_due and not attack_blocked and not phase_dodged {
+        make incoming := rift_warden_attack_damage(next_attack, phase)
+        when late_parry { change incoming := incoming // 2 }
+        when shield > 0 {
+            change shield := shield - 1
+            change last_result := "boss-shielded"
+        } otherwise {
+            change hull := hull - incoming
+            when hull < 0 { change hull := 0 }
+            change combo := 0
+            when late_parry { change last_result := "late-parry" }
+            otherwise { change last_result := "boss-strike" }
+        }
+    }
+
+    # Heat is bounded. Crossing the threshold causes one deterministic vent
+    # event, drops the combo and damages the hull unless a resonance shield exists.
+    when heat >= 100 {
+        change heat := 45
+        change combo := 0
+        when shield > 0 {
+            change shield := shield - 1
+            change last_result := "overheated"
+        } otherwise {
+            change hull := hull - 80
+            when hull < 0 { change hull := 0 }
+            change last_result := "overheated"
+        }
+    }
+
+    change phase := rift_warden_phase_for_hull(boss_hull)
+    vary outcome := "running"
+    when hull == 0 { change outcome := "defeat" }
+    otherwise {
+        when boss_hull == 0 { change outcome := "victory" }
+    }
+
+    yield [
+        RIFT_WARDEN_SCHEMA, next_tick, score, hull, boss_hull, phase,
+        next_orbit, next_boss_layer, player_layer, tether, resonance, combo,
+        heat, shield, next_attack, last_result, outcome, state[17],
+        perfect_parries, landed_strikes
+    ]
+}
+
+# Stable render-state envelope for the DAK 2D scene host. It is not a GPU
+# command and does not claim that a native renderer or an asset pack is present.
+export craft rift_warden_render_state(state) {
+    when not rift_warden_state_valid(state) { yield [] }
+    make boss_position := rift_warden_orbit_position(state[6])
+    yield [
+        "dak.rift-warden.render-state.v1", state[1],
+        [0, 0], boss_position, state[7], state[8], state[5],
+        state[3], state[4], state[9], state[10], state[11],
+        state[12], state[15], state[16]
+    ]
+}
+
+# A render-state consumer must validate identity and bounds again. This source
+# deliberately does not open a window, load a resource or call a GPU device.
+export craft rift_warden_render_state_valid(packet) {
+    when kind(packet) != "list" or size(packet) != 15 { yield false }
+    when packet[0] != "dak.rift-warden.render-state.v1" or
+         not rift_warden_integer_between(packet[1], 0, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         kind(packet[2]) != "list" or size(packet[2]) != 2 or
+         kind(packet[3]) != "list" or size(packet[3]) != 2 or
+         not rift_warden_integer_between(packet[4], 0, 1) or
+         not rift_warden_integer_between(packet[5], 0, 1) or
+         not rift_warden_integer_between(packet[6], 0, 3) or
+         not rift_warden_integer_between(packet[7], 0, RIFT_WARDEN_MAX_HULL) or
+         not rift_warden_integer_between(packet[8], 0, RIFT_WARDEN_BOSS_HULL) or
+         not rift_warden_integer_between(packet[9], 0, RIFT_WARDEN_MAX_TETHER) or
+         not rift_warden_integer_between(packet[10], 0, RIFT_WARDEN_MAX_RESONANCE) or
+         not rift_warden_integer_between(packet[11], 0, RIFT_WARDEN_MAX_COMBO) or
+         not rift_warden_integer_between(packet[12], 0, 100) or
+         kind(packet[13]) != "text" or kind(packet[14]) != "text" {
+        yield false
+    }
+    when not rift_warden_integer_between(packet[2][0], -2147483648, 2147483647) or
+         not rift_warden_integer_between(packet[2][1], -2147483648, 2147483647) or
+         not rift_warden_integer_between(packet[3][0], -2147483648, 2147483647) or
+         not rift_warden_integer_between(packet[3][1], -2147483648, 2147483647) {
+        yield false
+    }
+    yield true
+}
+
+# Host command admission delegates to the existing DAK engine contract.
+# Handles are session-local and must be created by the host before this batch.
+export craft rift_warden_transform_batch(state, world_generation, first_sequence) {
+    when not rift_warden_state_valid(state) or
+         not rift_warden_integer_between(world_generation, 1, RIFT_WARDEN_MAX_SAFE_INTEGER) or
+         not rift_warden_integer_between(first_sequence, 1, RIFT_WARDEN_MAX_SAFE_INTEGER - 1) {
+        yield []
+    }
+    make boss_position := rift_warden_orbit_position(state[6])
+    make commands := [
+        ["dak.game-engine-command.v1", world_generation, first_sequence, state[1],
+            "transform.set", RIFT_WARDEN_PLAYER_ENTITY, [0, 0, 0, 65536, 65536]],
+        ["dak.game-engine-command.v1", world_generation, first_sequence + 1, state[1],
+            "transform.set", RIFT_WARDEN_BOSS_ENTITY,
+            [boss_position[0], boss_position[1], (state[6] * 8192), 65536, 65536]]
+    ]
+    when engine["game_engine_command_stream_valid"](
+        commands, world_generation, first_sequence - 1, state[1]) {
+        yield commands
+    }
+    yield []
+}
