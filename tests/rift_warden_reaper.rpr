@@ -1,0 +1,75 @@
+# RIFT WARDEN — Reaper reference / VM conformance.
+import "../src/applications/illidia/games/rift_warden_core.rpr" as game
+import "../src/applications/illidia/games/rift_warden.rpr" as dak
+
+assert(game["rw_profile_valid"](game["rw_profile"]()),"canonical Reaper profile validates")
+assert(game["rw_catalog_valid"](),"all four boss phases provide three melee attacks")
+assert(game["rw_state_valid"](game["rw_new_game"]()),"new duel starts in a valid state")
+assert(game["rw_phase_for_hp"](751) == "examination","phase one upper boundary")
+assert(game["rw_phase_for_hp"](750) == "fracture","phase two boundary")
+assert(game["rw_phase_for_hp"](400) == "last_warden","phase three boundary")
+assert(game["rw_phase_for_hp"](150) == "verdict","final phase boundary")
+assert(not game["rw_action_valid"]("walk"),"free locomotion is not a combat command")
+assert(game["rw_action_forbidden"]("rift_shift"),"legacy rift-shift action is explicitly forbidden")
+assert(not game["rw_buffer_valid"](["strike","heavy","parry","slip"]),"input buffer rejects more than three actions")
+
+vary perfect := game["rw_new_game"]()
+vary index := 0
+loop while index < 67 {
+    change perfect := game["rw_tick"](perfect,"none")
+    change index := index + 1
+}
+change perfect := game["rw_tick"](perfect,"parry")
+assert(perfect[7] == "staggered" and perfect[11] == "perfect_parry","17-tick parry window produces a perfect parry")
+assert(perfect[14] == "perfect","perfect defense is recorded")
+
+vary counter_age := 0
+loop while counter_age < 53 {
+    change perfect := game["rw_tick"](perfect,"none")
+    change counter_age := counter_age + 1
+}
+assert(perfect[9] >= 54 and perfect[9] <= 78,"counter opportunity opens after perfect defense")
+change perfect := game["rw_tick"](perfect,"counter")
+assert(perfect[11] == "counter_hit" and perfect[3] == 780,"counterstrike consumes the opening and damages the Warden")
+
+vary normal := game["rw_new_game"]()
+vary normal_age := 0
+loop while normal_age < 60 {
+    change normal := game["rw_tick"](normal,"none")
+    change normal_age := normal_age + 1
+}
+change normal := game["rw_tick"](normal,"parry")
+assert(normal[14] == "normal" and normal[2] == 974,"normal parry mitigates but does not erase damage")
+
+vary slip := game["rw_new_game"]()
+vary slip_age := 0
+loop while slip_age < 66 {
+    change slip := game["rw_tick"](slip,"none")
+    change slip_age := slip_age + 1
+}
+change slip := game["rw_tick"](slip,"slip")
+assert(slip[11] == "perfect_slip" and slip[7] == "staggered","matched slip defeats the high melee attack")
+
+make recovery := ["rift-warden.state/v2",0,1000,800,"examination",0,126,"recovery",0,-1,0,"none","none",0,"none","fighting"]
+make phase_two := game["rw_tick"](recovery,"heavy")
+assert(phase_two[3] == 635 and phase_two[4] == "fracture","boss health crossing advances to fracture phase")
+
+make final_opening := ["rift-warden.state/v2",0,1000,150,"verdict",0,126,"recovery",0,-1,0,"none","none",0,"none","fighting"]
+make victory := game["rw_tick"](final_opening,"heavy")
+assert(victory[3] == 0 and victory[7] == "defeated" and victory[15] == "victory","final hit resolves the duel")
+
+make exposed := ["rift-warden.state/v2",0,90,1000,"examination",0,84,"telegraph",0,-1,0,"none","none",0,"none","fighting"]
+make defeat := game["rw_tick"](exposed,"none")
+assert(defeat[2] == 0 and defeat[15] == "defeat","unanswered Warden strike can defeat the challenger")
+
+assert(dak["rw_dak_descriptor_valid"](),"DAK Illidia descriptor validates")
+assert(dak["rw_dak_map_input"]("q") == "parry","physical input is normalized to a Reaper action")
+assert(dak["rw_dak_map_input"]("unknown") == "none","unknown input fails closed")
+make frame_state := dak["rw_dak_advance_frame"](game["rw_new_game"](),["none","none"])
+assert(game["rw_state_valid"](frame_state) and frame_state[1] == 2,"60 Hz frame advances two 120 Hz Reaper ticks")
+assert(size(dak["rw_dak_advance_frame"](game["rw_new_game"](),["none"])) == 0,"incomplete host frame is rejected")
+assert(size(dak["rw_dak_advance_frame"](game["rw_new_game"](),["walk","none"])) == 0,"forbidden action cannot enter the duel")
+make scene := dak["rw_dak_scene"](game["rw_new_game"](),"ru")
+assert(kind(scene) == "list" and scene[0] == "OK","Illidia receives a valid semantic scene packet")
+
+emit "RIFT_WARDEN_REAPER_ONLY:PASS"

@@ -1,0 +1,57 @@
+name: Rift Warden Reaper gameplay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/applications/illidia/games/rift_warden*.rpr"
+      - "tests/rift_warden_reaper.rpr"
+      - "docs/RIFT_WARDEN_INTEGRATION.md"
+      - ".github/workflows/rift-warden-reaper.yml"
+  push:
+    branches: [main, "work/**"]
+    paths:
+      - "src/applications/illidia/games/rift_warden*.rpr"
+      - "tests/rift_warden_reaper.rpr"
+      - "docs/RIFT_WARDEN_INTEGRATION.md"
+      - ".github/workflows/rift-warden-reaper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Reaper language runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: main
+          path: toolchain/reaper
+      - name: Set up reference runtime host
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Reaper modules
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: |
+          python -m reaper --check src/applications/illidia/games/rift_warden_core.rpr
+          python -m reaper --check src/applications/illidia/games/rift_warden.rpr
+          python -m reaper --check tests/rift_warden_reaper.rpr
+      - name: Run Reaper reference interpreter
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: |
+          python -m reaper tests/rift_warden_reaper.rpr
+          python -m reaper tests/illidia_arcade_trio.rpr
+      - name: Run Reaper bytecode VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: |
+          python -m reaper --engine vm tests/rift_warden_reaper.rpr
+          python -m reaper --engine vm tests/illidia_arcade_trio.rpr
+      - name: Validate DAK game catalogue
+        run: python -m json.tool config/catalogs/games.v1.json >/dev/null

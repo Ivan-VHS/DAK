@@ -1,4 +1,4 @@
-# Reaper tree-walk / VM conformance for the Illidia Arcade 2027 trio.
+# Reaper tree-walk / VM conformance for the Illidia Arcade 2027 catalogue.
 # Run from the DAK repository root after installing the Reaper reference runtime.
 
 import "../applications/illidia/games/illidia_arcade.rpr" as illidia
@@ -6,8 +6,8 @@ import "../applications/illidia/games/orbital_rage.rpr" as orbital
 import "../applications/illidia/games/neon_overdrive.rpr" as neon
 import "../applications/illidia/games/cirkus_zero.rpr" as circus
 
-assert(illidia["illidia_catalog_valid"](), "Illidia must publish exactly three unique one-button games")
-assert(size(illidia["illidia_game_catalog"]()) == 3, "Illidia arcade catalogue must contain three games")
+assert(illidia["illidia_catalog_valid"](), "Illidia must publish four unique games, including the medieval Reaper boss duel")
+assert(size(illidia["illidia_game_catalog"]()) == 4, "Illidia catalogue must contain the original trio and Rift Warden")
 
 make orbital_a := orbital["orbital_new_game"]()
 make orbital_b := orbital["orbital_tick"](orbital_a, true)
