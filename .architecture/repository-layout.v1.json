@@ -513,7 +513,37 @@
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
+      "purpose": "Typed project-tree, identity namespace and reference-resolution standard."
+    },
+    {
+      "id": "verification.project-hierarchy-manifest",
+      "path": "project-hierarchy.v1.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Machine-readable directory-root, identifier-namespace and reference-type manifest."
+    },
+    {
+      "id": "verification.project-hierarchy-schema",
+      "path": "schemas/project-hierarchy.v1.schema.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Versioned JSON Schema for the project hierarchy and reference manifest."
+    },
+    {
+      "id": "mora.kontexa-standalone-app",
+      "path": "mora/apps/kontexa",
+      "kind": "directory",
+      "layer": "host-applications",
+      "owner": "mora",
+      "state": "present",
+      "required": false,
+      "purpose": "Standalone, separately installed DAK user-space document translation application with its own package, browser assets, manifest and tests."
     }
   ],
   "planned_subsystems": [
