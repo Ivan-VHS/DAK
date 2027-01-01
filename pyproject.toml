@@ -36,8 +36,9 @@ dak-evidence-submit = "dak.ecosystem.client:main"
 package-dir = {"" = "python", "dakos" = "dakos", "tools" = "tools"}
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
+where = ["python", "."]
+include = ["dak*", "dakos*", "tools*"]
+exclude = ["dakboot", "dakboot.*"]
 
 [tool.setuptools.package-data]
 "dak" = ["download-catalog.v1.json"]
