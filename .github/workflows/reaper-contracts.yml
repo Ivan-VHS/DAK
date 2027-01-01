@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  config/contracts:
+  config_contracts:
     runs-on: ubuntu-latest
     steps:
       - name: Check out Dak and pinned specialist src/projects
@@ -19,8 +19,8 @@ jobs:
           path: src/DAK
           submodules: recursive
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
 
       - name: Check every Reaper source file
         shell: bash
