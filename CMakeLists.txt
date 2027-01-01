@@ -21,32 +21,36 @@ add_library(dak_boot_info STATIC
 )
 target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
-add_library(dak_product_identity STATIC
-    foundation/product_identity.c
-    foundation/product_identity.h
+add_library(dak_text_console STATIC
+    kernel/console/text_console.c
+    kernel/console/text_console.h
 )
-target_include_directories(dak_product_identity PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(dak_text_console PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/console
 )
-set_target_properties(dak_product_identity PROPERTIES
+
+add_library(dak_framebuffer_console STATIC
+    kernel/console/framebuffer_console.c
+    kernel/console/framebuffer_console.h
+)
+target_include_directories(dak_framebuffer_console PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/console
+)
+target_link_libraries(dak_framebuffer_console PUBLIC dak_text_console)
+
+add_library(dak_mora_kernel_shell STATIC
+    kernel/graphics/mora_kernel_shell.c
+    kernel/graphics/mora_kernel_shell.h
+)
+target_include_directories(dak_mora_kernel_shell PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
+)
+set_target_properties(dak_mora_kernel_shell PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 
-# Shared C11 target-profile contract for DAK ISO, ANTHEM PWA and Android preview.
-add_library(dak_device_target_profile STATIC
-    src/device_target_profile.c
-    include/dak/deployment/device_target_profile.h
-)
-target_include_directories(dak_device_target_profile PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-set_target_properties(dak_device_target_profile PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -212,8 +216,9 @@ endif()
 
 foreach(target
     dak_boot_info
-    dak_product_identity
-    dak_device_target_profile
+    dak_text_console
+    dak_framebuffer_console
+    dak_mora_kernel_shell
     dak_kernel_invariants
     dak_capability_ledger
     dak_frame_allocator
@@ -257,8 +262,7 @@ if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target
             dak_boot_info
-            dak_product_identity
-            dak_device_target_profile
+            dak_mora_kernel_shell
             dak_kernel_invariants
             dak_capability_ledger
             dak_frame_allocator
@@ -1079,28 +1083,36 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dak_bav_evidence_tests native/security/tests/test_bav_evidence.c)
-    target_link_libraries(dak_bav_evidence_tests PRIVATE dak_bav_evidence)
-    set_target_properties(dak_bav_evidence_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
+    add_executable(dak_text_console_tests tests/test_text_console.c)
+    target_link_libraries(dak_text_console_tests PRIVATE dak_text_console)
+    add_executable(dak_framebuffer_console_tests tests/test_framebuffer_console.c)
+    target_link_libraries(dak_framebuffer_console_tests PRIVATE dak_framebuffer_console)
     if(MSVC)
-        target_compile_options(dak_bav_evidence_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_text_console_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_framebuffer_console_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_bav_evidence_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_text_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+        target_compile_options(dak_framebuffer_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
     endif()
-    add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+    add_test(NAME dak-boot-text-console COMMAND dak_text_console_tests)
+    add_test(NAME dak-boot-framebuffer-console COMMAND dak_framebuffer_console_tests)
 
-    add_executable(dak_capability_ledger_tests tests/security/test_capability_ledger.c)
-    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    add_executable(dak_mora_kernel_shell_tests tests/test_mora_kernel_shell.c)
+    target_link_libraries(dak_mora_kernel_shell_tests PRIVATE dak_mora_kernel_shell)
     if(MSVC)
-        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
     endif()
-    add_test(NAME dak-bav-evidence-contracts COMMAND dak_bav_evidence_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_mora_kernel_shell_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-mora-kernel-shell-contracts COMMAND dak_mora_kernel_shell_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)

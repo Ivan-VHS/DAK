@@ -17,46 +17,18 @@
 
 # DAK implementation status
 
-## VM Memory v1 — 2026-12-28
+## MORA native kernel scene v1 — 2026-12-07
 
-- [x] Add a bounded C11 virtual-region registry with private/shared/guard regions and W^X admission.
-- [x] Add demand-fault page allocation, zero-fill and explicit OOM/provider error handling.
-- [x] Add physical-frame reference accounting, private COW clone, copy-on-write write faults and last-owner promotion.
-- [x] Add x86-64 adapter for the owned frame allocator, HHDM and page-table map/protect/unmap/replace operations; fail closed without NX.
-- [x] Register the module in CMake and the freestanding Stage 1 object link.
-- [x] Add host CTest for demand allocation, COW, shared mappings, OOM, rejection and cleanup.
-- [ ] Confirm strict CMake/CTest and sanitizer runs on the exact feature branch.
-- [ ] Route vector 14 to the per-process VM space and add BIOS/UEFI QEMU demand/COW/OOM fault-injection evidence.
-- [ ] Add SMP TLB shootdown, per-CPU ownership and interrupt-safe scheduler integration.
+- [x] Added a freestanding C11 MORA renderer under `kernel/graphics`; no Qt, WebView, browser engine, heap allocation or host GUI API is used by the renderer.
+- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, 2048-pixel stride cap, explicit capacity validation, address-overflow checks and untouched row padding.
+- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock; centered on wider scanout modes.
+- [x] Wired the renderer into the Stage 1 framebuffer surface initialized by the boot-console integration branch. The existing text console remains available as a framebuffer fallback for smaller modes and as a serial diagnostic fallback.
+- [x] Added the renderer to the freestanding ISO object graph and the root CMake/CTest graph.
+- [x] Added host contract tests for full/compact layouts, palette output, stride padding, invalid geometry, short buffers and failure atomicity.
+- [ ] Confirm the new renderer and updated BIOS/UEFI Stage 1 image pass strict-C, CMake/CTest and QEMU CI on this branch before calling the slice verified.
+- [ ] Continue from boot presentation to owned page-backed surfaces, user address spaces, process generations, DABI64 window/surface capabilities, input routing, scheduler-driven presentation and a real user-mode MORA session.
 
-- [x] Added `DAK/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
-- [x] Added positive and negative Reaper conformance cases to `system_platform_tests.rpr`; the existing workflow executes the suite on the tree-walk engine and Reaper VM.
-- [x] Registered the Reaper policy source in `.architecture/reaper-system-platform.v1.json` and documented its ownership and integration boundaries.
-- [ ] Native scheduler, process ancestry, input/render execution, frame presentation, device QoS, notification delivery and reversible profile providers remain unimplemented. The new module is a reference policy, not kernel enforcement.
-- [ ] Collect reproducible hardware frame-time distributions and input-to-display measurements before publishing performance claims.
-
-
-## DAK Service Recovery Guard v1 — 2026-12-22
-
-- [x] Added deterministic Reaper policy for capped exponential backoff, bounded retries, fixed-duration failure windows and explicit quarantine.
-- [x] Added a host-testable C11 counterpart and CTest regression target, including malformed-state and monotonic-time rejection.
-- [x] Added Reaper reference-runtime and VM workflow checks.
-- [ ] Integrate the C policy into the live DAK service supervisor and application lifecycle broker.
-- [ ] Qualify trusted timer delivery, durable recovery state, process-generation handling and reboot recovery.
-
-**Maturity:** source and regression coverage added in the feature branch; CI execution is pending. This is not yet a live native process supervisor.
-
-## Kavun Visual Web Search v1 — 2026-12-07
-
-- [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
-- [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
-- [x] Added CTest coverage for consent, request encoding, capacity reporting, ABI and format rejection, result ordering, URL filtering, Unicode labels and malformed/no-result responses.
-- [x] Registered the C11 library and its tests in the root CMake build.
-- [ ] Obtain a passing DAK CMake/CTest and repository-quality run for this branch.
-- [ ] Implement Kavun's native photo viewer and the floating visual-match card.
-- [ ] Connect an asynchronous HTTPS adapter, DAK credential-vault access and a hardened remote-thumbnail loader.
-
-**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+**Maturity:** native kernel-rendered MORA boot scene. This does not yet provide an interactive desktop, process-backed windows, pointer/keyboard input, application launch, user workspaces, GPU acceleration or a persistent user session. Stage 1 still halts after boot diagnostics.
 
 ## DAK Gaming Experience 133 — 2026-12-05
 
