@@ -4,6 +4,7 @@
 #include <stdnoreturn.h>
 
 #include "../../../include/duck/limine_abi.h"
+#include "dak/system_layer.h"
 
 #include "duck_cpu.h"
 #include "serial.h"
@@ -427,7 +428,21 @@ _Noreturn void kmain(void)
 {
     uint64_t trace_time = 1u;
     uint64_t usable_memory_bytes;
+    size_t system_layer_count = 0u;
+    const dak_system_layer_descriptor *system_layers;
     serial_init();
+
+    system_layers = dak_system_layer_catalog(&system_layer_count);
+    if (system_layers == NULL ||
+        system_layer_count != (size_t)DAK_SYSTEM_LAYER_COUNT ||
+        dak_system_layer_validate_catalog() != DAK_SYSTEM_LAYER_OK ||
+        dak_system_layer_find(DAK_LAYER_GAME_SESSION_BROKER) == NULL) {
+        serial_write("[system-layer] catalogue validation failed; kernel halted\\n");
+        halt_forever();
+    }
+    serial_write("[system-layer] validated ");
+    serial_write_dec((uint64_t)system_layer_count);
+    serial_write(" domains; game-session broker remains dependency-gated\\n");
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
