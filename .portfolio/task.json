@@ -2,12 +2,13 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Specify the OS-owned GPU host provider boundary for HYR surfaces, device lifecycle, queues, capabilities, frame pacing and device loss; HYR receives unprivileged callbacks and never loads kernel drivers.",
+  "contribution": "Specify the OS-owned GPU host provider boundary and repair both existing ecosystem gitlink URLs so DAK CI can check out the exact Reaper and Kaskad commits.",
   "deliverables": [
     "config/schemas/hyr-gpu-host-provider.v1.schema.json",
     "docs/HYR_GPU_HOST_PROVIDER_V1.md",
+    ".gitmodules",
     ".portfolio/task.json"
   ],
-  "status": "implemented",
-  "evidence": "Added a DAK host/provider contract aligned with the existing GPU HAL architecture. No native provider or platform driver has been newly implemented or hardware-tested by this task."
+  "evidence": "Added host/provider contract and mapped the exact existing Reaper and Kaskad gitlink SHAs to verified upstream URLs. No new native provider or platform driver was implemented by this contract task; CI rerun pending.",
+  "status": "implemented"
 }
