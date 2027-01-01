@@ -295,13 +295,13 @@ DAK Shell переносит визуальный язык DAK на другие
 
 | Платформа | Пакет | Установка |
 |---|---|---|
-| Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | Распаковать и запустить `dak-desktop.exe` |
+| Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | Распаковать и выполнить `install-windows.ps1` для установки без прав администратора |
 | Linux (Ubuntu/Fedora/Arch) | [dak-shell-linux-x64.tar.gz](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz) | Распаковать, установить Qt 6 runtime-зависимости и запустить `launch-dak-shell.sh` |
 | macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | Переместите всю распакованную папку в Applications и откройте `.app` внутри; каталоги runtime Mora должны оставаться рядом. |
 | Android 12–14 | [dak-shell-android-universal-debug.apk](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk) | Установить preview APK и выбрать DAK Shell как приложение «Главный экран» |
 
 **Доступность загрузок:** прямые ссылки на файлы станут активны после появления тега `dak-shell-v0.1.0`, успешной сборки всех платформ и публикации Release. До этого проверяйте [список релизов DAK Shell](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell): установщики пока не считаются опубликованными. Android APK на первом этапе будет подписан debug-ключом и не является production-релизом для Google Play или F-Droid.
 
-Три темы — Sovereign Dark, Plasma Night и Crimson Alert — генерируются из единого JSON-источника. Проверка: `node tools/dak-shell/build-theme-tokens.mjs` и `node tools/dak-shell/test-theme-tokens.mjs`. Требования, инструкции, границы интеграции и критерии готовности описаны в [руководстве DAK Shell](docs/platform-shells/README.md).
+Три темы — Sovereign Dark, Plasma Night и Crimson Alert — генерируются из единого JSON-источника. Для Mora задайте `DAK_SHELL_THEME=sovereign-dark`, `plasma-night` или `crimson-alert`; в Android Launcher темы переключаются нажатием на название темы в верхней панели. Проверка: `node tools/dak-shell/build-theme-tokens.mjs` и `node tools/dak-shell/test-theme-tokens.mjs`. Требования, инструкции, границы интеграции и критерии готовности описаны в [руководстве DAK Shell](docs/platform-shells/README.md).
 
 DAK Shell Android Launcher не является DAK Anthem. DAK Anthem остаётся самостоятельным мобильным продуктом DAK; DAK Shell — дополнительное приложение для уже установленной Android. В настольных ОС Mora интегрируется как обычное приложение и не заменяет нативные оконные менеджеры.
