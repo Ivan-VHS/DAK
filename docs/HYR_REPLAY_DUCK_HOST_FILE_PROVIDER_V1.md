@@ -1,8 +1,8 @@
-# HYR replay host file provider — Duck v1
+# HYR replay host file provider — DAK v1
 
 ## Boundary
 
-HYR encodes and decodes replay bytes in caller-owned memory. The Duck user-space host provider owns path selection, file permissions, bounded reads, durable writes and error mapping. No replay file operation belongs in the HYR simulation tick, a kernel driver, or an ambient-privilege service.
+HYR encodes and decodes replay bytes in caller-owned memory. The DAK user-space host provider owns path selection, file permissions, bounded reads, durable writes and error mapping. No replay file operation belongs in the HYR simulation tick, a kernel driver, or an ambient-privilege service.
 
 ## Read path
 
@@ -28,7 +28,7 @@ The provider must be explicitly granted read or write access to the selected pat
 
 ## Determinism boundary
 
-Filesystem timestamps, file names and write timing are not simulation inputs. They must not affect ticks, state hashes, input sequence numbers or replay contents. Duck does not reinterpret game commands and does not provide an authenticated network identity merely because a replay file passes CRC32.
+Filesystem timestamps, file names and write timing are not simulation inputs. They must not affect ticks, state hashes, input sequence numbers or replay contents. DAK does not reinterpret game commands and does not provide an authenticated network identity merely because a replay file passes CRC32.
 
 ## Status
 
