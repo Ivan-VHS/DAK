@@ -108,6 +108,8 @@ LIMINE_EFI="$(find_one BOOTX64.EFI)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
+    # Prevent host libc fortify wrappers in the freestanding kernel image.
+    -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
