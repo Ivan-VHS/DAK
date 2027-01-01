@@ -11,7 +11,7 @@ jobs:
   build-fonts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -24,7 +24,7 @@ jobs:
         run: |
           python design-system/type-foundry/build_foundry.py
           python design-system/type-foundry/validate_foundry.py --full
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: ivhs-foundry-133
           path: |
