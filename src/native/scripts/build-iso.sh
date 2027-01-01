@@ -69,8 +69,8 @@ make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld REAPER_C="${REAPER_C}"
 
 KERNEL_ELF="$NATIVE_ROOT/kernel/build/kernel.elf"
 readelf -h "$KERNEL_ELF" | grep -q 'ELF64'
-readelf -S "$KERNEL_ELF" | grep -q '\\.limine_requests'
-readelf -S "$KERNEL_ELF" | grep -q '\\.note.dak.abi'
+readelf -S "$KERNEL_ELF" | grep -Fq '.limine_requests'
+readelf -S "$KERNEL_ELF" | grep -Fq '.note.dak.abi'
 readelf -l "$KERNEL_ELF" | grep -q 'NOTE'
 nm -g --defined-only "$KERNEL_ELF" | grep -q 'reaper_kernel_stage0$'
 if [[ -n "$(nm -u "$KERNEL_ELF")" ]]; then
