@@ -581,6 +581,12 @@ endif()
 
 include(CTest)
 
+# Native GPU HAL/RHI and bounded fault-recovery policy.
+add_subdirectory(native/graphics)
+
+# Shared native installer core and add-only second-OS installer.
+add_subdirectory(native/installer)
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 
