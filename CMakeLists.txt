@@ -2018,6 +2018,20 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-cursor-profile-contract COMMAND dak_cursor_profile_tests)
 
+    add_executable(dak_effect_policy_tests tests/test_effect_policy.c)
+    target_link_libraries(dak_effect_policy_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_effect_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_effect_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_effect_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-effect-capability-enforcement COMMAND dak_effect_policy_tests)
+
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
     set_target_properties(dak_kavun_photo_search_tests PROPERTIES
