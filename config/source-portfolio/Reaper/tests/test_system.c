@@ -47,7 +47,7 @@ static ReaperSystemHost make_host(FakeHost *fake, uint64_t capabilities) {
 
 static void test_catalog(void) {
     size_t index;
-    assert(reaper_system_operation_count() == 67U);
+    assert(reaper_system_operation_count() == 71U);
     for (index = 0U; index < reaper_system_operation_count(); ++index) {
         const ReaperSystemOperationInfo *info = reaper_system_operation_at(index);
         assert(info != NULL);
@@ -56,7 +56,7 @@ static void test_catalog(void) {
         assert(info->effect != NULL && info->effect[0] != '\0');
         assert(reaper_system_operation_find(info->operation) == info);
     }
-    assert(reaper_system_operation_at(67U) == NULL);
+    assert(reaper_system_operation_at(71U) == NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_DESKTOP_OUTPUT_ENUMERATE) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_DESKTOP_WINDOW_CREATE) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_DESKTOP_SESSION_SWITCH) != NULL);
@@ -64,6 +64,10 @@ static void test_catalog(void) {
     assert(reaper_system_operation_find(REAPER_SYSTEM_FS_SYNC) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_FS_SYNC_DIRECTORY) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_FS_ATOMIC_REPLACE) != NULL);
+    assert(reaper_system_operation_find(REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED) != NULL);
+    assert(reaper_system_operation_find(REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES) != NULL);
+    assert(reaper_system_operation_find(REAPER_SYSTEM_FS_WATCH_DIRECTORY) != NULL);
+    assert(reaper_system_operation_find(REAPER_SYSTEM_FS_INOTIFY_EXEC) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_GPU_DEVICE_ENUMERATE) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_GPU_COMMAND_SUBMIT) != NULL);
     assert(reaper_system_operation_find(REAPER_SYSTEM_AUDIO_DEVICE_ENUMERATE) != NULL);
@@ -181,6 +185,57 @@ static void test_desktop_capability_gates(void) {
     assert(fake.last_operation == REAPER_SYSTEM_DESKTOP_NOTIFICATION_POST);
 }
 
+
+static void test_security_specific_capability_gates(void) {
+    FakeHost fake = {0};
+    ReaperSystemError error;
+    size_t output_size = 99U;
+    ReaperSystemHost host;
+    const char input[] = "{}";
+
+    host = make_host(&fake, REAPER_SYSTEM_CAP_PROCESS_CONTROL);
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_ACCESS_DENIED);
+    assert(output_size == 0U && fake.calls == 0U);
+
+    host = make_host(&fake, REAPER_SYSTEM_CAP_PROCESS_CONTROL |
+                            REAPER_SYSTEM_CAP_PROCESS_ISOLATE);
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_OK);
+    assert(fake.last_operation == REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED);
+    assert(fake.calls == 1U);
+
+    host = make_host(&fake, REAPER_SYSTEM_CAP_FS_HANDLE);
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_FS_WATCH_DIRECTORY,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_ACCESS_DENIED);
+    assert(output_size == 0U && fake.calls == 1U);
+
+    host = make_host(&fake, REAPER_SYSTEM_CAP_FS_HANDLE |
+                            REAPER_SYSTEM_CAP_FS_WATCH |
+                            REAPER_SYSTEM_CAP_PROCESS_CONTROL);
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_FS_INOTIFY_EXEC,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_ACCESS_DENIED);
+    assert(output_size == 0U && fake.calls == 1U);
+
+    host.granted_capabilities |= REAPER_SYSTEM_CAP_PROCESS_ISOLATE;
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_FS_INOTIFY_EXEC,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_OK);
+    assert(fake.last_operation == REAPER_SYSTEM_FS_INOTIFY_EXEC);
+    assert(fake.calls == 2U);
+
+    host = make_host(&fake, REAPER_SYSTEM_CAP_PROCESS_INSPECT);
+    assert(reaper_system_invoke(&host, REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES,
+                                input, sizeof(input) - 1U, NULL, 0U,
+                                &output_size, &error) == REAPER_SYSTEM_OK);
+    assert(fake.last_operation == REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
+    assert(fake.calls == 3U);
+}
+
 static void test_host_failures_and_contract_violation(void) {
     FakeHost fake = {0};
     ReaperSystemHost host = make_host(&fake, REAPER_SYSTEM_CAP_CLOCK);
@@ -270,6 +325,7 @@ int main(void) {
     test_desktop_capability_gates();
     test_host_failures_and_contract_violation();
     test_gpu_audio_and_durable_storage_capabilities();
+    test_security_specific_capability_gates();
     puts("reaper system API tests passed");
     return 0;
 }
