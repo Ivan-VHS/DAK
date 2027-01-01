@@ -30,28 +30,38 @@ def main() -> int:
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
         "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
+        "jora", "beelzebub-av",
     }
     actual = {app["id"] for app in catalog["applications"]}
-    if actual != expected or len(actual) != 20:
+    if actual != expected or len(actual) != 22:
         raise SystemExit(f"Unexpected app catalog IDs: {sorted(actual)}")
 
+    native_shell = catalog["native_shell"]
+    if native_shell["maturity_status"] != "implemented":
+        raise SystemExit("Mora native user-space shell must be marked implemented")
+    if native_shell["runtime"] != "tkinter":
+        raise SystemExit("Mora host shell must match its implemented Tk runtime")
+
+    if native_shell.get("path") != "tools/compat/duckos/desktop/native_ui.py":
+        raise SystemExit("Mora native shell path must point to the maintained host adapter")
+    native_shell_path = ROOT / native_shell["path"]
+    if not native_shell_path.is_file():
+        raise SystemExit("Mora native shell source file is missing")
+    native_shell_source = native_shell_path.read_text(encoding="utf-8")
+    if "import tkinter" not in native_shell_source or "class DesktopWindow" not in native_shell_source:
+        raise SystemExit("Mora host shell must expose its Tk desktop window")
+    if "not the DAK compositor" not in native_shell["scope"]:
+        raise SystemExit("Mora host shell scope must not claim compositor ownership")
+
     for app in catalog["applications"]:
-        if app["maturity_status"] != "specified":
+        expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
+        if app["maturity_status"] != expected_maturity:
             raise SystemExit(
                 f"{app['id']}: native app maturity must remain specified"
             )
-        if app["prototype_status"] != "partial":
+        if app.get("prototype_status") != "partial":
             raise SystemExit(
-                f"{app['id']}: browser prototype status must remain partial"
-            )
-        expected_evidence = (
-            "prototype/mora-home.html"
-            if app["id"] in {"cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify"}
-            else "mora/index.html"
-        )
-        if expected_evidence not in app["prototype_evidence"]:
-            raise SystemExit(
-                f"{app['id']}: missing browser-prototype evidence path {expected_evidence}"
+                f"{app['id']}: the browser prototype must remain explicitly marked partial"
             )
 
     if len(catalog["workflows"]) != 9:

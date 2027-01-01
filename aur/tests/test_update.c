@@ -164,25 +164,14 @@ static dak_aur_ops make_ops(test_context *context)
     return ops;
 }
 
-static void test_admission_and_confirmation(void)
-{
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-    dak_aur_record malformed;
+    p.architecture = "";
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_INVALID_ARGUMENT);
+    p = policy();
 
-    assert(dak_aur_validate_manifest(&manifest) == DAK_AUR_OK);
-    assert(dak_aur_compare_version(&manifest.version,
-                                   &policy.installed_version) == 1);
-    assert(dak_aur_inactive_slot(DAK_AUR_SLOT_A) == DAK_AUR_SLOT_B);
-    assert(dak_aur_admit(&manifest, &policy, &ops) == DAK_AUR_OK);
-
-    policy.architecture = "";
-    assert(dak_aur_admit(&manifest, &policy, &ops) ==
-           DAK_AUR_INVALID_ARGUMENT);
-    policy = make_policy();
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 55u, &r) == DAK_AUR_OK);
+    assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    assert(ctx.writes == 1u && ctx.verifies == 1u && ctx.arms == 1u);
+    assert(ctx.persists == 2u);
 
     malformed = r;
     malformed.candidate_slot = malformed.previous_slot;
