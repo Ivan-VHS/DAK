@@ -96,6 +96,33 @@ tar -C "$ROOT" \
     --exclude='*/.venv' --exclude='*/CMakeFiles' \
     -cf - . | tar -C "$PAYLOAD/dak" -xf -
 
+echo "[7.1/8] Preserve every fetched branch, tag and reachable commit"
+HISTORY_DIR="$PAYLOAD/dak/release/repository-history"
+mkdir -p "$HISTORY_DIR"
+
+# The workflow checks out with fetch-depth: 0, so origin refs and their complete
+# reachable histories are available. Keep the runnable source tree at one
+# validated revision and preserve other branches as refs, not as a blind merge.
+git -C "$ROOT" bundle create "$HISTORY_DIR/DAK-all-refs.bundle" --all
+git -C "$ROOT" bundle verify "$HISTORY_DIR/DAK-all-refs.bundle"
+git -C "$ROOT" for-each-ref \
+    --format='%(refname) %(objectname)' \
+    refs/remotes/origin | LC_ALL=C sort > "$HISTORY_DIR/BRANCHES.txt"
+git -C "$ROOT" for-each-ref \
+    --format='%(refname) %(objectname)' \
+    refs/tags | LC_ALL=C sort > "$HISTORY_DIR/TAGS.txt"
+git -C "$ROOT" for-each-ref \
+    --format='%(refname) %(objectname)' | LC_ALL=C sort > "$HISTORY_DIR/REFS.txt"
+git -C "$ROOT" rev-list --all --count > "$HISTORY_DIR/REACHABLE-COMMITS.txt"
+
+test -s "$HISTORY_DIR/DAK-all-refs.bundle"
+test -s "$HISTORY_DIR/BRANCHES.txt"
+test -s "$HISTORY_DIR/REFS.txt"
+
+BRANCH_REF_COUNT="$(wc -l < "$HISTORY_DIR/BRANCHES.txt" | tr -d ' ')"
+TAG_REF_COUNT="$(wc -l < "$HISTORY_DIR/TAGS.txt" | tr -d ' ')"
+REACHABLE_COMMIT_COUNT="$(cat "$HISTORY_DIR/REACHABLE-COMMITS.txt")"
+
 copy_binary() {
     local source="$1" destination="$2"
     if [[ -f "$source" ]]; then
@@ -156,6 +183,10 @@ cat > "$PAYLOAD/dak/release/BUILD-INFO.txt" <<EOF
 DAK Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
 DAK source revision: $(git -C "$ROOT" rev-parse HEAD)
+DAK remote branch refs preserved: $BRANCH_REF_COUNT
+DAK tag refs preserved: $TAG_REF_COUNT
+DAK reachable commits preserved: $REACHABLE_COMMIT_COUNT
+DAK all-ref Git bundle: release/repository-history/DAK-all-refs.bundle
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
 Kaskad K3: pytyliki-k3 (bounded signed-int64; radix 1000; strict canonical profile)
