@@ -1,0 +1,183 @@
+name: Reaper system platform contracts
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-system-platform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and its pinned Reaper runtime
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up the Reaper reference runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check out the canonical Reaper runtime for SaaS Common v1
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 6e86d3466737a317019d53a0c029caa82161a208
+          path: _deps/Reaper
+
+
+      - name: Check unified Duck application catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python -m unittest tests.test_unified_application_catalog -v
+          python tools/validate_duck_application_catalog.py
+
+      - name: Check and execute the 50-app Reaper catalog contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/tests/reaper/application_catalog_50_tests.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/runtime.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/domain_contracts.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/workflows.rpr"
+          python -m reaper --check "$source"
+          python -m reaper "$source" | tee duck-app-catalog-reference.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-reference.txt
+          python -m reaper --engine vm "$source" | tee duck-app-catalog-vm.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-vm.txt
+
+      - name: Check all DAK Reaper source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' source; do
+            PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$source"
+          done < <(find "$GITHUB_WORKSPACE/dakos" -type f -name '*.rpr' -print0)
+
+      - name: Run system platform contracts with the reference engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
+
+      - name: Check and execute Sovereign Kernel Reaper policy on both engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/policy/specs/kernel/sovereign_core.rpr"
+          tests="$GITHUB_WORKSPACE/policy/tests/sovereign_kernel_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee sovereign-kernel-reference.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_RPR_V1:PASS" sovereign-kernel-reference.txt
+          python -m reaper --engine vm "$tests" | tee sovereign-kernel-vm.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_RPR_V1:PASS" sovereign-kernel-vm.txt
+
+      - name: Validate and execute SaaS Common v1 across all 45 DAK applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --check policy/specs/applications/saas_adapters_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps.txt
+          grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --engine vm policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps-vm.txt
+          grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps-vm.txt
+
+      - name: Validate all 563 Reaper system-program modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_system_programs_563.py
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check DAK/system/program_runtime.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check DAK/system/system_programs_563.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check tests/reaper/system_programs_563_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper tests/reaper/system_programs_563_tests.rpr | tee system-programs-treewalk.txt
+          grep -qx "DAK_SYSTEM_PROGRAMS_563_V1:PASS" system-programs-treewalk.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm tests/reaper/system_programs_563_tests.rpr | tee system-programs-vm.txt
+          grep -qx "DAK_SYSTEM_PROGRAMS_563_V1:PASS" system-programs-vm.txt
+
+      - name: Run system platform contracts with the Reaper VM
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
+
+      - name: Check and execute Duck 563 system programs on both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/policy/specs/system/system_program_catalog_563.rpr"
+          tests="$GITHUB_WORKSPACE/policy/tests/system_program_catalog_563_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee duck-system-programs-reference.txt
+          grep -qx "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS" duck-system-programs-reference.txt
+          python -m reaper --engine vm "$tests" | tee duck-system-programs-vm.txt
+          grep -qx "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS" duck-system-programs-vm.txt
+
+  game-first-schemas:
+    name: Validate DAK game-first schema fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate schemas and reject invalid contract instances
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python - <<'PY'
+          import copy
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          cases = [
+              ("schemas/dak.game-profile.v1.schema.json", "contracts/examples/game-profile.v1.json"),
+              ("schemas/dak.frame-telemetry.v1.schema.json", "contracts/examples/frame-telemetry.v1.json"),
+              ("schemas/dak.hardware-topology.v1.schema.json", "contracts/examples/hardware-topology.v1.json"),
+              ("schemas/dak.shader-compat.v1.schema.json", "contracts/examples/shader-compat.v1.json"),
+              ("schemas/dak.slot-release.v1.schema.json", "contracts/examples/slot-release.v1.json"),
+          ]
+
+          validators = {}
+          instances = {}
+          for schema_path, instance_path in cases:
+              schema = json.loads(Path(schema_path).read_text(encoding="utf-8"))
+              instance = json.loads(Path(instance_path).read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              validator.validate(instance)
+              validators[schema_path] = validator
+              instances[schema_path] = instance
+              print(f"VALID {schema_path} <- {instance_path}")
+
+          negative_cases = [
+              ("schemas/dak.game-profile.v1.schema.json", lambda x: x.update({"unexpected": True})),
+              ("schemas/dak.frame-telemetry.v1.schema.json", lambda x: x.update({"frame_time_us": -1})),
+              ("schemas/dak.hardware-topology.v1.schema.json", lambda x: x["gpus"][0].update({"pci_bdf": "not-a-bdf"})),
+              ("schemas/dak.shader-compat.v1.schema.json", lambda x: x.update({"artifact_key": "bad"})),
+              ("schemas/dak.slot-release.v1.schema.json", lambda x: x.update({"fallback_slot_id": x["slot_id"]})),
+          ]
+
+          for schema_path, mutate in negative_cases:
+              invalid = copy.deepcopy(instances[schema_path])
+              mutate(invalid)
+              if validators[schema_path].is_valid(invalid):
+                  raise SystemExit(f"NEGATIVE CASE ACCEPTED: {schema_path}")
+              print(f"REJECTED invalid fixture for {schema_path}")
+
+          registry = json.loads(Path("contracts/game-first.v1.json").read_text(encoding="utf-8"))
+          assert registry["schema"] == "dak.game-first-contract-index.v1"
+          assert all(item["status"] in registry["lifecycle"] for item in registry["contracts"])
+          print("VALID contracts/game-first.v1.json")
+          PY
