@@ -11,7 +11,7 @@ namespace {
 bool require(bool condition, const char *message)
 {
     if (!condition) {
-        std::cerr << message << '\\n';
+        std::cerr << message << '\n';
     }
     return condition;
 }
@@ -111,6 +111,11 @@ int main(int argc, char *argv[])
     taskbar.refreshNow();
     ok = require(taskbar.windowCount() == 0,
         "closed windows must disappear from the taskbar") && ok;
+
+    taskbar.setActiveWorkspace(QStringLiteral("DAK"));
+    app.processEvents();
+    ok = require(taskbar.windowCount() == 0,
+        "closed windows must not be resurrected when returning to their former workspace") && ok;
 
     shell.close();
     app.processEvents();
