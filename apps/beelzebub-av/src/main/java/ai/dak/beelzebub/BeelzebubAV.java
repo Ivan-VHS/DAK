@@ -90,7 +90,7 @@ final class BeelzebubAV {
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DAK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));

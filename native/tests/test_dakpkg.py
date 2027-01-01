@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 MODULE_PATH = Path(__file__).parents[1] / "pkg" / "dakpkg.py"
-SPEC = importlib.util.spec_from_file_location("dak_dakpkg", MODULE_PATH)
+SPEC = importlib.util.spec_from_file_location("dakpkg", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 dakpkg = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(dakpkg)

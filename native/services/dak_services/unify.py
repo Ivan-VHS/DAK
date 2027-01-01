@@ -1,4 +1,4 @@
-"""Unify: the shared configuration, event and command layer for DAK."""
+"""Unify: the shared configuration, event and command layer for DuckOS."""
 
 from __future__ import annotations
 
@@ -40,11 +40,11 @@ _DEFAULT_SETTINGS = {
 }
 
 
-class DAKHub:
+class DuckOSHub:
     """Coordinates service APIs without pretending to be a kernel supervisor."""
 
     def __init__(self, state_directory: Path | None = None) -> None:
-        default_directory = Path.home() / ".local" / "state" / "dak"
+        default_directory = Path.home() / ".local" / "state" / "duckos"
         self.state_directory = (state_directory or default_directory).expanduser()
         self.state_directory.mkdir(parents=True, exist_ok=True)
 
@@ -60,7 +60,7 @@ class DAKHub:
     def _load_settings(self) -> dict[str, Any]:
         settings = read_json(self.state_directory / "settings.json", {})
         if not isinstance(settings, dict):
-            raise ServiceError("DAK settings must be a JSON object")
+            raise ServiceError("DuckOS settings must be a JSON object")
 
         merged = dict(_DEFAULT_SETTINGS)
         merged.update({key: value for key, value in settings.items() if key in _DEFAULT_SETTINGS})
@@ -93,7 +93,7 @@ class DAKHub:
 
     def _register_commands(self) -> None:
         self.commands.register(
-            "system.status", "Состояние DAK",
+            "system.status", "Состояние DuckOS",
             "Проверить доступность пользовательских системных служб",
             lambda _args: self.status(),
         )
@@ -184,7 +184,7 @@ class DAKHub:
                 "Newsroom": {
                     **self.news.status(),
                     "backend": "trusted HTTPS RSS/Atom feeds",
-                    "api": "loopback JSON API; start with dak news serve",
+                    "api": "loopback JSON API; start with duckos news serve",
                 },
             },
             "wayland_session": bool(os.environ.get("WAYLAND_DISPLAY")),

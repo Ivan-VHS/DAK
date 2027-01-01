@@ -1,4 +1,4 @@
-"""Small, dependable helpers shared by the DAK user-space services."""
+"""Small, dependable helpers shared by the DuckOS user-space services."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any
 
 
 class ServiceError(Exception):
-    """A request that a DAK service cannot safely complete."""
+    """A request that a DuckOS service cannot safely complete."""
 
 
 def utc_now() -> str:
