@@ -5,6 +5,8 @@
 #include <QObject>
 
 class QEvent;
+class QHBoxLayout;
+class QLabel;
 class QWidget;
 
 class WindowTaskbarController final : public QObject {
@@ -32,6 +34,6 @@ private:
     QPointer<QWidget> shellWindow_;
     QPointer<QWidget> widget_;
     QVector<QPointer<QWidget>> windows_;
-    class QHBoxLayout *windowLayout_ = nullptr;
-    class QLabel *emptyState_ = nullptr;
+    QHBoxLayout *windowLayout_ = nullptr;
+    QLabel *emptyState_ = nullptr;
 };
