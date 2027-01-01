@@ -12,6 +12,11 @@ try {
   const generated = compileThemeTokens(tokens, output);
   assert.equal(generated.length, 12, "three themes must compile into four platform formats");
   for (const relative of generated) assert.ok(fs.statSync(path.join(output, relative)).size > 100, relative + " must not be empty");
+  for (const relative of generated.filter((entry) => entry.startsWith("android/"))) {
+    const slug = path.basename(relative, ".xml").replaceAll("-", "_");
+    const committed = path.join(root, "src/desktop-native/android-launcher/app/src/main/res/values", "dak_" + slug + ".xml");
+    assert.equal(fs.readFileSync(committed, "utf8"), fs.readFileSync(path.join(output, relative), "utf8"), "Android resource must match the JSON source: " + slug);
+  }
   const crimson = fs.readFileSync(path.join(output, "css/crimson-alert.css"), "utf8");
   assert.match(crimson, /--dak-accent: var\(--dak-critical-crimson\)/);
   assert.match(crimson, /--dak-ui-scale: 1\.15/);
