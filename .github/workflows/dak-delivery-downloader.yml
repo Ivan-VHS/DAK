@@ -1,0 +1,69 @@
+name: DAK cross-device delivery checks
+
+on:
+  pull_request:
+    paths:
+      - "dak/delivery.py"
+      - "dak/delivery_cli.py"
+      - "dak/download-catalog.v1.json"
+      - "dak/system/delivery.rpr"
+      - "distribution/download-catalog.v1.json"
+      - "native/delivery/**"
+      - "tests/test_delivery.py"
+      - "tests/delivery_policy.rpr"
+      - "mobile-dak/downloads.*"
+      - "mobile-dak/sw.js"
+      - "pyproject.toml"
+      - ".github/workflows/dak-delivery-downloader.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dak/delivery.py"
+      - "dak/delivery_cli.py"
+      - "dak/download-catalog.v1.json"
+      - "dak/system/delivery.rpr"
+      - "distribution/download-catalog.v1.json"
+      - "native/delivery/**"
+      - "tests/test_delivery.py"
+      - "tests/delivery_policy.rpr"
+      - "mobile-dak/downloads.*"
+      - "mobile-dak/sw.js"
+      - "pyproject.toml"
+      - ".github/workflows/dak-delivery-downloader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-delivery-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy-and-downloader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python source and package metadata
+        run: |
+          python -m py_compile dak/delivery.py dak/delivery_cli.py
+          python -m unittest discover -s tests -p "test_delivery.py" -v
+          python -m dak.delivery_cli --help
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          assert Path("dak/download-catalog.v1.json").read_bytes() == Path("distribution/download-catalog.v1.json").read_bytes()
+          catalog = json.loads(Path("distribution/download-catalog.v1.json").read_text())
+          assert catalog["schema"] == "dak.download-catalog.v1"
+          PY
+      - name: Build and test portable C11 device policy
+        run: |
+          cmake -S native/delivery -B build/dak-delivery -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/dak-delivery --parallel
+          ctest --test-dir build/dak-delivery --output-on-failure
+      - name: Validate browser download page JavaScript
+        run: node --check mobile-dak/downloads.js
