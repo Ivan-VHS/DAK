@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the canonical Duck 50-app registry and every maintained catalogue view."""
+"""Validate the canonical Duck 51-app registry and every maintained catalogue view."""
 from __future__ import annotations
 
 import json
@@ -70,8 +70,8 @@ def validate() -> dict[str, Any]:
 
     applications = catalog["applications"]
     ids = [item["id"] for item in applications]
-    if len(ids) != 50 or len(set(ids)) != 50:
-        raise ValueError(f"expected 50 unique application IDs, received {len(ids)}")
+    if len(ids) != 51 or len(set(ids)) != 51:
+        raise ValueError(f"expected 51 unique application IDs, received {len(ids)}")
 
     id_set = set(ids)
     alias_names = [item["alias"] for item in catalog["aliases"]]
@@ -98,10 +98,14 @@ def validate() -> dict[str, Any]:
 
     for item in mora["built_in_apps"]:
         surface = item.get("execution_surface")
-        if surface not in {"mora-panel", "ecosystem-panel", "launcher-only"}:
+        if surface not in {"mora-panel", "ecosystem-panel", "launcher-only", "native-workbench"}:
             raise ValueError(f"{item['id']}: missing or unsupported execution_surface")
         if surface == "mora-panel" and not item.get("panel", "").startswith("mora/app.js#"):
             raise ValueError(f"{item['id']}: Mora panel entry must reference mora/app.js")
+        if surface == "native-workbench" and (
+            item["id"] != "mora-office" or item.get("panel") != "native:office-suite"
+        ):
+            raise ValueError(f"{item['id']}: native-workbench must resolve through an explicit native service")
 
     yaml_content = (ROOT / "catalogs/dak-base-applications.v1.yaml").read_text(encoding="utf-8")
     yaml_ids = {

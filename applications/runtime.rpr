@@ -1,5 +1,5 @@
 # DAK application registry and admission contracts.
-# This module defines the 50 unique canonical applications across the DAK base suite,
+# This module defines the 51 unique canonical applications across the DAK base suite,
 # Mora catalogue, product catalogue and specialist app packages. It validates requests; it does not execute
 # host actions, grant kernel privileges or claim that a UI backend exists.
 
@@ -57,7 +57,8 @@ export craft app_catalog() {
         ["seamvault", "Seamvault", "sealed-pacts", ["seamvault.pacts.read", "seamvault.pacts.write", "files.read.selected", "files.write.selected"], ["read", "create", "update", "seal", "verify", "export", "import"], "local-sealed-pacts"],
         ["beelzebub-av", "Beelzebub AV", "security", ["files.read.selected", "security.scan.request", "security.quarantine.request"], ["read", "scan", "inspect", "quarantine-request", "restore-request"], "user-approved-file-quarantine"],
         ["jora", "Jora", "application-factory", ["packages.read", "packages.create.request", "files.write.selected"], ["read", "create", "validate", "export"], "local-package-workspace"],
-        ["potreby", "Potreby", "fighting-game", ["games.library.read", "games.library.write", "files.read.selected", "game.session.local"], ["read", "inspect", "play-local", "record-replay", "export"], "user-selected-game-data"]
+        ["potreby", "Potreby", "fighting-game", ["games.library.read", "games.library.write", "files.read.selected", "game.session.local"], ["read", "inspect", "play-local", "record-replay", "export"], "user-selected-game-data"],
+        ["mora-office", "Mora Office", "office-productivity", ["files.read.selected", "files.write.selected", "documents.export"], ["read", "create", "update", "export"], "user-selected-office-files"]
     ]
 }
 
@@ -82,7 +83,7 @@ export craft app_count() { yield size(app_catalog()) }
 
 export craft catalog_valid() {
     vary catalog := app_catalog()
-    when size(catalog) != 50 { yield false }
+    when size(catalog) != 51 { yield false }
     vary position := 0
     each app in catalog {
         when not app_descriptor_valid(app) { yield false }

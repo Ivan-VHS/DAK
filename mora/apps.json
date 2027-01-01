@@ -16,6 +16,16 @@
       "maturity": "unified-mora-system-center"
     },
     {
+      "id": "mora-office",
+      "name": "Mora Office",
+      "category": "productivity",
+      "panel": "native:office-suite",
+      "description": "Local-first documents, CSV workbooks and presentation outlines.",
+      "maturity": "native_local_office_mvp",
+      "execution_surface": "native-workbench",
+      "data_policy": "user_selected_local_files; bounded_utf8_csv_and_json; atomic_local_writes; offline_by_default"
+    },
+    {
       "id": "cockos",
       "name": "Cockos",
       "category": "audio",
@@ -293,19 +303,6 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
-    },
-    {
-      "id": "dak-system",
-      "name": "DAK System",
-      "category": "system",
-      "panel": "mora/app.js#dak-system",
-      "maturity": "single_instance_system_center_22_sections",
-      "data_policy": "local_system_manifest_and_source_evidence",
-      "native_execution": "read_only_until_reaper_and_native_adapter_are_registered",
-      "required_capabilities": [
-        "system.catalog.read"
-      ],
-      "system_app_manifest": "mora/dak-system-app.v1.json"
     }
   ],
   "widgets": [

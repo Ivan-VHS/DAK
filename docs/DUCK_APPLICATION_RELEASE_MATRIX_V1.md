@@ -7,12 +7,12 @@
 
 ## Release status
 
-Duck has **50 canonical application identities**. Legacy lists are projections or aliases, not separate products: 32 Mora launcher records, 32 DAK base-suite entries, 22 intended preinstalled products and 15 historical system-utility aliases.
+Duck has **51 canonical application identities**. Legacy lists are projections or aliases, not separate products: 36 Mora launcher/native entries (including the shell root), 32 DAK base-suite entries, 22 intended preinstalled products and 15 historical system-utility aliases.
 
 | Current evidence state | Count | Meaning |
 |---|---:|---|
 | `partial-browser-prototype` | 30 | A Mora panel or browser prototype exists; it is not a native Duck application package. |
-| `partial-user-space` | 5 | A bounded user-space implementation/source foundation exists; integration gates remain. |
+| `partial-user-space` | 6 | A bounded user-space implementation/source foundation exists; integration gates remain. |
 | `specified` | 15 | Manifest, capability and data contracts are registered; native product implementation is not qualified. |
 | **Verified native application packages** | **0** | No app is called production-ready solely because it has a catalogue entry or UI panel. |
 
@@ -71,6 +71,8 @@ Duck has **50 canonical application identities**. Legacy lists are projections o
 | `jora` | Jora | partial-user-space | preinstalled | Complete native package-store and install-broker integration. |
 | `potreby` | Potreby | partial-user-space | mora-extension | Integrate the native renderer, input/audio/display paths and full asset pipeline. |
 
+| `mora-office` | Mora Office | partial-user-space | mora-extension | Qualify OOXML/ODF/PDF engines, formulas, rendering, secure storage, accessibility and signed cross-platform packages. |
+
 ## Production acceptance gates
 
 An application can move to a production release only when all applicable gates have concrete source and test evidence:
@@ -87,4 +89,4 @@ An application can move to a production release only when all applicable gates h
 
 The canonical ID is the durable package identity. Historical names such as `sys-settings`, `pkg-center`, `file-manager`, `os-calc` and `term-sysmon` resolve to the corresponding `dak.*` core application; they do not create additional app packages. Cross-app workflows are versioned metadata handoffs, each bounded to 65,536 bytes and requiring explicit user consent. Workflow admission never transfers files, performs network sync or executes privileged operations by itself.
 
-The 563 Reaper system-program entry points are an OS utility/API surface, not 563 application packages. They remain separate from this 50-app product registry.
+The 563 Reaper system-program entry points are an OS utility/API surface, not 563 application packages. They remain separate from this 51-app product registry.

@@ -31,7 +31,7 @@
       "const": "Mora"
     },
     "total_applications": {
-      "const": 50
+      "const": 51
     },
     "identity_policy": {
       "type": "string",
@@ -184,8 +184,8 @@
     },
     "applications": {
       "type": "array",
-      "minItems": 50,
-      "maxItems": 50,
+      "minItems": 51,
+      "maxItems": 51,
       "items": {
         "$ref": "#/$defs/application"
       }
