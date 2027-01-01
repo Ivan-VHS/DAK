@@ -1,0 +1,397 @@
+# DAK security execution policy v1 — Reaper is the policy and orchestration layer.
+#
+# Host syscalls are never called implicitly from language code. The OS binds
+# the returned request vectors to DakSystemHost and revalidates capabilities,
+# path handles, object ownership and resource limits at dispatch time.
+#
+# Request vectors are stable ABI inputs:
+#   fs.atomic_replace: ["fs.atomic_replace", path, text, mode, fsync_file, fsync_parent]
+#   process.spawn_isolated: ["process.spawn_isolated", executable, argv, workspace, policy]
+#   fs.watch_directory: ["fs.watch_directory", directory, event_mask, suffixes, rate_limit]
+#   fs.inotify_exec: ["fs.inotify_exec", directory, name, suffixes, executable, argv, ...limits]
+#   process.environment_names: ["process.environment_names", pid, names_only=true]
+
+export craft path_is_safe_absolute(path) {
+    when kind(path) != "text" or size(path) < 2 or size(path) > 4096 {
+        yield false
+    }
+    when not starts_with(path, "/") or contains(path, "\u0000") {
+        yield false
+    }
+    when contains(path, "/../") or ends_with(path, "/..") or
+         contains(path, "/./") or ends_with(path, "/.") or
+         contains(path, "//") {
+        yield false
+    }
+    yield true
+}
+
+export craft path_is_under_root(path, root) {
+    when not path_is_safe_absolute(path) or not path_is_safe_absolute(root) {
+        yield false
+    }
+    when path == root {
+        yield true
+    }
+    yield starts_with(path, root ++ "/")
+}
+
+export craft secret_field_name(name) {
+    when kind(name) != "text" or name == "" {
+        yield false
+    }
+    make normalized := name :: lower()
+    yield contains(normalized, "password") or
+          contains(normalized, "passwd") or
+          contains(normalized, "passphrase") or
+          contains(normalized, "secret") or
+          contains(normalized, "token") or
+          contains(normalized, "api_key") or
+          contains(normalized, "api-key") or
+          contains(normalized, "private_key") or
+          contains(normalized, "private-key") or
+          contains(normalized, "credential") or
+          contains(normalized, "authorization") or
+          contains(normalized, "cookie")
+}
+
+export craft redact_field(name, value) {
+    when kind(name) != "text" or kind(value) != "text" {
+        yield ["deny-invalid-log-field", "[NOT LOGGED]"]
+    }
+    when secret_field_name(name) {
+        yield [name, "[REDACTED]"]
+    }
+    yield [name, value]
+}
+
+# Conservative whole-record redaction: when a known credential marker occurs,
+# discard the entire message instead of trying to infer the secret's boundary.
+export craft redact_text(message) {
+    when kind(message) != "text" {
+        yield "[NOT LOGGED: INVALID TEXT]"
+    }
+    make normalized := message :: lower()
+    each marker in [
+        "password=", "passwd=", "passphrase=", "secret=", "token=",
+        "api_key=", "api-key=", "authorization:", "bearer ",
+        "private key", "-----begin", "ghp_", "github_pat_",
+        "akia", "xoxb-", "xoxp-", "eyj"
+    ] {
+        when contains(normalized, marker) {
+            yield "[REDACTED: SENSITIVE CONTENT]"
+        }
+    }
+    yield message
+}
+
+export craft safe_log_record(level, message) {
+    when kind(level) != "text" or size(level) > 24 or
+         kind(message) != "text" or size(message) > 16384 {
+        yield ["deny-invalid-log-record", "[NOT LOGGED]"]
+    }
+    yield ["accepted", level, redact_text(message)]
+}
+
+export craft valid_environment_name(name) {
+    when kind(name) != "text" or size(name) < 1 or size(name) > 128 {
+        yield false
+    }
+    # POSIX-style environment names: ASCII letter/underscore first, then
+    # ASCII letters, digits or underscore. Values never enter this policy.
+    when not ((name[0] >= "A" and name[0] <= "Z") or
+              (name[0] >= "a" and name[0] <= "z") or name[0] == "_") {
+        yield false
+    }
+    each character in name {
+        when not ((character >= "A" and character <= "Z") or
+                  (character >= "a" and character <= "z") or
+                  (character >= "0" and character <= "9") or character == "_") {
+            yield false
+        }
+    }
+    yield true
+}
+
+# This API accepts names only. It has no parameter through which environment
+# values can accidentally be copied into a report.
+export craft process_environment_report(pid, variable_names, read_status) {
+    when kind(pid) != "number" or pid <= 0 or
+         kind(variable_names) != "list" or size(variable_names) > 4096 {
+        yield ["deny-invalid-process-environment-request"]
+    }
+    when read_status != "ok" and read_status != "permission-denied" and
+         read_status != "process-not-found" and read_status != "proc-unavailable" and
+         read_status != "environment-too-large" {
+        yield ["deny-invalid-proc-status"]
+    }
+    each name in variable_names {
+        when not valid_environment_name(name) {
+            yield ["deny-invalid-environment-name"]
+        }
+    }
+    # Keep the provider's bounded name-only list unchanged. The native provider
+    # performs strict ASCII validation and stable de-duplication before return.
+    yield ["process-environment-v1", pid, read_status, variable_names, false]
+}
+
+export craft process_dump_record(pid, byte_count) {
+    when kind(pid) != "number" or pid <= 0 or
+         kind(byte_count) != "number" or byte_count < 0 {
+        yield ["deny-invalid-process-dump-metadata"]
+    }
+    yield ["process-dump-suppressed-v1", pid, byte_count,
+           "[NOT EXPORTED]", "raw-memory-never-enters-ordinary-logs"]
+}
+
+export craft shell_executable(executable) {
+    yield executable == "/bin/sh" or executable == "/usr/bin/sh" or
+          executable == "/bin/bash" or executable == "/usr/bin/bash" or
+          executable == "/bin/dash" or executable == "/usr/bin/dash" or
+          executable == "/bin/zsh" or executable == "/usr/bin/zsh" or
+          executable == "/usr/bin/fish" or executable == "/bin/fish" or
+          executable == "/usr/bin/env"
+}
+
+export craft executable_path_allowed(executable) {
+    when not path_is_safe_absolute(executable) or shell_executable(executable) {
+        yield false
+    }
+    yield starts_with(executable, "/usr/bin/") or
+          starts_with(executable, "/bin/") or
+          starts_with(executable, "/usr/sbin/") or
+          starts_with(executable, "/sbin/")
+}
+
+export craft argv_valid(argv) {
+    when kind(argv) != "list" or size(argv) < 1 or size(argv) > 64 {
+        yield false
+    }
+    each argument in argv {
+        when kind(argument) != "text" or size(argument) < 1 or
+             size(argument) > 4096 or contains(argument, "\u0000") {
+            yield false
+        }
+    }
+    yield true
+}
+
+export craft sandbox_policy_valid(policy) {
+    # [user_ns, mount_ns, pid_ns, network_ns, readonly_root, no_new_privileges,
+    #  seccomp_profile, network_allowed, memory_bytes, cpu_quota_us, process_limit]
+    when kind(policy) != "list" or size(policy) != 11 {
+        yield false
+    }
+    each flag in [policy[0], policy[1], policy[2], policy[3], policy[4], policy[5], policy[6], policy[7]] {
+        when kind(flag) != "boolean" {
+            yield false
+        }
+    }
+    when policy[0] != true or policy[1] != true or policy[2] != true or
+         policy[3] != true or policy[4] != true or policy[5] != true or
+         policy[6] != true or policy[7] != false {
+        yield false
+    }
+    when kind(policy[8]) != "number" or policy[8] < 67108864 or
+         policy[8] > 17179869184 {
+        yield false
+    }
+    when kind(policy[9]) != "number" or policy[9] < 1000 or
+         policy[9] > 3600000000 {
+        yield false
+    }
+    when kind(policy[10]) != "number" or policy[10] < 1 or
+         policy[10] > 256 {
+        yield false
+    }
+    yield true
+}
+
+export craft sandbox_launch_request(executable, argv, workspace, policy,
+                                    workspace_owned, workspace_private,
+                                    provider_ready, capability_granted) {
+    when not executable_path_allowed(executable) {
+        yield ["denied", "executable-not-allowlisted"]
+    }
+    when not argv_valid(argv) {
+        yield ["denied", "invalid-fixed-argv"]
+    }
+    when not path_is_safe_absolute(workspace) {
+        yield ["denied", "unsafe-workspace-path"]
+    }
+    when not sandbox_policy_valid(policy) {
+        yield ["denied", "sandbox-policy-not-isolated"]
+    }
+    when workspace_owned != true or workspace_private != true {
+        yield ["denied", "workspace-not-private"]
+    }
+    when provider_ready != true {
+        yield ["denied", "namespace-provider-unavailable"]
+    }
+    when capability_granted != true {
+        yield ["denied", "process-sandbox-capability-missing"]
+    }
+    yield ["process.spawn_isolated", executable, argv, workspace, policy]
+}
+
+export craft inotify_config_valid(config) {
+    # [watch_dir, suffixes, executable, argv, max_file_bytes, wall_seconds,
+    #  cpu_seconds, memory_mib, process_limit, max_runs_per_minute,
+    #  config_owned, config_private, directory_owned, directory_private,
+    #  provider_ready, capability_granted]
+    when kind(config) != "list" or size(config) != 16 {
+        yield false
+    }
+    when not path_is_safe_absolute(config[0]) or kind(config[1]) != "list" or
+         size(config[1]) < 1 or size(config[1]) > 32 {
+        yield false
+    }
+    each suffix in config[1] {
+        when kind(suffix) != "text" or size(suffix) < 2 or size(suffix) > 24 or
+             not starts_with(suffix, ".") or contains(suffix, "/") or
+             contains(suffix, "\u0000") {
+            yield false
+        }
+    }
+    when not executable_path_allowed(config[2]) or not argv_valid(config[3]) {
+        yield false
+    }
+    vary placeholder_count := 0
+    each argument in config[3] {
+        when contains(argument, "{file}") {
+            change placeholder_count := placeholder_count + 1
+            when argument != "{file}" {
+                yield false
+            }
+        }
+    }
+    when placeholder_count != 1 {
+        yield false
+    }
+    when kind(config[4]) != "number" or config[4] < 1 or config[4] > 1073741824 or
+         kind(config[5]) != "number" or config[5] < 1 or config[5] > 3600 or
+         kind(config[6]) != "number" or config[6] < 1 or config[6] > 3600 or
+         kind(config[7]) != "number" or config[7] < 64 or config[7] > 16384 or
+         kind(config[8]) != "number" or config[8] < 1 or config[8] > 256 or
+         kind(config[9]) != "number" or config[9] < 1 or config[9] > 100 {
+        yield false
+    }
+    each flag in [config[10], config[11], config[12], config[13], config[14], config[15]] {
+        when flag != true {
+            yield false
+        }
+    }
+    yield true
+}
+
+export craft inotify_event_allowed(event) {
+    # [event_kind, filename, suffixes, regular, symlink, owner_match,
+    #  stable_identity, byte_count, max_bytes, runs_last_minute, run_limit]
+    when kind(event) != "list" or size(event) != 11 {
+        yield false
+    }
+    when event[0] != "close-write" and event[0] != "moved-to" {
+        yield false
+    }
+    when kind(event[1]) != "text" or size(event[1]) == 0 or
+         contains(event[1], "/") or contains(event[1], "\\") or
+         contains(event[1], "\u0000") {
+        yield false
+    }
+    when kind(event[2]) != "list" or size(event[2]) == 0 or size(event[2]) > 32 {
+        yield false
+    }
+    vary suffix_allowed := false
+    each suffix in event[2] {
+        when kind(suffix) != "text" or size(suffix) < 2 or size(suffix) > 24 or
+             not starts_with(suffix, ".") or contains(suffix, "/") or
+             contains(suffix, "\\") {
+            yield false
+        }
+        when ends_with(event[1], suffix) {
+            change suffix_allowed := true
+        }
+    }
+    when not suffix_allowed or event[3] != true or event[4] != false or
+         event[5] != true or event[6] != true {
+        yield false
+    }
+    when kind(event[7]) != "number" or event[7] < 0 or
+         kind(event[8]) != "number" or event[8] < 1 or
+         event[7] > event[8] {
+        yield false
+    }
+    when kind(event[9]) != "number" or event[9] < 0 or
+         kind(event[10]) != "number" or event[10] < 1 or
+         event[9] >= event[10] {
+        yield false
+    }
+    yield true
+}
+
+export craft inotify_watch_request(config) {
+    when not inotify_config_valid(config) {
+        yield ["denied", "invalid-or-untrusted-inotify-config"]
+    }
+    yield ["fs.watch_directory", config[0], ["close-write", "moved-to"],
+           config[1], config[9]]
+}
+
+export craft inotify_event_request(config, event) {
+    when not inotify_config_valid(config) {
+        yield ["denied", "invalid-or-untrusted-inotify-config"]
+    }
+    when not inotify_event_allowed(event) {
+        yield ["denied", "inotify-event-not-admitted"]
+    }
+    yield ["fs.inotify_exec", config[0], event[1],
+           config[1], config[2], config[3], config[4], config[5],
+           config[6], config[7], config[8], config[9]]
+}
+
+export craft atomic_write_plan(target, contents, parent_owned,
+                               path_components_nofollow, target_exists,
+                               target_regular, target_owned, operator_approved,
+                               maximum_bytes) {
+    when not path_is_safe_absolute(target) {
+        yield ["denied", "unsafe-target-path"]
+    }
+    when kind(contents) != "text" or kind(maximum_bytes) != "number" or
+         maximum_bytes < 1 or size(contents) > maximum_bytes {
+        yield ["denied", "invalid-or-oversized-content"]
+    }
+    each flag in [parent_owned, path_components_nofollow, target_exists,
+                  target_regular, target_owned, operator_approved] {
+        when kind(flag) != "boolean" {
+            yield ["denied", "invalid-atomic-write-policy-flags"]
+        }
+    }
+    when parent_owned != true or path_components_nofollow != true {
+        yield ["denied", "unsafe-parent-path"]
+    }
+    when target_exists == true and
+         (target_regular != true or target_owned != true) {
+        yield ["denied", "target-not-owned-regular-file"]
+    }
+    when operator_approved != true {
+        yield ["denied", "explicit-replacement-approval-required"]
+    }
+    yield ["fs.atomic_replace", target, contents, "0600", true, true]
+}
+
+export craft native_capability_request(operation, capability_present,
+                                       host_provider_ready) {
+    when operation != "fs.atomic_replace" and
+         operation != "process.spawn_isolated" and
+         operation != "fs.watch_directory" and
+         operation != "fs.inotify_exec" {
+        yield ["denied", "unknown-security-operation"]
+    }
+    when capability_present != true {
+        yield ["denied", "missing-capability"]
+    }
+    when host_provider_ready != true {
+        yield ["denied", "native-provider-unavailable"]
+    }
+    yield ["authorized-host-operation", operation]
+}

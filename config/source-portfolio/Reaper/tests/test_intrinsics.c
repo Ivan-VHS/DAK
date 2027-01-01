@@ -84,6 +84,89 @@ static void host_operations_route_through_existing_system_abi(void) {
     assert(plan.host_operation == REAPER_SYSTEM_CLOCK_MONOTONIC_NS);
 }
 
+
+static void security_intrinsics_require_dedicated_authority(void) {
+    ReaperIntrinsicPlan plan;
+    ReaperIntrinsicError error;
+
+    assert(resolve("process.spawn_isolated", 4U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_PROCESS_CONTROL,
+                   &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("process.spawn_isolated", 4U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_PROCESS_CONTROL |
+                       REAPER_INTRINSIC_CAP_PROCESS_ISOLATE,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED);
+    assert(plan.backend == REAPER_INTRINSIC_BACKEND_SYSTEM_HOST);
+    assert(plan.status == REAPER_INTRINSIC_STATUS_HOST_ABI_ROUTE);
+
+    assert(resolve("io.watch_directory", 3U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_FS_HANDLE,
+                   &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("io.watch_directory", 3U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_FS_HANDLE |
+                       REAPER_INTRINSIC_CAP_FS_WATCH,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_FS_WATCH_DIRECTORY);
+
+    assert(resolve("io.inotify_exec", 5U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_PROCESS,
+                   REAPER_INTRINSIC_CAP_FS_HANDLE |
+                       REAPER_INTRINSIC_CAP_FS_WATCH |
+                       REAPER_INTRINSIC_CAP_PROCESS_CONTROL,
+                   &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("io.inotify_exec", 5U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_PROCESS,
+                   REAPER_INTRINSIC_CAP_FS_HANDLE |
+                       REAPER_INTRINSIC_CAP_FS_WATCH |
+                       REAPER_INTRINSIC_CAP_PROCESS_CONTROL |
+                       REAPER_INTRINSIC_CAP_PROCESS_ISOLATE,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_FS_INOTIFY_EXEC);
+
+    assert(resolve("process.environment_names", 1U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   0U, &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("process.environment_names", 1U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_PROCESS_INSPECT,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
+
+    assert(resolve("io.atomic_replace", 4U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_MEMORY_READ,
+                   REAPER_INTRINSIC_CAP_FS_WRITE,
+                   &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("io.atomic_replace", 4U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_MEMORY_READ,
+                   REAPER_INTRINSIC_CAP_FS_WRITE | REAPER_INTRINSIC_CAP_MEMORY_ACCESS,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_FS_ATOMIC_REPLACE);
+
+    assert(resolve("io.inotify_exec", 4U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_PROCESS,
+                   REAPER_INTRINSIC_CAP_FS_HANDLE |
+                       REAPER_INTRINSIC_CAP_FS_WATCH |
+                       REAPER_INTRINSIC_CAP_PROCESS_CONTROL |
+                       REAPER_INTRINSIC_CAP_PROCESS_ISOLATE,
+                   &plan, &error) == REAPER_INTRINSIC_VALUE_ARITY);
+}
+
 static void compiler_and_ir_intrinsics_validate_signatures(void) {
     ReaperIntrinsicPlan plan;
     ReaperIntrinsicError error;
@@ -176,7 +259,8 @@ int main(void) {
     compiler_and_ir_intrinsics_validate_signatures();
     unsafe_and_target_boundaries_are_enforced();
     volt15_uses_the_bounded_native_runtime_route();
+    security_intrinsics_require_dedicated_authority();
     metadata_and_result_names_are_stable();
-    puts("native intrinsic backend tests: 7 groups passed (51 intrinsics)");
+    puts("native intrinsic backend tests: 8 groups passed (56 intrinsics)");
     return 0;
 }

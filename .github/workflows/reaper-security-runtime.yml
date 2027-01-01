@@ -1,0 +1,145 @@
+name: DAK Reaper Security Runtime
+
+on:
+  pull_request:
+    paths:
+      - "src/DAK/security/**"
+      - "tests/reaper/security_runtime_hardening.rpr"
+      - "src/native/reaper/include/dak/reaper/system.h"
+      - "src/native/reaper/src/system_catalog.c"
+      - "src/native/reaper/tests/test_security_operations.c"
+      - "src/desktop-native/src/atomic_file_write.hpp"
+      - "src/desktop-native/tests/test_atomic_file_write.cpp"
+      - "config/source-portfolio/Reaper/CMakeLists.txt"
+      - "config/source-portfolio/Reaper/include/reaper/system.h"
+      - "config/source-portfolio/Reaper/include/reaper/intrinsics.h"
+      - "config/source-portfolio/Reaper/src/system.c"
+      - "config/source-portfolio/Reaper/src/intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsic_host_dispatch.c"
+      - "config/source-portfolio/Reaper/tests/test_system.c"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_RUNTIME_ABI_V1.md"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_INTRINSICS_BACKEND_V1.md"
+      - "src/native/security/README.md"
+      - ".github/workflows/reaper-security-runtime.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/DAK/security/**"
+      - "tests/reaper/security_runtime_hardening.rpr"
+      - "src/native/reaper/include/dak/reaper/system.h"
+      - "src/native/reaper/src/system_catalog.c"
+      - "src/native/reaper/tests/test_security_operations.c"
+      - "src/desktop-native/src/atomic_file_write.hpp"
+      - "src/desktop-native/tests/test_atomic_file_write.cpp"
+      - "config/source-portfolio/Reaper/CMakeLists.txt"
+      - "config/source-portfolio/Reaper/include/reaper/system.h"
+      - "config/source-portfolio/Reaper/include/reaper/intrinsics.h"
+      - "config/source-portfolio/Reaper/src/system.c"
+      - "config/source-portfolio/Reaper/src/intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsic_host_dispatch.c"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_RUNTIME_ABI_V1.md"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_INTRINSICS_BACKEND_V1.md"
+      - "src/native/security/README.md"
+      - ".github/workflows/reaper-security-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Check out the pinned Reaper language runtime
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 577bc5d8b55b4a1ca93b3d509ded20205d976ce3
+          path: .reaper-toolchain
+          persist-credentials: false
+
+      - name: Install the pinned Reaper runtime
+        run: python -m pip install --disable-pip-version-check -e ./.reaper-toolchain
+
+      - name: Parse and type-check Reaper security modules
+        run: |
+          python -m reaper --check src/DAK/security/security_runtime.rpr
+          python -m reaper --check tests/reaper/security_runtime_hardening.rpr
+
+      - name: Execute Reaper policy tests on the reference engine
+        run: |
+          python -m reaper tests/reaper/security_runtime_hardening.rpr | tee reaper-security-reference.txt
+          grep -qx "DAK_REAPER_SECURITY_RUNTIME_V1:PASS" reaper-security-reference.txt
+
+      - name: Execute the same Reaper policy tests on the VM engine
+        run: |
+          python -m reaper --engine vm tests/reaper/security_runtime_hardening.rpr | tee reaper-security-vm.txt
+          grep -qx "DAK_REAPER_SECURITY_RUNTIME_V1:PASS" reaper-security-vm.txt
+
+  native-security-abi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compile DAK security operation registry with strict warnings
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc/native/reaper/include \
+            src/native/reaper/src/system.c \
+            src/native/reaper/src/system_catalog.c \
+            src/native/reaper/tests/test_security_operations.c \
+            -o "$RUNNER_TEMP/dak-reaper-security-abi-tests"
+      - name: Verify isolated-spawn, inotify and environment inspection gates
+        run: "$RUNNER_TEMP/dak-reaper-security-abi-tests"
+
+  native-atomic-replacement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compile the native filesystem adapter with strict warnings
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc/desktop-native/src \
+            src/desktop-native/tests/test_atomic_file_write.cpp \
+            -o "$RUNNER_TEMP/dak-atomic-file-write-tests"
+      - name: Verify durable atomic replacement and symlink rejection
+        run: "$RUNNER_TEMP/dak-atomic-file-write-tests"
+
+  reaper-native-host-intrinsics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Configure Reaper native system and intrinsic tests
+        run: |
+          cmake -S config/source-portfolio/Reaper \
+            -B "$RUNNER_TEMP/reaper-native-build" \
+            -DREAPER_BUILD_TESTS=ON
+      - name: Build Reaper intrinsic and host-dispatch test binaries
+        run: |
+          cmake --build "$RUNNER_TEMP/reaper-native-build" --parallel 2 \
+            --target reaper-system-tests reaper-intrinsic-tests reaper-intrinsic-host-dispatch-tests
+      - name: Run Reaper intrinsic catalogue and dual-boundary dispatch tests
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/reaper-native-build" \
+            --output-on-failure \
+            -R '^(native-system-abi|native-intrinsic-(backend|host-dispatch))
+

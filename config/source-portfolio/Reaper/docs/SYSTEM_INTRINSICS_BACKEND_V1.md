@@ -1,8 +1,8 @@
 # Reaper System Intrinsic Backend v1
 
-**Status:** native C17 intrinsic catalogue and request resolver implemented; the VOLT//15 intrinsic has a native runtime binding; general source-level intrinsic binding, full native lowering and runtime parity remain incomplete.
+**Status:** native C17 intrinsic catalogue now contains 56 entries; host dispatch has dedicated isolated-process and filesystem-watch routes. The VOLT//15 intrinsic has a native runtime binding. General source-level intrinsic binding, full native lowering and runtime parity remain incomplete.
 **ABI:** REAPER_INTRINSIC_ABI_VERSION = 1.
-**Scope:** the 51 foundational operations across memory/data, control flow, host I/O, concurrency, compiler metadata and presentation/runtime dispatch.
+**Scope:** 54 foundational operations across memory/data, control flow, host I/O, process isolation, filesystem watching, concurrency, compiler metadata and presentation/runtime dispatch.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ ReaperIntrinsicPlan
         +-- explicitly unsupported lowering
 ~~~
 
-The C17 API is in include/reaper/intrinsics.h and src/intrinsics.c. It is intentionally separate from ReaperSystemHost v1: no existing host ABI operation IDs or capability bits are changed.
+The C17 API is in include/reaper/intrinsics.h and src/intrinsics.c. New system operation IDs and capability bits are append-only extensions to ReaperSystemHost v1; earlier operation IDs and grants remain unchanged.
 
 ## Resolution contract
 
@@ -46,7 +46,7 @@ Resolution is deterministic and performs the following checks in order:
 
 On failure the function returns a stable ReaperIntrinsicResult, clears the output plan and fills a bounded diagnostic. It never executes an intrinsic, silently adds an effect, escalates a capability or falls back to a different backend.
 
-## The 51 intrinsic contracts
+## The 56 intrinsic contracts
 
 Canonical names are qualified by domain. The original short function names remain the conceptual source-level spellings; the qualified names prevent collisions in compiler and library namespaces.
 
@@ -76,9 +76,14 @@ Canonical names are qualified by domain. The original short function names remai
 | 22 | io.read | ReaperSystemHost FS_READ | Host ABI route |
 | 23 | io.write | ReaperSystemHost FS_WRITE | Host ABI route |
 | 24 | io.close | ReaperSystemHost FS_CLOSE | Host ABI route |
+| 53 | io.watch_directory | ReaperSystemHost FS_WATCH_DIRECTORY | Host ABI route; FS_WATCH required |
+| 54 | io.inotify_exec | ReaperSystemHost FS_INOTIFY_EXEC | Host ABI route; FS_WATCH + PROCESS_ISOLATE required |
+| 55 | process.environment_names | ReaperSystemHost PROCESS_ENVIRONMENT_NAMES | Host ABI route; PROCESS_INSPECT required; names only |
+| 56 | io.atomic_replace | ReaperSystemHost FS_ATOMIC_REPLACE | Host ABI route; FS_WRITE + MEMORY_ACCESS required |
 | 25 | mem.mmap | Authorized platform mapping adapter | Adapter required |
 | 26 | device.ioctl | Authorized device adapter | Adapter required |
 | 27 | process.spawn | ReaperSystemHost PROCESS_SPAWN | Host ABI route |
+| 52 | process.spawn_isolated | ReaperSystemHost PROCESS_SPAWN_ISOLATED | Host ABI route; PROCESS_ISOLATE required |
 | 28 | process.wait | ReaperSystemHost PROCESS_WAIT | Host ABI route |
 | 29 | process.signal | ReaperSystemHost PROCESS_SIGNAL | Host ABI route |
 | 30 | clock.now | ReaperSystemHost CLOCK_MONOTONIC_NS | Host ABI route |
@@ -124,6 +129,11 @@ Examples:
 - unsafe.cast: unsafe, capability memory.unsafe.
 - io.read: io + memory.write, capabilities fs.read + memory.access.
 - process.spawn: process + io, capability process.control.
+- process.spawn_isolated: process + io, capabilities process.control + process.isolate.
+- io.watch_directory: io, capabilities fs.handle + fs.watch.
+- io.inotify_exec: io + process, capabilities fs.handle + fs.watch + process.control + process.isolate.
+- process.environment_names: process + io, capability process.inspect; the provider returns names only and never values.
+- io.atomic_replace: io + memory.read, capabilities fs.write + memory.access.
 - clock.now: clock, capability clock.
 - atomic.compare_swap: atomic, capability atomic.
 - meta.serialize: serialize, capability serialize.
@@ -149,7 +159,9 @@ branch, loop, jump, call, return, match and switch are compiler IR operations, n
 
 ### Host I/O
 
-File, process, clock and synchronization operations route through the pre-existing ReaperSystemHost dispatch API. Reaper does not issue raw syscalls, search for arbitrary native libraries, construct shell command strings or grant privileges. Process creation uses a structured executable path and argument vector. File access remains subject to host path/handle policy.
+File, process, clock and synchronization operations route through the ReaperSystemHost dispatch API. Reaper does not issue raw syscalls, search for arbitrary native libraries, construct shell command strings or grant privileges. Ordinary process.spawn is not an isolation primitive. Untrusted execution must use process.spawn_isolated, which requires an independent PROCESS_ISOLATE grant and a platform adapter that actually creates the required namespaces, seccomp profile and resource limits. File access remains subject to host path/handle policy.
+
+io.watch_directory requires a separate FS_WATCH grant. io.inotify_exec requires FS_WATCH and PROCESS_ISOLATE in addition to ordinary filesystem/process authority; the platform adapter owns O_NOFOLLOW file staging, event queue overflow, stable file identity, rate limits and sandbox dispatch. If the adapter is not attached or cannot provide isolation, the operation must fail closed.
 
 mmap and ioctl do not exist in System Runtime ABI v1 and therefore have no host operation ID. They remain adapter-only and are rejected unless a future versioned platform contract provides validated handles, range checks and explicit capabilities.
 
@@ -186,7 +198,7 @@ This call resolves and validates a plan only. The compiler must still validate t
 
 ## Build and verification
 
-The native CTest target is native-intrinsic-backend.
+The native CTest targets are native-intrinsic-backend and native-intrinsic-host-dispatch.
 
 ~~~sh
 cmake -S . -B build -DREAPER_BUILD_TESTS=ON
@@ -194,7 +206,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure -R native-intrinsic-backend
 ~~~
 
-The tests cover the exact catalogue size, unique lookups, signature arity, effect and capability denial, target denial, unsafe gates, compile-time metadata routing and existing host ABI operation IDs. They do not claim machine-code emission, real syscalls, hardware memory access, coroutine execution or full source-language integration.
+The tests cover the exact 56-entry catalogue, unique lookups, signature arity, effect and capability denial, target denial, unsafe gates, compile-time metadata routing, the security host operation IDs, including names-only environment inspection and atomic replacement, and two-stage intrinsic/host capability denial. The host-dispatch tests use a fake adapter. They do not claim machine-code emission, a live namespace/inotify provider, hardware memory access, coroutine execution or full source-language integration.
 
 
 ## Authorized host execution bridge (v1 extension)
@@ -210,4 +222,4 @@ Execution sequence:
 
 The bridge does **not** interpret operation payloads, perform raw syscalls, elevate privileges, or implement Pytyliki/platform-adapter intrinsics. Host adapters own operation-specific packet validation and may not retain buffer pointers after dispatch.
 
-Verification adds `native-intrinsic-host-dispatch`: deterministic mock-clock dispatch, missing host-capability denial, and rejection of adapter-only `mem.alloc`. These are host-ABI bridge tests, not OS integration tests.
+Verification adds `native-intrinsic-host-dispatch`: deterministic mock dispatch, missing host-capability denial, rejection of adapter-only `mem.alloc`, and the isolated-spawn/watch/inotify capability gates. These are host-ABI bridge tests, not proof that a real OS namespace or inotify provider is installed.

@@ -1,0 +1,88 @@
+import "../../src/DAK/security/security_runtime.rpr" as security
+
+# Secret-safe diagnostics.
+assert(security["secret_field_name"]("API_TOKEN"), "API token fields must be classified as secret")
+assert(security["secret_field_name"]("db_password"), "password fields must be classified as secret")
+assert(not security["secret_field_name"]("display_name"), "ordinary fields must remain visible")
+assert(security["redact_field"]("api_key", "secret-value") == ["api_key", "[REDACTED]"], "secret field values must not enter logs")
+assert(security["redact_field"]("mode", "normal") == ["mode", "normal"], "ordinary fields may be logged")
+assert(security["redact_text"]("authorization: Bearer abcdefghijklmnop") == "[REDACTED: SENSITIVE CONTENT]", "bearer-bearing messages must be discarded")
+assert(security["redact_text"]("ghp_12345678901234567890123456789012") == "[REDACTED: SENSITIVE CONTENT]", "provider tokens must be discarded")
+assert(security["redact_text"]("service is ready") == "service is ready", "ordinary messages must remain visible")
+assert(security["safe_log_record"]("info", "service is ready") == ["accepted", "info", "service is ready"], "safe records must be accepted")
+assert(security["safe_log_record"]("info", "password=secret") == ["accepted", "info", "[REDACTED: SENSITIVE CONTENT]"], "secret-bearing log records must be redacted")
+
+make environment := security["process_environment_report"](42, ["HOME", "API_TOKEN"], "ok")
+assert(environment[0] == "process-environment-v1", "environment report schema must be stable")
+assert(environment[1] == 42, "environment report must identify its process")
+assert(environment[2] == "ok", "environment access status must be preserved")
+assert(environment[3] == ["HOME", "API_TOKEN"], "environment report may contain names only")
+assert(environment[4] == false, "environment values must never be exported")
+assert(security["process_environment_report"](42, ["HOME"], "permission-denied")[2] == "permission-denied", "proc permission failures must be explicit")
+assert(security["process_environment_report"](42, ["API TOKEN"], "ok")[0] == "deny-invalid-environment-name", "invalid variable names must be rejected")
+assert(security["process_environment_report"](42, ["API-TOKEN"], "ok")[0] == "deny-invalid-environment-name", "non-ASCII identifier punctuation must be rejected")
+assert(security["valid_environment_name"]("_DAK9"), "valid POSIX-style environment names must pass")
+assert(not security["valid_environment_name"]("9DAK"), "environment names cannot start with a digit")
+make dump := security["process_dump_record"](42, 65536)
+assert(dump[0] == "process-dump-suppressed-v1", "process dump must be suppressed")
+assert(dump[3] == "[NOT EXPORTED]", "raw process memory must never be placed in the record")
+
+# Sandbox: namespace and capability requirements are mandatory.
+make isolated_policy := [true, true, true, true, true, true, true, false, 1073741824, 60000000, 32]
+assert(security["sandbox_policy_valid"](isolated_policy), "fully isolated resource-bounded policy must pass")
+make network_policy := [true, true, true, true, true, true, true, true, 1073741824, 60000000, 32]
+assert(not security["sandbox_policy_valid"](network_policy), "network must be disabled by default")
+make weak_policy := [true, false, true, true, true, true, true, false, 1073741824, 60000000, 32]
+assert(not security["sandbox_policy_valid"](weak_policy), "missing mount namespace must fail closed")
+assert(security["executable_path_allowed"]("/usr/bin/processor"), "allowlisted executable path must pass")
+assert(not security["executable_path_allowed"]("/tmp/processor"), "untrusted executable path must fail")
+assert(not security["executable_path_allowed"]("/bin/sh"), "shell execution must be rejected")
+assert(security["path_is_safe_absolute"]("/home/user/work"), "normal absolute paths must pass")
+assert(not security["path_is_safe_absolute"]("/home/user/../secret"), "parent traversal must fail")
+make argv := ["--input", "{file}"]
+make launch := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, true, true)
+assert(launch[0] == "process.spawn_isolated", "admitted sandbox must produce an isolated-spawn ABI request")
+make no_provider := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, false, true)
+assert(no_provider == ["denied", "namespace-provider-unavailable"], "unavailable isolation provider must not fall back to direct execution")
+make no_grant := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, true, false)
+assert(no_grant == ["denied", "process-sandbox-capability-missing"], "missing capability must deny execution")
+
+# inotify-exec: only trusted local configuration and admitted file events run.
+make watch_config := ["/home/user/inbox", [".task"], "/usr/bin/processor", ["--input", "{file}"], 67108864, 120, 60, 1024, 16, 10, true, true, true, true, true, true]
+assert(security["inotify_config_valid"](watch_config), "trusted fixed-command config must pass")
+make unsafe_shell := ["/home/user/inbox", [".task"], "/bin/sh", ["-c", "run anything", "{file}"], 67108864, 120, 60, 1024, 16, 10, true, true, true, true, true, true]
+assert(not security["inotify_config_valid"](unsafe_shell), "shell-based command injection must fail")
+make no_placeholder := ["/home/user/inbox", [".task"], "/usr/bin/processor", ["--scan"], 67108864, 120, 60, 1024, 16, 10, true, true, true, true, true, true]
+assert(not security["inotify_config_valid"](no_placeholder), "unbound input command must fail")
+make admitted_event := ["close-write", "payload.task", [".task"], true, false, true, true, 512, 1024, 0, 10]
+assert(security["inotify_event_allowed"](admitted_event), "stable owned regular input must pass")
+make symlink_event := ["moved-to", "payload.task", [".task"], true, true, true, true, 512, 1024, 0, 10]
+assert(not security["inotify_event_allowed"](symlink_event), "symlink input must fail")
+make foreign_event := ["close-write", "payload.task", [".task"], true, false, false, true, 512, 1024, 0, 10]
+assert(not security["inotify_event_allowed"](foreign_event), "foreign-owned input must fail")
+make overflow_event := ["close-write", "payload.task", [".task"], true, false, true, true, 2048, 1024, 0, 10]
+assert(not security["inotify_event_allowed"](overflow_event), "oversized input must fail")
+make exhausted_event := ["moved-to", "payload.task", [".task"], true, false, true, true, 512, 1024, 10, 10]
+assert(not security["inotify_event_allowed"](exhausted_event), "rate-limited watcher must reject further events")
+make watch_request := security["inotify_watch_request"](watch_config)
+assert(watch_request[0] == "fs.watch_directory", "trusted configuration must create a directory watch request")
+make inotify_request := security["inotify_event_request"](watch_config, admitted_event)
+assert(inotify_request[0] == "fs.inotify_exec", "admitted input must create a bounded filesystem security request")
+assert(security["inotify_event_request"](watch_config, symlink_event)[0] == "denied", "rejected events must never be dispatched")
+
+# Atomic replacement: target is explicit and all parent components are checked.
+make atomic := security["atomic_write_plan"]("/home/user/config.json", "{\"ok\":true}", true, true, true, true, true, true, 4096)
+assert(atomic[0] == "fs.atomic_replace", "safe replacement must produce the native atomic-replace request")
+assert(atomic[1] == "/home/user/config.json", "the exact operator-selected target must be retained")
+assert(atomic[3] == "0600", "new files must default to private mode")
+assert(atomic[4] == true and atomic[5] == true, "file and parent directory durability must be required")
+assert(security["atomic_write_plan"]("/home/user/../other.json", "x", true, true, false, false, false, true, 4096)[0] == "denied", "traversal targets must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", false, true, true, true, true, true, 4096)[0] == "denied", "unowned parent must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, false, true, true, true, true, 4096)[0] == "denied", "symlinked parent must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, false, true, true, 4096)[0] == "denied", "non-regular target must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, true, false, true, 4096)[0] == "denied", "foreign target must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", true, true, true, true, true, false, 4096)[0] == "denied", "unapproved replacement must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "x", "true", true, true, true, true, true, 4096)[0] == "denied", "non-boolean ownership metadata must fail")
+assert(security["atomic_write_plan"]("/home/user/config.json", "payload-too-large", true, true, false, false, false, true, 4)[0] == "denied", "oversized replacement content must fail")
+
+emit "DAK_REAPER_SECURITY_RUNTIME_V1:PASS"
