@@ -144,7 +144,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           cmake --build build/reaper --parallel 2 --target \
-            reaper-c reaper-elf64-linker-tests \
+            reaper-c reaper-elf64-linker-tests reaper-elf64-limine-linker-tests \
             reaper-dak-kernel-artifact-tests reaper-dak-kernel-image
 
       - name: Verify Reaper freestanding and ELF kernel gates
