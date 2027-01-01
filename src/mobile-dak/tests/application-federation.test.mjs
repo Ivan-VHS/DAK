@@ -60,6 +60,19 @@ test("the portfolio contains all 11 source projects plus DAK and HopeYouRise", (
   }
 });
 
+test("every source repository has a mobile workbench or an explicit DAK host entry", () => {
+  const workbenchRepos = new Set(shellCatalog.repositoryWorkbenches.map((repo) => repo.repository));
+  const internalSourceRepos = new Set(
+    shellCatalog.internalProjects.map((project) => project.sourceRepository).filter(Boolean),
+  );
+  for (const repo of federation.repositories) {
+    assert.ok(
+      workbenchRepos.has(repo.repository) || internalSourceRepos.has(repo.repository),
+      `missing repository mobile workbench: ${repo.repository}`,
+    );
+  }
+});
+
 test("HopeYouRise remains an engine integration, not a game application", () => {
   const hyr = shellCatalog.repositoryPortfolio.find((repo) => repo.repository === "Ivan-VHS/HopeYouRise");
   const workbench = shellCatalog.repositoryWorkbenches.find((repo) => repo.repository === "Ivan-VHS/HopeYouRise");
