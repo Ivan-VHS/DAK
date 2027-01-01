@@ -110,6 +110,28 @@ class FilesystemToolTests(unittest.TestCase):
             self.assertIn("broken-link", rendered)
 
 
+class PythonPackageLayoutTests(unittest.TestCase):
+    def test_freestanding_bootloader_is_not_discovered_as_a_python_package(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        manifest = (root / "pyproject.toml").read_text(encoding="utf-8")
+
+        self.assertIn('package-dir = {"": "python"', manifest)
+        self.assertIn('exclude = ["dakboot", "dakboot.*"]', manifest)
+        self.assertTrue((root / "dakboot").is_dir())
+        self.assertFalse((root / "python" / "dakboot").exists())
+
+    def test_python_entry_points_resolve_to_the_declared_package_tree(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        for relative in (
+            "python/dak/cli.py",
+            "python/dak/delivery_cli.py",
+            "python/dak/moontreach.py",
+            "dakos/cli.py",
+        ):
+            with self.subTest(module=relative):
+                self.assertTrue((root / relative).is_file(), relative)
+
+
 class SystemToolTests(unittest.TestCase):
     def test_secret_arguments_are_masked(self) -> None:
         arguments = ["service", "--token", "private", "--mode=fast", "--api-key=abc"]
