@@ -141,13 +141,13 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           for source in \
-            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/capsules.rpr" \
-            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/service.rpr" \
-            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/workers.rpr" \
-            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/app.rpr" \
-            "$GITHUB_WORKSPACE/Dak/policy/specs/ui/digital_necropolis.rpr" \
-            "$GITHUB_WORKSPACE/Dak/policy/specs/services/digital_necropolis.rpr" \
-            "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"; do
+            "$GITHUB_WORKSPACE/DAK/dak/system/digital_necropolis/capsules.rpr" \
+            "$GITHUB_WORKSPACE/DAK/dak/system/digital_necropolis/service.rpr" \
+            "$GITHUB_WORKSPACE/DAK/dak/system/digital_necropolis/workers.rpr" \
+            "$GITHUB_WORKSPACE/DAK/dak/system/digital_necropolis/app.rpr" \
+            "$GITHUB_WORKSPACE/DAK/policy/specs/ui/digital_necropolis.rpr" \
+            "$GITHUB_WORKSPACE/DAK/policy/specs/services/digital_necropolis.rpr" \
+            "$GITHUB_WORKSPACE/DAK/policy/specs/security/capability_broker.rpr"; do
             python -m reaper --check "$source"
           done
 

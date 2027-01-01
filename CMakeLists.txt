@@ -679,6 +679,7 @@ install(FILES
     DESTINATION share/dak/system
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
@@ -2467,6 +2468,17 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
         target_compile_options(dak_x86_64_context_tests PRIVATE -Wall -Wextra -Wpedantic)
         add_test(NAME dak-x86-64-context COMMAND dak_x86_64_context_tests)
     endif()
+
+    add_executable(dakos_kernel_heap_math_tests tests/test_kernel_heap_math.c)
+    target_include_directories(dakos_kernel_heap_math_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    )
+    if(MSVC)
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dakos-kernel-heap-math COMMAND dakos_kernel_heap_math_tests)
 
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
