@@ -1,4 +1,6 @@
-# DAK Core Hardening & Release Plan v1
+> **Authority:** This is a subordinate technical verification specification. Portfolio priority, sequence and status are controlled exclusively by the [sovereign roadmap](../SOVEREIGN-ROADMAP.md). It preserves detailed kernel hardening acceptance; it is not an independent release plan.
+
+# DAK Core Hardening Specification v1
 
 **Status:** Engineering plan; not a published release.  
 **Repository:** `Ivan-VHS/DAK`  

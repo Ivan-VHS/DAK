@@ -1,4 +1,6 @@
-# DAK Full System — implementation architecture and release gates
+> **Authority:** This is a subordinate system architecture specification. Portfolio priority, sequence and status are controlled exclusively by the [sovereign roadmap](../SOVEREIGN-ROADMAP.md). Preserve component contracts and implementation constraints here; task status belongs in the canonical registry.
+
+# DAK System Architecture Specification v1
 
 **Target:** a fully native, installable DAK for x86_64 Intel/AMD systems, with Elbrus kept as a separately qualified compatibility target.  
 **Baseline:** DAK main after the x86_64 exception-IDT merge on 2026-11-25.  

@@ -1,7 +1,7 @@
 {
-  "schema": "ivan-vhs.duckos-full-system-roadmap.v1",
+  "schema": "ivan-vhs.dak-system-evidence-register.v1",
   "version": 1,
-  "project": "Duck",
+  "project": "DAK",
   "updated": "2026-12-19",
   "baseline": {
     "branch": "main",
@@ -17,7 +17,8 @@
       ]
     },
     "boot": "Limine hybrid BIOS/UEFI; Stage 1 kernel",
-    "evidence_rule": "A specification, policy file, host application or host test does not prove native kernel behavior."
+    "evidence_rule": "A specification, policy file, host application or host test does not prove native kernel behavior.",
+    "snapshot_status": "historical-baseline-requires-revalidation"
   },
   "maturity_values": [
     "native_partially_verified",
@@ -51,6 +52,10 @@
         "Map/unmap/protect and canonical-address tests",
         "W^X and user/supervisor isolation tests",
         "QEMU page-fault and multi-CPU TLB shootdown tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-001",
+        "DAK-002"
       ]
     },
     {
@@ -81,6 +86,10 @@
         "APIC routing and EOI tests",
         "Monotonic timer and preemption tests",
         "QEMU one-CPU and SMP interrupt/wakeup tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-001",
+        "DAK-002"
       ]
     },
     {
@@ -109,6 +118,10 @@
         "Syscall allow/deny and safe user-copy tests",
         "Thread create/join/context-switch tests",
         "Invalid-pointer, stale-handle and privilege-escalation tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-002",
+        "DAK-003"
       ]
     },
     {
@@ -137,6 +150,9 @@
         "Power-loss transaction fault injection",
         "Metadata corruption detection and repair",
         "Cross-user profile isolation tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-003"
       ]
     },
     {
@@ -164,6 +180,9 @@
         "QEMU virtio device enumeration",
         "BAR/IRQ/DMA range isolation tests",
         "Driver timeout/reset containment tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-004"
       ]
     },
     {
@@ -171,7 +190,7 @@
       "number": 6,
       "title": "Freestanding Reaper Runtime and native services",
       "maturity": "host_only",
-      "current_boundary": "Reaper reference and partial native host tooling are federated separately; Duck policy contracts are not a freestanding Reaper runtime or kernel syscall dispatcher. The Stage 1 kernel halts after boot validation and does not start PID 1.",
+      "current_boundary": "Reaper reference and partial native host tooling are federated separately; DAK policy contracts are not a freestanding Reaper runtime or kernel syscall dispatcher. The Stage 1 kernel halts after boot validation and does not start PID 1.",
       "current_evidence": [
         "docs/REAPER_INTEGRATION.md",
         "policy/specs/kernel/boot.rpr",
@@ -191,14 +210,18 @@
         "ELF/relocation validation",
         "Capability-gated syscall dispatch tests",
         "Service restart/readiness and crash-recovery tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-003",
+        "DAK-005"
       ]
     },
     {
-      "id": "native-duck-desktop",
+      "id": "native-dak-desktop",
       "number": 7,
-      "title": "Native Duck Desktop, compositor and window system",
+      "title": "Native DAK Desktop, compositor and window system",
       "maturity": "host_only",
-      "current_boundary": "Mora has browser and host-native Qt surfaces, but no kernel-launched compositor, native Duck user session or DABI64 application launcher.",
+      "current_boundary": "Mora has browser and host-native Qt surfaces, but no kernel-launched compositor, native DAK user session or DABI64 application launcher.",
       "current_evidence": [
         "mora/hardware/index.html",
         "docs/MORA_INTEGRATION.md",
@@ -220,6 +243,10 @@
         "Window/input/focus/multi-client tests",
         "Compositor crash recovery",
         "Accessibility and reduced-motion tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-005",
+        "DAK-006"
       ]
     },
     {
@@ -249,12 +276,15 @@
         "Audio clock/underrun tests",
         "Network disconnect/reconnect and malformed packet tests",
         "Shutdown/reboot/sleep state tests"
+      ],
+      "portfolio_task_ids": [
+        "DAK-004"
       ]
     },
     {
-      "id": "jora-duckbridge-bav",
+      "id": "jora-dakbridge-bav",
       "number": 9,
-      "title": "Jora Store, DuckBridge and BAV",
+      "title": "Jora Store, DAKBridge and BAV",
       "maturity": "host_only",
       "current_boundary": "Package/catalogue, PE/ELF inspection, compatibility planning and BAV declarative contracts exist as host/policy foundations; no kernel-enforced package sandbox or endpoint scanner is claimed.",
       "current_evidence": [
@@ -273,12 +303,16 @@
         "filesystem-user-profiles",
         "device-platform-services"
       ],
-      "next_gate": "Signed offline package repository, transactional installer, isolated DuckBridge execution and sandboxed BAV scanning.",
+      "next_gate": "Signed offline package repository, transactional installer, isolated DAKBridge execution and sandboxed BAV scanning.",
       "acceptance": [
         "Signed package install/upgrade/remove/rollback tests",
         "Manifest/archive/parser fuzzing",
         "No-ambient-capability package execution tests",
         "BAV scan without executing inspected content"
+      ],
+      "portfolio_task_ids": [
+        "DAK-005",
+        "DAK-007"
       ]
     },
     {
@@ -311,10 +345,29 @@
         "Power-loss injection throughout updates",
         "Boot rollback and user-data-preserving recovery tests",
         "OVMF Secure Boot with controlled enrolled keys"
+      ],
+      "portfolio_task_ids": [
+        "DAK-007"
       ]
     }
   ],
-  "delivery_waves": [
+  "authority": {
+    "portfolio_repository": "Ivan-VHS/Reaper",
+    "portfolio_document": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "task_ids": [
+      "DAK-001",
+      "DAK-002",
+      "DAK-003",
+      "DAK-004",
+      "DAK-005",
+      "DAK-006",
+      "DAK-007",
+      "DAK-008"
+    ],
+    "note": "This register records source-linked maturity evidence only; task order and completion state are governed by the sovereign roadmap."
+  },
+  "dependency_groups": [
     {
       "id": "A",
       "title": "Kernel base",
@@ -344,14 +397,14 @@
       "title": "Hardware services and native desktop",
       "domains": [
         "device-platform-services",
-        "native-duck-desktop"
+        "native-dak-desktop"
       ]
     },
     {
       "id": "E",
       "title": "Product and trustworthy release",
       "domains": [
-        "jora-duckbridge-bav",
+        "jora-dakbridge-bav",
         "installer-secure-boot-updates-recovery"
       ]
     }

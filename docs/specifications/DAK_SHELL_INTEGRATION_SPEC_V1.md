@@ -1,4 +1,6 @@
-# Reaper-driven DAK Shell implementation roadmap
+> **Authority:** This is a subordinate shell/compositor integration specification. Portfolio priority, sequence and status are controlled exclusively by the [sovereign roadmap](../SOVEREIGN-ROADMAP.md).
+
+# DAK Shell Integration Specification v1
 
 **Target:** a desktop session started and owned by DAK, with Reaper as the native policy/UI language.
 **Current baseline:** experimental x86_64 Stage 1 kernel; host-native Qt 6 Mora adapter; Reaper desktop policy and event-envelope contracts.

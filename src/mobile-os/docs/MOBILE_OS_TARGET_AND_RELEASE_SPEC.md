@@ -1,4 +1,6 @@
-# DAK Mobile OS — delivery roadmap
+> **Authority:** This is a subordinate device/platform specification. Portfolio order and status are governed by DAK-006 and DAK-007 in the sovereign roadmap. Device port, emulator, Android app and bootable ROM evidence are separate. iPhone target statements remain research-only unless independently requalified.
+
+# DAK Mobile OS Target and Release Specification
 
 This roadmap separates the first bootable platform from the 13 user-facing intelligent features. Time estimates are intentionally not assigned until a target phone, BSP and engineering baseline are selected.
 

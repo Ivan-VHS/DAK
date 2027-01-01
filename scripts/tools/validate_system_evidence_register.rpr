@@ -1,0 +1,127 @@
+# Reaper-native validation of the DAK system evidence register.
+# py-import: from pathlib import Path
+# py-import: import json
+
+make ROOT := Path(__file__)["resolve"]()["parents"][2]
+make REGISTER_PATH := ROOT / "config" / ".architecture" / "DAK_SYSTEM_EVIDENCE_REGISTER.v1.json"
+make MATURITY_VALUES := ["native_partially_verified", "policy_only", "host_only", "planned"]
+make EXPECTED_DOMAINS := [
+    "memory-management",
+    "interrupts-time-scheduler",
+    "processes-ring3-dabi64",
+    "filesystem-user-profiles",
+    "acpi-pci-usb-drivers",
+    "reaper-runtime-services",
+    "native-dak-desktop",
+    "device-platform-services",
+    "jora-dakbridge-bav",
+    "installer-secure-boot-updates-recovery"
+]
+
+export craft validate_register(data) {
+    vary issues := []
+    when data["schema"] != "ivan-vhs.dak-system-evidence-register.v1" {
+        change issues := push(issues, "schema-mismatch")
+    }
+    when data["project"] != "DAK" {
+        change issues := push(issues, "project-must-be-DAK")
+    }
+    when data["authority"]["portfolio_repository"] != "Ivan-VHS/Reaper" {
+        change issues := push(issues, "sovereign-owner-mismatch")
+    }
+    when data["authority"]["machine_contract"] != "sovereign-roadmap.v1.json" {
+        change issues := push(issues, "sovereign-contract-mismatch")
+    }
+    when size(data["domains"]) != size(EXPECTED_DOMAINS) {
+        change issues := push(issues, "domain-count-mismatch")
+    }
+    vary ids := []
+    each domain in data["domains"] {
+        when contains(ids, domain["id"]) {
+            change issues := push(issues, "duplicate-domain:" ++ text(domain["id"]))
+        }
+        change ids := push(ids, domain["id"])
+        when not contains(MATURITY_VALUES, domain["maturity"]) {
+            change issues := push(issues, "invalid-maturity:" ++ text(domain["id"]))
+        }
+        when kind(domain["current_boundary"]) != "text" or size(domain["current_boundary"]) == 0 {
+            change issues := push(issues, "missing-boundary:" ++ text(domain["id"]))
+        }
+        when kind(domain["next_gate"]) != "text" or size(domain["next_gate"]) == 0 {
+            change issues := push(issues, "missing-next-gate:" ++ text(domain["id"]))
+        }
+        when kind(domain["portfolio_task_ids"]) != "list" or size(domain["portfolio_task_ids"]) == 0 {
+            change issues := push(issues, "missing-portfolio-task-binding:" ++ text(domain["id"]))
+        }
+        each task_id in domain["portfolio_task_ids"] {
+            when not contains(data["authority"]["task_ids"], task_id) {
+                change issues := push(issues, "unknown-portfolio-task:" ++ text(task_id))
+            }
+        }
+        each field in ["current_evidence", "verification"] {
+            when kind(domain[field]) != "list" {
+                change issues := push(issues, "invalid-evidence-list:" ++ text(domain["id"]) ++ ":" ++ field)
+            } otherwise {
+                each item in domain[field] {
+                    when kind(item) != "text" or size(item) == 0 or starts(item, "/") or contains(item, "..") {
+                        change issues := push(issues, "unsafe-evidence-path:" ++ text(item))
+                    } otherwise {
+                        when not (ROOT / item)["is_file"]() {
+                            change issues := push(issues, "missing-evidence-path:" ++ text(item))
+                        }
+                    }
+                }
+            }
+        }
+        when kind(domain["depends_on"]) != "list" {
+            change issues := push(issues, "invalid-dependency-list:" ++ text(domain["id"]))
+        } otherwise {
+            each dependency in domain["depends_on"] {
+                when not contains(EXPECTED_DOMAINS, dependency) {
+                    change issues := push(issues, "unknown-domain-dependency:" ++ text(dependency))
+                }
+                when dependency == domain["id"] {
+                    change issues := push(issues, "self-dependency:" ++ text(domain["id"]))
+                }
+            }
+        }
+    }
+    each expected in EXPECTED_DOMAINS {
+        when not contains(ids, expected) {
+            change issues := push(issues, "expected-domain-missing:" ++ expected)
+        }
+    }
+    when kind(data["dependency_groups"]) != "list" or size(data["dependency_groups"]) != 5 {
+        change issues := push(issues, "dependency-groups-must-contain-five")
+    } otherwise {
+        each group in data["dependency_groups"] {
+            each domain_id in group["domains"] {
+                when not contains(ids, domain_id) {
+                    change issues := push(issues, "dependency-group-domain-unknown:" ++ text(domain_id))
+                }
+            }
+        }
+    }
+    yield [size(issues) == 0, issues]
+}
+
+craft main() {
+    when not REGISTER_PATH["is_file"]() {
+        emit "FAIL: DAK system evidence register is missing"
+        yield 2
+    }
+    make data := json["loads"](REGISTER_PATH["read_text"]("utf-8"))
+    make result := validate_register(data)
+    when not result[0] {
+        each issue in result[1] {
+            emit "ERROR: " ++ text(issue)
+        }
+        yield 2
+    }
+    emit "PASS: DAK evidence register; 10 domains; evidence paths and sovereign task bindings validated"
+    yield 0
+}
+
+if (__name__ == "__main__") {
+    # py-stmt: raise SystemExit(main())
+}

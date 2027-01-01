@@ -1,4 +1,6 @@
-# DAK ANTHEM — staged delivery roadmap
+> **Authority:** This is a subordinate product/profile specification. Portfolio order and status are governed by DAK-006 in the sovereign roadmap. A PWA or APK is not a bootable DAK phone ROM; all adapter capability claims require contract and target evidence.
+
+# DAK Mobile Catalogue and Adapter Specification
 
 ## M0 · unified catalogue and shell (implemented in this branch)
 - Generated mobile catalogue from canonical Mora registry.

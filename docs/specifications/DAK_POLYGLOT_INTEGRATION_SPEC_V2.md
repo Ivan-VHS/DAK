@@ -1,4 +1,6 @@
-# Duck Polyglot Platform SDK v2 — implementation and support gates
+> **Authority:** This is a subordinate integration contract. Portfolio priority, sequence and status are controlled exclusively by the [sovereign roadmap](../SOVEREIGN-ROADMAP.md). This document defines integration details only and does not create a competing implementation order.
+
+# DAK Polyglot Integration Specification v2
 
 **Status:** additive SDK foundation, not a claim of completed OS or device support.  
 **Canonical owner:** Ivan-VHS/DAK/polyglot  
