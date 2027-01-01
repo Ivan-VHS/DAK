@@ -9,7 +9,6 @@ on:
       - ".github/AUTO_MERGE_OMEGA.md"
       - ".github/dependabot.yml"
       - ".github/scripts/validate_automation_contract.sh"
-      - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
 
 permissions:
@@ -29,6 +28,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Load required workflows from the repository policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_workflows="$(jq -c '.required_workflows' .github/auto-merge-omega-policy.v1.json)"
+          printf 'REQUIRED_WORKFLOWS=%s\\n' "$required_workflows" >> "$GITHUB_ENV"
       - name: Validate shell syntax and policy schema
         run: |
           set -euo pipefail
