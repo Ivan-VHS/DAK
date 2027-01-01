@@ -1,4 +1,5 @@
 #include "blackline_shell.hpp"
+#include "window_taskbar.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "system_atlas_widget.hpp"
