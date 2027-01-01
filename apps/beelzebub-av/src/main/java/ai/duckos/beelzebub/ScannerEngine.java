@@ -382,6 +382,14 @@ final class ScannerEngine {
         }
 
         String hash = HexFormat.of().formatHex(digest.digest());
+        ScanResult.Finding finding = classify(source, entryName, hash, totalRead, eicar,
+                patternScanner.match(), sample);
+        return new StreamInspection(finding, totalRead, hash, detectArchiveType(head, headLength));
+    }
+
+    private ScanResult.Finding classify(Path source, String entryName, String hash, long size,
+                                        boolean eicar, BytePatternMatcher.Match bytePattern,
+                                        ByteArrayOutputStream sample) {
         SignatureCatalog.Indicator known = signatures.find(hash);
         if (known != null) {
             return new ScanResult.Finding(file, hash, known.label(), known.severity(),
@@ -447,5 +455,71 @@ final class ScannerEngine {
             return true;
         }
         return false;
+    }
+
+    private enum ArchiveType {
+        NONE,
+        ZIP,
+        UNSUPPORTED
+    }
+
+    private record StreamInspection(ScanResult.Finding finding, long bytesRead, String sha256,
+                                    ArchiveType archiveType) {
+    }
+
+    private static final class ScanBudget {
+        private final AtomicBoolean cancelled;
+        private final long deadlineNanos;
+        private long bytesRead;
+        private int archives;
+
+        ScanBudget(AtomicBoolean cancelled) {
+            this.cancelled = cancelled;
+            this.deadlineNanos = System.nanoTime() + MAX_SCAN_NANOS;
+        }
+
+        void check() throws IOException {
+            if (cancelled.get()) {
+                throw new ScanCancelledException();
+            }
+            if (System.nanoTime() - deadlineNanos >= 0) {
+                throw new ScanTimedOutException();
+            }
+        }
+
+        void consume(long amount) throws IOException {
+            check();
+            if (amount < 0 || amount > MAX_TOTAL_BYTES - bytesRead) {
+                throw new ScanBudgetExceededException();
+            }
+            bytesRead += amount;
+        }
+
+        void beginArchive() throws IOException {
+            check();
+            archives++;
+            if (archives > MAX_ARCHIVES) {
+                throw new ScanIncompleteException("В сканировании превышен лимит архивов.");
+            }
+        }
+
+        long bytesRead() {
+            return bytesRead;
+        }
+    }
+
+    private static class ScanIncompleteException extends IOException {
+        ScanIncompleteException(String message) {
+            super(message);
+        }
+    }
+
+    private static final class ScanBudgetExceededException extends IOException {
+    }
+
+    private static final class ScanTimedOutException extends IOException {
+    }
+
+    private static final class ScanCancelledException extends IOException {
     }
 }
