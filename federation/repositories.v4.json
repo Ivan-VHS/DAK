@@ -11,7 +11,7 @@
       "repository": "Ivan-VHS/Pytyliki",
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
       "default_branch": "main",
-      "pinned_commit": "bed3339ac4a006c3a979921606fa6dfc507df9d6",
+      "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
       "object_format": "sha1",
       "path": "source-portfolio/Pytyliki",
       "license": "MIT",
@@ -23,10 +23,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 2190,
-        "tracked_files": 1892,
-        "tracked_bytes": 12761390,
-        "hidden_files": 257
+        "tree_entries": 2046,
+        "tracked_files": 1783,
+        "tracked_bytes": 12312586,
+        "hidden_files": 243
       }
     },
     {
@@ -34,7 +34,7 @@
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "default_branch": "main",
-      "pinned_commit": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b",
+      "pinned_commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
       "object_format": "sha1",
       "path": "source-portfolio/Reaper",
       "license": "Apache-2.0",
@@ -46,10 +46,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 5977,
-        "tracked_files": 5394,
-        "tracked_bytes": 40504689,
-        "hidden_files": 398
+        "tree_entries": 5689,
+        "tracked_files": 5145,
+        "tracked_bytes": 38538963,
+        "hidden_files": 365
       }
     },
     {
@@ -57,7 +57,7 @@
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
       "default_branch": "main",
-      "pinned_commit": "636ca2308792ec909428d65cbdce7840a4e8e0e7",
+      "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
       "object_format": "sha1",
       "path": "source-portfolio/OPlague",
       "license": "Apache-2.0",
@@ -69,10 +69,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1585,
-        "tracked_files": 1369,
-        "tracked_bytes": 9209830,
-        "hidden_files": 249
+        "tree_entries": 1461,
+        "tracked_files": 1270,
+        "tracked_bytes": 8760383,
+        "hidden_files": 231
       }
     },
     {
@@ -80,7 +80,7 @@
       "repository": "Ivan-VHS/VentuSample",
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "default_branch": "main",
-      "pinned_commit": "01c9a60e94b2b6711138567f99bb8b888445d659",
+      "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
       "object_format": "sha1",
       "path": "source-portfolio/VentuSample",
       "license": "Apache-2.0",
@@ -92,10 +92,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1660,
-        "tracked_files": 1423,
-        "tracked_bytes": 9286044,
-        "hidden_files": 222
+        "tree_entries": 1633,
+        "tracked_files": 1403,
+        "tracked_bytes": 9151945,
+        "hidden_files": 220
       }
     },
     {
@@ -103,22 +103,22 @@
       "repository": "Ivan-VHS/Kaskad",
       "url": "https://github.com/Ivan-VHS/Kaskad.git",
       "default_branch": "main",
-      "pinned_commit": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
+      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
       "object_format": "sha1",
       "path": "source-portfolio/Kaskad",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "mathematical-research",
       "responsibility": "Mathematical research corpus, proof records, counterexamples, exact computation and K3 positional system.",
-      "runtime_boundary": "User-space research tools; source documents remain authoritative and read-only.",
-      "build_system": "CMake / C11 / C++ and Python research tools",
+      "runtime_boundary": "User-space research tools.",
+      "build_system": "CMake / C11 / C++",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1233,
-        "tracked_files": 1044,
-        "tracked_bytes": 13853522,
-        "hidden_files": 156
+        "tree_entries": 1215,
+        "tracked_files": 1030,
+        "tracked_bytes": 13916390,
+        "hidden_files": 154
       }
     },
     {
@@ -126,22 +126,22 @@
       "repository": "Ivan-VHS/SAM",
       "url": "https://github.com/Ivan-VHS/SAM.git",
       "default_branch": "main",
-      "pinned_commit": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "object_format": "sha256",
       "path": "source-portfolio/SAM",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "safe-github-automation",
       "responsibility": "Safe GitHub auto-merge control plane, PR eligibility, queue planning, reconciliation and audit.",
-      "runtime_boundary": "Host-side development control plane only; never part of the Duck kernel or user-session runtime.",
+      "runtime_boundary": "Host-side user-space GitHub integration; normal repository permission and ruleset boundary.",
       "build_system": ".NET 10 / Reaper policy",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 758,
-        "tracked_files": 622,
-        "tracked_bytes": 3662629,
-        "hidden_files": 95
+        "tree_entries": 736,
+        "tracked_files": 605,
+        "tracked_bytes": 3535365,
+        "hidden_files": 93
       }
     },
     {
@@ -149,22 +149,22 @@
       "repository": "Ivan-VHS/Potreby",
       "url": "https://github.com/Ivan-VHS/Potreby.git",
       "default_branch": "main",
-      "pinned_commit": "9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
       "object_format": "sha256",
       "path": "source-portfolio/Potreby",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "fighting-game",
-      "responsibility": "Native fighting game, source, assets, art, content libraries, manifests and release material.",
-      "runtime_boundary": "Unprivileged user-space game; explicit launch through Illidia.",
+      "responsibility": "Native fighting game, full tracked source snapshots, assets, art, content libraries, manifests and release material.",
+      "runtime_boundary": "Unprivileged user-space game; explicit launch via Illidia.",
       "build_system": "C++20 / CMake / X11",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 683,
-        "tracked_files": 541,
-        "tracked_bytes": 121157188,
-        "hidden_files": 33
+        "tree_entries": 651,
+        "tracked_files": 515,
+        "tracked_bytes": 121000982,
+        "hidden_files": 30
       }
     },
     {
@@ -172,96 +172,27 @@
       "repository": "Ivan-VHS/DIND",
       "url": "https://github.com/Ivan-VHS/DIND.git",
       "default_branch": "main",
-      "pinned_commit": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
       "object_format": "sha256",
       "path": "source-portfolio/DIND",
       "license": "Apache-2.0",
       "license_file": "LICENSE.rpr",
       "domain": "ai-film-and-animation-production",
-      "responsibility": "Reaper-native AI animation and film production work orders, continuity, shot, animation, compositing and delivery plans.",
-      "runtime_boundary": "User-space production work orders; real rendering requires a separately approved host adapter.",
+      "responsibility": "Reaper-native AI animation and film production work orders, continuity, shot, animation, compositing, audio and delivery plans.",
+      "runtime_boundary": "User-space work orders; provider execution requires a separate approved host adapter.",
       "build_system": "Reaper / .rpr modules",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 264,
-        "tracked_files": 222,
-        "tracked_bytes": 820111,
-        "hidden_files": 7
-      }
-    },
-    {
-      "id": "noi",
-      "repository": "Ivan-VHS/Noi",
-      "url": "https://github.com/Ivan-VHS/Noi.git",
-      "default_branch": "main",
-      "pinned_commit": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487",
-      "object_format": "sha256",
-      "path": "source-portfolio/Noi",
-      "license": "MIT",
-      "license_file": "LICENSE",
-      "domain": "video-and-media-playback",
-      "responsibility": "Offline-first FFplay/FFmpeg video player with player, image, look, lens, motion and tools workspaces, Command Deck, media inspection and C++20 helper core.",
-      "runtime_boundary": "User-space desktop media player; requires Python 3.10+, Tk and compatible FFplay/FFmpeg host tools.",
-      "build_system": "Python / Tkinter; FFplay and FFmpeg; optional C++20 helper core",
-      "auto_build": false,
-      "auto_execute": false,
-      "inventory": {
-        "tree_entries": 410,
-        "tracked_files": 364,
-        "tracked_bytes": 73801587,
-        "hidden_files": 4
-      }
-    },
-    {
-      "id": "builder-upt",
-      "repository": "Ivan-VHS/Builder-UPT",
-      "url": "https://github.com/Ivan-VHS/Builder-UPT.git",
-      "default_branch": "main",
-      "pinned_commit": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678",
-      "object_format": "sha256",
-      "path": "source-portfolio/Builder-UPT",
-      "license": "MIT",
-      "license_file": "LICENSE",
-      "domain": "build-orchestration-and-packaging",
-      "responsibility": "Local project inspection, deterministic dependency planning, guarded build execution, command receipts and integrity-verified ZIP packaging.",
-      "runtime_boundary": "User-space local build orchestrator; project commands require review and explicit approval.",
-      "build_system": "Python 3.11+ / Tkinter; optional PyInstaller packaging",
-      "auto_build": false,
-      "auto_execute": false,
-      "inventory": {
-        "tree_entries": 70,
-        "tracked_files": 56,
-        "tracked_bytes": 164009,
-        "hidden_files": 1
-      }
-    },
-    {
-      "id": "kungen",
-      "repository": "Ivan-VHS/Kungen",
-      "url": "https://github.com/Ivan-VHS/Kungen.git",
-      "default_branch": "main",
-      "pinned_commit": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
-      "object_format": "sha256",
-      "path": "source-portfolio/Kungen",
-      "license": "Apache-2.0",
-      "license_file": "LICENSE",
-      "domain": "karate-education-archive",
-      "responsibility": "Structured karate learning archive, sourced terminology and history, authored practice notes, technique atlases and offline handbook workflow.",
-      "runtime_boundary": "User-space educational archive; not a certification authority and not a substitute for supervised practice.",
-      "build_system": "Python offline-handbook tooling",
-      "auto_build": false,
-      "auto_execute": false,
-      "inventory": {
-        "tree_entries": 744,
-        "tracked_files": 621,
-        "tracked_bytes": 4786937,
-        "hidden_files": 83
+        "tree_entries": 243,
+        "tracked_files": 205,
+        "tracked_bytes": 692774,
+        "hidden_files": 5
       }
     }
   ],
   "rules": [
-    "All eleven upstream repositories are stored as ordinary tracked files under source-portfolio/<RepositoryName/>; no Git submodules are used for these source copies.",
+    "All eight upstream repositories are stored as ordinary tracked files under source-portfolio/<RepositoryName>/; no Git submodules are used for these source copies.",
     "The exact upstream commit and its SHA-1 or SHA-256 object format are recorded per repository in this registry and in the materialization receipt.",
     "Every tracked upstream path is preserved, including dotfiles, hidden folders, workflows, tests, documentation, source, assets, manifests and archives.",
     "The upstream .git metadata directory is intentionally not copied; original commit identity remains recorded and source provenance links back to the canonical GitHub repository.",
@@ -269,7 +200,6 @@
     "DAK-owned kernel, desktop and integration files remain outside source-portfolio and are never overwritten by source synchronization.",
     "Do not build, launch, load, install, or execute imported repository content automatically.",
     "Source presence does not imply kernel integration, application readiness, driver trust, native runtime support, or release verification.",
-    "Noi and Builder-UPT are included as user-space desktop workbenches; their host dependencies remain explicit.",
-    "Kungen is included as a sourced educational archive; it does not claim certification or supervised instruction."
+    "Kungen is excluded."
   ]
 }

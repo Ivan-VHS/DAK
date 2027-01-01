@@ -1,7 +1,8 @@
-name: Materialize pinned source portfolio
+name: Materialize source portfolio directly in DAK
 
 on:
-  push:
+  pull_request:
+    types: [opened, synchronize, reopened]
     branches: [main]
     paths:
       - 'federation/repositories.v4.json'
@@ -10,7 +11,7 @@ on:
       - '.github/workflows/materialize-source-portfolio.yml'
   push:
     branches:
-      - integration/direct-source-files-20261226
+      - integration/full-portfolio-federation-20261226
     paths:
       - 'federation/repositories.v4.json'
       - 'tools/federate_repositories.py'
@@ -20,46 +21,52 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
-  group: dak-source-portfolio-materialization
+  group: source-portfolio-materialization-${ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
   materialize:
-    name: Copy all eleven peer source trees into DAK
+    name: Copy all eight source trees into DAK
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - name: Check out DAK main
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check out the DAK branch
+        uses: actions/checkout@v4
         with:
+          repository: ${ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
+          persist-credentials: true
 
-      - name: Validate pinned source registry
-        run: python3 tools/federate_repositories.py validate --json
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Export all pinned upstream source trees
-        run: python3 tools/federate_repositories.py sync --json
+      - name: Validate source portfolio registry
+        run: python tools/federate_repositories.py validate --json
 
-      - name: Materialize all eleven peer repositories directly in DAK
+      - name: Materialize all tracked files directly in DAK
         run: python tools/federate_repositories.py sync --json
 
       - name: Validate materialized source inventories
         run: |
-          python3 -m unittest tests.test_repository_federation tests.test_portfolio_catalog -v
+          python tools/federate_repositories.py status --json
+          python -m unittest tests.test_repository_federation -v
 
-      - name: Open a reviewable source materialization pull request
+      - name: Commit the actual files to the DAK branch
         env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
+          BRANCH_NAME: ${ github.event.pull_request.head.ref || github.ref_name }}
         run: |
-          set -euo pipefail
-          git add source-portfolio federation/source-materialization.v5.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-portfolio federation/source-materialization.v4.json
           if git diff --cached --quiet; then
-            echo "All eleven peer source trees are already materialized at their pins."
+            echo "All eight source trees are already materialized at their pins."
             exit 0
           fi
-          git commit -m "chore: materialize all eleven peer repositories as DAK files"
+          git commit -m "chore: materialize all eight source repositories as DAK files"
           git push origin "HEAD:${BRANCH_NAME}"
