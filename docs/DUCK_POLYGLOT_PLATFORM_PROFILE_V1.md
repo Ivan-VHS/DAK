@@ -1,16 +1,16 @@
-# Duck Polyglot Platform Profile v1
+# DAK Polyglot Platform Profile v1
 
-**Purpose:** give the Duck OS subsystem map one versioned language-ownership registry and one fail-closed way to report implementation maturity.  
+**Purpose:** give the DAK OS subsystem map one versioned language-ownership registry and one fail-closed way to report implementation maturity.  
 **Repository:** \`Ivan-VHS/DAK\`  
 **Status:** language allocation and qualification contract; not a declaration that every listed subsystem is implemented.
 
 ## Operating rules
 
-1. **Duck remains one OS.** The component registry describes implementation boundaries inside one system graph; it does not create competing kernels, desktop shells or runtimes.
+1. **DAK remains one OS.** The component registry describes implementation boundaries inside one system graph; it does not create competing kernels, desktop shells or runtimes.
 2. **Reaper owns system policy.** Reaper is the canonical system language for kernel policy, native service policy, application contracts and Mora shell orchestration. C11 and assembly remain the audited active bridge where a freestanding Reaper backend or boot/interrupt entry path is not yet available.
 3. **Native boundaries stay native.** C11/Assembly own the small firmware, CPU-entry and ABI boundary. Rust/C/C++ are allowed only in explicitly bounded native modules with a documented ABI and build target. Their presence does not bypass the kernel capability model.
-4. **Host tools are not kernel code.** Pytyliki is the preferred system utility/build orchestration surface. Python is restricted to host-side orchestration, analysis and UI automation; it is not introduced as a Duck kernel/runtime implementation or as a replacement for the existing native test suite.
-5. **Mora is the only desktop shell.** Compositor, window manager, display and rendering modules are user-space components. They must not be linked into the kernel or impersonate a browser/host preview as a Duck-native session.
+4. **Host tools are not kernel code.** Pytyliki is the preferred system utility/build orchestration surface. Python is restricted to host-side orchestration, analysis and UI automation; it is not introduced as a DAK kernel/runtime implementation or as a replacement for the existing native test suite.
+5. **Mora is the only desktop shell.** Compositor, window manager, display and rendering modules are user-space components. They must not be linked into the kernel or impersonate a browser/host preview as a DAK-native session.
 6. **No universal driver claim.** A source module or generic device class does not imply support for every vendor, chipset, firmware revision or peripheral. Qualification is per target and device matrix.
 
 ## Canonical language allocation
@@ -85,7 +85,7 @@ The registry is deliberately an evidence gate, not a hardware detector, driver l
 
 - Primary release target: x86_64 Intel/AMD, with BIOS/UEFI paths qualified separately.
 - Elbrus/E2K: retained as a separate port target; no release support is implied until its toolchain, boot path, kernel, ABI and hardware tests pass.
-- AArch64: not included in the current Duck release target profile.
+- AArch64: not included in the current DAK release target profile.
 - GPU, USB, PCIe, NVMe, Wi-Fi, audio and touchscreen support is device-specific. “GPU driver” or “USB” in the registry is a subsystem name, not a promise of universal compatibility.
 - A browser preview, Qt host app, host test or parsed executable is not a kernel-launched native session or a running foreign application.
 
