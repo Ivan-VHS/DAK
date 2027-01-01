@@ -136,7 +136,13 @@
       "category": "games",
       "panel": "ecosystem/mora/app.js#potreby",
       "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "native_process_launch": "not-implemented",
+      "retro_runtime": {
+        "contract": "docs/DAK_RETRO_RUNTIME_V1.md",
+        "core_manifest_schema": "schemas/retro/dak.retro-core.v1.schema.json",
+        "native_abi": "dak_retro_runtime",
+        "maturity": "native_contract_v1_core_execution_pending"
+      }
     },
     {
       "id": "potreby",
