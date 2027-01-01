@@ -37,6 +37,7 @@ jobs:
         run: |
           node --check tools/dak-shell/build-theme-tokens.mjs
           node --check tools/dak-shell/test-theme-tokens.mjs
+          node --check tools/dak-shell/prepare-local-themes.mjs
           node -e "JSON.parse(require('node:fs').readFileSync('design-system/dak-shell.tokens.v1.json', 'utf8'))"
           node tools/dak-shell/test-theme-tokens.mjs
           node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
