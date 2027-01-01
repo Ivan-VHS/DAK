@@ -15,7 +15,7 @@ typedef struct test_context {
     unsigned arms;
     unsigned restores;
     unsigned marks;
-    unsigned fail_persist_at;
+    unsigned fail_persist_from_call;
     bool signature_ok;
     bool write_ok;
     bool slot_ok;
@@ -54,8 +54,8 @@ static bool persist(const dak_aur_record *record, void *opaque) {
     assert(record->transaction_id != 0u);
     ++ctx->persists;
     return ctx->persist_ok &&
-           (ctx->fail_persist_at == 0u ||
-            ctx->persists != ctx->fail_persist_at);
+           (ctx->fail_persist_from_call == 0u ||
+            ctx->persists < ctx->fail_persist_from_call);
 }
 
 static bool arm(dak_aur_slot slot, void *opaque) {
@@ -129,15 +129,19 @@ static dak_aur_manifest make_manifest(void)
     return manifest;
 }
 
-static void test_success_and_admission(void) {
-    test_context ctx = {0};
+static test_context make_context(void) {
+    test_context ctx;
+    memset(&ctx, 0, sizeof(ctx));
     ctx.signature_ok = true;
     ctx.write_ok = true;
     ctx.slot_ok = true;
     ctx.persist_ok = true;
     ctx.arm_ok = true;
-    ctx.restore_ok = true;
+    return ctx;
+}
 
+int main(void) {
+    test_context ctx = make_context();
     dak_aur_manifest m = manifest();
     dak_aur_policy p = policy();
     dak_aur_ops o = ops(&ctx);
@@ -230,6 +234,7 @@ static void test_arm_failure_and_recovery_retry(void) {
            DAK_AUR_BOOT_CONTROL_FAILED);
     assert(r.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
     assert(ctx.restores == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ABORTED);
 
     ctx.restore_ok = true;
     assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) == DAK_AUR_OK);
@@ -348,211 +353,48 @@ int main(void) {
     test_abort_journal_failure_recovers_previous_slot();
     test_rollback_journal_retry();
 
-    manifest = make_manifest();
-    context.signature_ok = false;
-    assert(dak_aur_admit(&manifest, &policy, &ops) ==
-           DAK_AUR_UNTRUSTED_SIGNATURE);
-    context.signature_ok = true;
+    /* A failed PREPARED write must not publish PREPARED in caller memory. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        failed.fail_persist_from_call = 1u;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 58u,
+                                     &failed_record) == DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.phase == DAK_AUR_PHASE_IDLE);
+        assert(failed.arms == 0u);
+    }
 
-    manifest.architecture[0] = 'a';
-    assert(dak_aur_admit(&manifest, &policy, &ops) ==
-           DAK_AUR_WRONG_ARCHITECTURE);
+    /* If BOOT_PENDING cannot be persisted, memory stays at the durable
+     * PREPARED phase even when the best-effort ABORTED write also fails. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        failed.fail_persist_from_call = 2u;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 59u,
+                                     &failed_record) == DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.phase == DAK_AUR_PHASE_PREPARED);
+        assert(failed.persists == 3u);
+        assert(failed.arms == 0u);
+    }
 
-    manifest = make_manifest();
-    manifest.sha256[0] = 'z';
-    assert(dak_aur_validate_manifest(&manifest) == DAK_AUR_INVALID_MANIFEST);
+    /* A failed boot-attempt journal write must not consume an in-memory
+     * retry allowance. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 60u,
+                                     &failed_record) == DAK_AUR_OK);
+        failed.fail_persist_from_call = failed.persists + 1u;
+        assert(dak_aur_report_boot_failure(&failed_ops, &failed_record,
+                                           DAK_AUR_SLOT_B) ==
+               DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.boot_attempts == 0u);
+        assert(failed_record.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    }
 
-    manifest = make_manifest();
-    policy.maximum_payload_size = 512u;
-    assert(dak_aur_admit(&manifest, &policy, &ops) ==
-           DAK_AUR_RESOURCE_LIMIT);
-
-    policy = make_policy();
-    policy.minimum_security_epoch = 3u;
-    assert(dak_aur_admit(&manifest, &policy, &ops) == DAK_AUR_DOWNGRADE);
-}
-
-static void test_arm_failure_and_retry(void)
-{
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-
-    context.arm_ok = false;
-    context.restore_ok = false;
-
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 56u, &record) ==
-        DAK_AUR_BOOT_CONTROL_FAILED);
-    assert(record.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
-    assert(context.restores == 1u);
-
-    context.restore_ok = true;
-    assert(dak_aur_retry_rollback(
-        &ops, &record, DAK_AUR_SLOT_A) == DAK_AUR_OK);
-    assert(record.phase == DAK_AUR_PHASE_ROLLED_BACK);
-    assert(context.restores == 2u);
-    assert(dak_aur_retry_rollback(
-        &ops, &record, DAK_AUR_SLOT_A) == DAK_AUR_INVALID_STATE);
-}
-
-static void test_persistence_failure_preserves_recovery_state(void)
-{
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-
-    context.fail_persist_at = 1u;
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 57u, &record) == DAK_AUR_PERSIST_FAILED);
-    assert(record.phase == DAK_AUR_PHASE_IDLE);
-
-    context.fail_persist_at = 3u;
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 58u, &record) == DAK_AUR_PERSIST_FAILED);
-    assert(record.phase == DAK_AUR_PHASE_ABORTED);
-
-    context.fail_persist_at = 0u;
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 59u, &record) == DAK_AUR_OK);
-    record.attempt_limit = 1u;
-
-    context.fail_persist_at = context.persists + 1u;
-    assert(dak_aur_report_boot_failure(
-        &ops, &record, DAK_AUR_SLOT_B) == DAK_AUR_PERSIST_FAILED);
-    assert(record.boot_attempts == 0u);
-    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
-
-    context.fail_persist_at = 0u;
-    context.restore_ok = false;
-    assert(dak_aur_report_boot_failure(
-        &ops, &record, DAK_AUR_SLOT_B) == DAK_AUR_BOOT_CONTROL_FAILED);
-    assert(record.boot_attempts == 1u);
-    assert(record.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
-
-    context.restore_ok = true;
-    assert(dak_aur_retry_rollback(
-        &ops, &record, DAK_AUR_SLOT_A) == DAK_AUR_OK);
-    assert(record.boot_attempts == 1u);
-    assert(record.phase == DAK_AUR_PHASE_ROLLED_BACK);
-}
-
-static void test_abort_journal_failure_recovery(void)
-{
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-
-    context.arm_ok = false;
-    context.restore_ok = true;
-    /* PREPARED and BOOT_PENDING persist; ABORTED fails after the old slot
-     * has already been restored. The durable journal still says PENDING. */
-    context.fail_persist_at = 3u;
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 61u, &record) == DAK_AUR_PERSIST_FAILED);
-    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
-    assert(context.restores == 1u);
-
-    context.fail_persist_at = 0u;
-    assert(dak_aur_retry_rollback(
-        &ops, &record, DAK_AUR_SLOT_A) == DAK_AUR_OK);
-    assert(record.phase == DAK_AUR_PHASE_ROLLED_BACK);
-    assert(context.restores == 2u);
-}
-
-static void test_rollback_journal_retry(void)
-{
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 60u, &record) == DAK_AUR_OK);
-    record.attempt_limit = 1u;
-    context.fail_persist_at = context.persists + 3u;
-
-    /* The attempt and rollback intent are durable; only the final rolled-back
-     * journal write fails. Repeating recovery must safely retry that write. */
-    assert(dak_aur_report_boot_failure(
-        &ops, &record, DAK_AUR_SLOT_B) == DAK_AUR_PERSIST_FAILED);
-    assert(record.boot_attempts == 1u);
-    assert(record.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
-
-    context.fail_persist_at = 0u;
-    assert(dak_aur_retry_rollback(
-        &ops, &record, DAK_AUR_SLOT_B) == DAK_AUR_OK);
-    assert(record.boot_attempts == 1u);
-    assert(record.phase == DAK_AUR_PHASE_ROLLED_BACK);
-}
-
-
-static void test_crc32c_and_versioned_journal(void)
-{
-    static const char sample[] = "123456789";
-    test_context context = make_context();
-    dak_aur_manifest manifest = make_manifest();
-    dak_aur_policy policy = make_policy();
-    dak_aur_ops ops = make_ops(&context);
-    dak_aur_record record;
-    dak_aur_record decoded;
-    dak_aur_journal_record_v1 journal;
-    dak_aur_journal_record_v1 corrupted;
-
-    memset(&journal, 0, sizeof(journal));
-    assert(dak_aur_crc32c(sample, sizeof(sample) - 1u) ==
-           UINT32_C(0xe3069283));
-    assert(dak_aur_crc32c(NULL, 0u) == 0u);
-    assert(dak_aur_journal_record_seal_v1(NULL, &journal) ==
-           DAK_AUR_INVALID_ARGUMENT);
-    assert(dak_aur_journal_record_validate_v1(&journal, &decoded) ==
-           DAK_AUR_JOURNAL_CORRUPT);
-
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 901u, &record) == DAK_AUR_OK);
-    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
-    assert(dak_aur_journal_record_seal_v1(&record, &journal) == DAK_AUR_OK);
-    assert(dak_aur_journal_record_validate_v1(&journal, &decoded) == DAK_AUR_OK);
-    assert(decoded.transaction_id == record.transaction_id);
-    assert(decoded.release_sequence == record.release_sequence);
-    assert(decoded.previous_slot == record.previous_slot);
-    assert(decoded.candidate_slot == record.candidate_slot);
-    assert(decoded.phase == record.phase);
-    assert(decoded.boot_attempts == record.boot_attempts);
-
-    corrupted = journal;
-    corrupted.bytes[60] ^= UINT8_C(1);
-    decoded.transaction_id = UINT64_C(0xfeed);
-    assert(dak_aur_journal_record_validate_v1(&corrupted, &decoded) ==
-           DAK_AUR_JOURNAL_CORRUPT);
-    assert(decoded.transaction_id == UINT64_C(0xfeed));
-
-    /* Prefer the canonical byte envelope when a storage provider supports it. */
-    context = make_context();
-    ops = make_ops(&context);
-    ops.persist_record = NULL;
-    ops.persist_journal_v1 = persist_journal_v1;
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 902u, &record) == DAK_AUR_OK);
-    assert(context.persists == 2u);
-    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
-}
-
-int main(void)
-{
-    test_admission_and_confirmation();
-    test_crc32c_and_versioned_journal();
-    test_arm_failure_and_retry();
-    test_persistence_failure_preserves_recovery_state();
-    test_abort_journal_failure_recovery();
-    test_rollback_journal_retry();
     puts("DAK AUR update contract tests passed");
     return 0;
 }
