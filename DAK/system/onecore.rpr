@@ -22,6 +22,8 @@ import "../graphics/compositor.rpr" as graphics
 import "../services/supervisor.rpr" as supervisor
 import "./updater.rpr" as updater
 import "../kernel/telemetry.rpr" as telemetry
+import "../kernel/sam_accounting.rpr" as sam_accounting
+import "../kernel/sovereign_kernel.rpr" as sovereign_kernel
 
 export craft identity() {
     yield ["dak.onecore", "DAK OneCore", 1, 55, "single-system-application"]
@@ -126,4 +128,10 @@ export craft policy_probe() {
         ["update-version", update_ok],
         ["telemetry-bounds", telemetry_ok]
     ]
+}
+
+# Canonical OneCore access to the Reaper-native sovereign kernel contract.
+# This validates policy composition only; it does not execute privileged work.
+export craft sovereign_kernel_contracts_valid() {
+    yield sovereign_kernel["contracts_valid"]()
 }

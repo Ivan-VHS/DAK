@@ -411,6 +411,25 @@ install(FILES
 )
 install(FILES DAK/graphics/compositor.rpr DESTINATION share/dak/graphics)
 install(FILES DAK/services/supervisor.rpr DESTINATION share/dak/services)
+# Reaper Sovereign Kernel Ω-2027 and all relative policy imports it composes.
+install(FILES
+    DAK/kernel/boot_info.rpr
+    DAK/kernel/scheduler.rpr
+    DAK/kernel/threads.rpr
+    DAK/kernel/ipc.rpr
+    DAK/kernel/zero_copy_bus.rpr
+    DAK/kernel/dabi64.rpr
+    DAK/kernel/runtime_governor.rpr
+    DAK/kernel/sovereign_kernel.rpr
+    DESTINATION share/dak/kernel
+)
+install(FILES DAK/storage/block.rpr DESTINATION share/dak/storage)
+install(FILES
+    DAK/system/program_runtime.rpr
+    DAK/system/build.rpr
+    DAK/system/core55_registry.rpr
+    DESTINATION share/dak/system
+)
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
@@ -1486,3 +1505,28 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     )
 endif()
 
+install(FILES
+    kernel/sovereign_system_layer.rpr
+    catalogs/dak-sovereign-system-layer.v1.json
+    DESTINATION share/dak/system
+)
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    add_test(
+        NAME dak-sovereign-system-layer-reaper
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/reaper/sovereign_system_layer_tests.rpr"
+    )
+    set_tests_properties(dak-sovereign-system-layer-reaper PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
+    add_test(
+        NAME dak-sovereign-kernel-omega-reaper
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/reaper/sovereign_kernel_omega_tests.rpr"
+    )
+    set_tests_properties(dak-sovereign-kernel-omega-reaper PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
+endif()
