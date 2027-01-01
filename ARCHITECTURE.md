@@ -54,6 +54,10 @@ Source presence is not launch permission. Mora catalogues the projects as source
 
 The DIND↔Noi bridge is recorded in `federation/bridges/dind-noi-review-bridge.v1.json`. It defines review and temporal-quality planning without claiming playback, rendering or AI inference is connected. The full portfolio ownership map is `federation/portfolio-integration-map.v1.json`.
 
+## Language implementation map
+
+The versioned language ownership, current maturity and promotion gates for all 19 platform layers are recorded in [Duck language stack v1](docs/DUCK_LANGUAGE_STACK_V1.md). The native catalogue is exposed through `include/dak/platform/language_stack.h` and validated by the `duck-language-stack-contracts` CTest target. A language assignment is not proof of a complete compiler backend, driver or hardware-qualified subsystem.
+
 ## Delivery and invariants
 
 Keep boot, ABI, service and host tests separate. The first end-to-end slice is: reproducible QEMU boot → validated handoff → implemented DABI64 entry → one process and service → Mora surface gated by real capabilities. Track maturity explicitly as `specified`, `implemented`, `tested`, `integrated` or `release-verified`.
