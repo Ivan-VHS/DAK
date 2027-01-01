@@ -49,6 +49,14 @@ projects/potreby/release/bin/potreby --self-test
 
 Зависимости: CMake 3.20+, C++20, X11 и libpng development headers.
 
+## Source 0.6.0 and current renderer work
+
+A later user-supplied 0.6.0 source snapshot was separately checksum-verified and built from a clean extracted directory. Its native Release build completed; CTest passed 4/4; `--self-test` passed for 15 fighters and nine arenas; Xvfb `--asset-self-test` passed for all four RGBA action atlases and mirrored alpha masks. The exact archive hash and inventory are recorded in [source-0.6.0-verification.md](docs/source-0.6.0-verification.md). The current tracked Potreby package in this branch is still the 0.5.0 snapshot; the external 0.6.0 archive has not yet been committed into this repository.
+
+The 0.6.0 snapshot contains 15 full-body character PNGs and four 5×3 action atlases (idle/punch/kick/guard; each cell 256×384). Its 15 visual timing steps are runtime interpolation over one authored pose per action, not 15 individually hand-authored cels for each move. The nine stages are currently produced by the procedural X11 `drawScene` path, not by complete layered art packs. `tools/validate_artwork.py` records these gates and offers `--strict-release`.
+
+The DAK side now has an OpenGL 3.3/GLX X11 backend that consumes the canonical render instance/batch packets, uploads RGBA8 and INDEX8 texture arrays and palettes, streams/evicts layers, checks resident fallback selection, captures PPM screenshots and records p50/p95/p99 frame pacing. `buildAndDrawFrame()` joins the packet builder to the GLX frame submission. This backend is a real host component; wiring it into the separately packaged 0.6.0 `source/main.cpp` loop remains a final integration step. Its Xvfb test and pixel/metrics regression are registered in CTest and Actions; their status is pending until the current PR checks finish.
+
 ## Честные границы
 
 Reaper combat simulation использует логический тик 60 Hz. Нативный X11 host остаётся отдельным tactical presentation/input adapter. PCG32 seed и native regression tests уже добавлены, но production rollback netcode, replay playback/rollback, zero-allocation hot loop, Reaper DSL bytecode compiler, полные анимационные spritesheets и Duck shell file associations/atomic updater остаются следующими release gates. Reaper acceptance tests написаны, но требуют Reaper reference runtime и пока не отмечаются как выполненные. Безымянные портреты с board «Roster 22» не повышаются до бойцов без подтверждённой идентичности.

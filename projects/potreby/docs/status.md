@@ -21,6 +21,14 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
 - The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
 
+## Live sprite rendering and time-based timeline increment
+
+- DAK now exposes a backend-neutral sprite packet builder alongside its shared C17 animation ABI. Atlas catalog validation, composite pose expansion, per-frame asset resolution, stable layer/depth ordering and caller-owned GPU instance/batch records are separate from the platform renderer.
+- Atlas pages declare RGBA8 or INDEX8. Indexed pages are nearest-sampled before palette lookup; transparent colour pages use premultiplied alpha. Pixel-art nearest sampling, texel-centre linear UVs, mip-safe extruded frames and resident fallback behavior have explicit contracts and C test coverage.
+- Immutable Reaper animation clips can be flattened into GPU-uploadable clip/frame/part/timeline-entry tables. Per-actor tracks use Q16.16 start time, playback rate, world-time scale and local-time offset; CPU resolver provides the deterministic reference for once/loop/ping-pong.
+- This is presentation-only. Gameplay events, attack phases, collision, hit confirms and accepted root motion remain on the Reaper simulation timeline.
+- The packaged X11 host render loop still does not consume the packet/timeline API. GPU shaders/context/uploads, real atlas streaming/eviction, visual screenshot regressions and measured frame/GPU performance remain unqualified. GitHub Actions results must be checked before calling the increment verified.
+
 ## Shared animation runtime increment
 
 - DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
@@ -34,10 +42,28 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
 - Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
 
-## CPU-side render bridge increment
+## Verified 0.6.0 source snapshot (local clean extraction)
 
-- The C++20 adapter now has a single frame entry point from authoritative ticks to animation pose to sprite draw records and renderer batches.
-- A too-small caller-owned buffer returns the required state without advancing simulation twice; the host retries packet preparation for the returned pose after growing buffers.
-- Premultiplied transparent sprites sort far-to-near within an authored layer and preserve stable submission order at equal depth. Texture-set batching is used only when it cannot change transparent composition order.
-- Regression tests cover equal-depth texture-set conflicts, depth ordering, authored-layer precedence, hitstop and the animation-to-instance path.
-- GitHub Actions verification for the exact branch head is pending; this status does not claim a green build or a completed GPU/X11 render loop.
+- SHA-256: `6c1cd977d89c0e862bf965e340909715d9ea509e6d601dda3ceff34a6175bfc0`.
+- Native C++20/X11 Release build: passed.
+- Package CTest: 4/4 passed (including Xvfb PNG atlas asset self-test).
+- Native `--self-test`: passed, 15 fighters and 9 arenas.
+- Asset check: four 1280×1152 RGBA action atlases, 15 full-body fighter PNGs, mirrored X11 masks.
+- The 15 visual presentation steps use runtime interpolation over one authored pose per action; not hand-authored full move cels.
+- Nine arena visuals remain procedural, with no separate five-layer stage packs.
+
+## GLX X11 renderer increment
+
+- Added a C++20 OpenGL 3.3/GLX backend that consumes `DakGameSpriteInstance` and `DakGameRenderBatch` directly.
+- Added RGBA8 and integer INDEX8 texture arrays, 256-colour palette array upload, nearest/linear/mipmap samplers, PMA blend modes, top-left atlas UV conversion and bounds validation.
+- Added immutable page-layout registration, per-layer `streamPage`/`evictPage` operations and fail-closed residency checks. A nonresident page must be replaced by the CPU packet builder's resident fallback.
+- `buildAndDrawFrame` is the single host entry point: DAK CPU packet build followed by GLX batch submission.
+- Added Xvfb GLX regression with atlas upload/stream/evict, rendered PMA pixel assertions, PPM screenshot capture and JSON p50/p95/p99 measurements.
+- CI now runs the pixel/metrics verifier and uploads both screenshot and metrics JSON. These checks have not been reported green until they pass on the final PR SHA.
+
+## Remaining release gates
+
+- Bind the GLX renderer to the packaged 0.6.0 Xlib `Game::run()/drawFight()` loop. The backend and frame entry point exist, but the packaged loop still uses its legacy Xlib Pixmap path.
+- Replace runtime pose interpolation with frame-authored cels and align each cel to Reaper move/hit/hurt-box frame data.
+- Create five layered artwork assets for all nine stages.
+- Execute Reaper reference runtime acceptance tests and its native conformance build; authored test files alone are not execution evidence.
