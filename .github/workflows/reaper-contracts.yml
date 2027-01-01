@@ -87,6 +87,39 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
+
+      - name: Run composed DAK x86-64 and Reaper native-stack contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          source="$GITHUB_WORKSPACE/Dak/DAK/kernel/native_stack_contract_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper "$source" | tee dak-native-stack-reference.txt
+          grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-reference.txt
+          python -m reaper --engine vm "$source" | tee dak-native-stack-vm.txt
+          grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-vm.txt
+
+      - name: Build the canonical native kernel and DABI64 boundary tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$GITHUB_WORKSPACE/Dak" -B "$RUNNER_TEMP/dak-native-stack" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_ENABLE_SANITIZERS=ON \
+            -DDAK_BUILD_NATIVE_DESKTOP=OFF
+          cmake --build "$RUNNER_TEMP/dak-native-stack" --parallel 2 --target \
+            dak_reaper_dabi64_process_tests \
+            dak_kernel_dabi64_frame_tests \
+            dak_page_table_tests \
+            dak_x86_address_space_tests \
+            dakos_frame_allocator_tests \
+            dakos_idt_tests \
+            dakos_gdt_tests
+          ctest --test-dir "$RUNNER_TEMP/dak-native-stack" --output-on-failure \
+            -R '^(dak-reaper-dabi64-process-abi|dak-kernel-dabi64-frame-admission|dak-page-table-pml4-pml5|dak-x86-address-space-pml4-pml5|dakos-frame-allocator|dakos-idt-contract|dakos-x86-64-gdt-tss)$'
+
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |

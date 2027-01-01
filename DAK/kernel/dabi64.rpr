@@ -2,8 +2,6 @@
 # This module validates descriptors and ABI messages; the native target layer
 # supplies syscall entry, context switching and trusted transport mechanics.
 
-import "graphics_ipc.rpr" as graphics_ipc
-
 export craft valid_call_frame(frame) {
     when size(frame) != 4 {
         yield false
