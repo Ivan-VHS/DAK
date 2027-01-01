@@ -1,18 +1,10 @@
 <!-- DAK README · English · top-tier repository identity v1 -->
+<!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<img src="config/assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
-<img src="config/assets/readme/dak-overview.svg" alt="DAK kernel and service architecture overview" width="100%" />
-<img src="docs/design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas" width="100%" />
-
-# DAK — Experimental x86_64 Operating System
-
-**A traceable kernel foundation, native system contracts and the Mora desktop shell.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Architecture-x86__64-171717?style=for-the-badge" alt="x86_64 architecture" />
-<img src="https://img.shields.io/badge/Kernel-C11-d4af37?style=for-the-badge" alt="C11 kernel foundation" />
-<img src="https://img.shields.io/badge/Desktop-Mora-171717?style=for-the-badge" alt="Mora desktop shell" />
+<img src="docs/brand/readme-cover-2027.svg" alt="DAK editorial identity cover" width="100%" />
+<h1>DAK — Experimental x86_64 Operating System</h1>
+<p><strong>A traceable kernel foundation, native system contracts and the Mora desktop shell.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Overview
@@ -76,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). DAK maturity claims are limited to documented and tested implementation slices.</sub>
+
+## Visual identity and evidence
+
+The cover is a typographic brand asset, not a screenshot of a running DAK build. Existing atlas and architecture artwork remains a concept or system map unless it is tied to a captured executable build. A genuine desktop capture must identify the boot image or build manifest, commit, machine profile, graphics backend and capture session. Kernel boot success, host tests and a desktop session are separate claims and must never be collapsed into one badge.
+
+---
+
+> 以稳固为基，以秩序为本。
