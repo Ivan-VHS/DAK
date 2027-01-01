@@ -17,6 +17,7 @@ on:
       - "config/source-portfolio/Reaper/src/intrinsics.c"
       - "config/source-portfolio/Reaper/tests/test_intrinsics.c"
       - "config/source-portfolio/Reaper/tests/test_intrinsic_host_dispatch.c"
+      - "config/source-portfolio/Reaper/tests/test_system.c"
       - "config/source-portfolio/Reaper/docs/SYSTEM_RUNTIME_ABI_V1.md"
       - "config/source-portfolio/Reaper/docs/SYSTEM_INTRINSICS_BACKEND_V1.md"
       - "src/native/security/README.md"
@@ -135,9 +136,10 @@ jobs:
       - name: Build Reaper intrinsic and host-dispatch test binaries
         run: |
           cmake --build "$RUNNER_TEMP/reaper-native-build" --parallel 2 \
-            --target reaper-intrinsic-tests reaper-intrinsic-host-dispatch-tests
+            --target reaper-system-tests reaper-intrinsic-tests reaper-intrinsic-host-dispatch-tests
       - name: Run Reaper intrinsic catalogue and dual-boundary dispatch tests
         run: |
           ctest --test-dir "$RUNNER_TEMP/reaper-native-build" \
             --output-on-failure \
-            -R '^native-intrinsic-(backend|host-dispatch)$'
+            -R '^(native-system-abi|native-intrinsic-(backend|host-dispatch))
+
