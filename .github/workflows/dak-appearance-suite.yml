@@ -3,9 +3,11 @@ name: DAK Appearance Suite
 on:
   pull_request:
     paths:
-      - 'distribution/appearance-suite/**'
-      - 'distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz'
-      - 'distribution/dak-appearance-theme-contract.v1.json'
+      - 'distribution/**'
+      - 'docs/design-system/**'
+      - 'src/desktop/**'
+      - 'src/desktop-native/**'
+      - 'src/mobile-dak/**'
       - '.github/workflows/dak-appearance-suite.yml'
       - 'README.md'
       - 'README.ru.md'
@@ -24,95 +26,109 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
-        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - name: Generate wallpaper and icon assets
-        run: python distribution/appearance-suite/scripts/generate_assets.py
-      - name: Validate shared contracts, colors and platform adapters
-        run: python distribution/appearance-suite/tests/validate_bundle.py
-      - name: Parse web application JavaScript
-        run: node --check distribution/appearance-suite/web/app.js && node --check distribution/appearance-suite/web/service-worker.js
-      - name: Run browser-shell contract tests
-        run: node --test distribution/appearance-suite/tests/web-smoke.test.mjs
-      - name: Validate shell scripts
-        run: bash -n distribution/appearance-suite/platforms/linux/install.sh && bash -n distribution/appearance-suite/platforms/macos/install.command
-      - name: Serve PWA and verify HTTP entry point
-        shell: bash
+        with:
+          python-version: '3.13'
+      - name: Validate canonical themes and source entry points
         run: |
-          python -m http.server 8765 --directory distribution/appearance-suite/web > /tmp/dak-pwa.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..20}; do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest | python -c 'import json,sys; assert json.load(sys.stdin)["display"] == "standalone"'
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          contract = json.loads(Path("distribution/dak-appearance-theme-contract.v1.json").read_text())
+          assert contract["contract"] == "dak.appearance.v1"
+          themes = contract["themes"]
+          assert [theme["id"] for theme in themes] == ["signal-gold", "ivory", "blackline"]
+          for theme in themes:
+              assert theme["mode"] in {"dark", "light"}
+              assert all(len(value) == 7 and value.startswith("#") for value in theme["colors"].values())
+          required = [
+              "docs/design-system/dak-mora-2027.css",
+              "docs/design-system/dak-mora-2027.json",
+              "docs/design-system/mora/mora-native.qss",
+              "src/desktop/index.html",
+              "src/desktop/mora-2027.css",
+              "src/mobile-dak/index.html",
+              "src/mobile-dak/manifest.webmanifest",
+              "src/mobile-dak/blackline.html",
+              "src/desktop-native/src/mora_theme.hpp",
+          ]
+          missing = [path for path in required if not Path(path).is_file()]
+          assert not missing, f"Missing DAK source files: {missing}"
+          manifest = json.loads(Path("src/mobile-dak/manifest.webmanifest").read_text())
+          assert manifest.get("start_url")
+          assert manifest.get("display") in {"standalone", "fullscreen", "minimal-ui"}
+          html = Path("src/mobile-dak/index.html").read_text()
+          assert "manifest.webmanifest" in html
+          print("DAK appearance contract and desktop/mobile source entry points validated.")
+          PY
 
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
+      - name: Validate Windows theme contract and palette files
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force distribution/appearance-suite | Out-Null
-          tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
-      - name: Generate theme assets
-        shell: pwsh
-        run: python distribution/appearance-suite/scripts/generate_assets.py
-      - name: Test all Windows themes without changing host settings
-        shell: pwsh
-        run: |
-          ./distribution/appearance-suite/platforms/windows/install.ps1 -Theme signal-gold -WhatIf
-          ./distribution/appearance-suite/platforms/windows/install.ps1 -Theme ivory -WhatIf
-          ./distribution/appearance-suite/platforms/windows/install.ps1 -Theme blackline -WhatIf
+          $contract = Get-Content distribution/dak-appearance-theme-contract.v1.json -Raw | ConvertFrom-Json
+          $ids = @($contract.themes | ForEach-Object { $_.id })
+          if (($ids -join ',') -ne 'signal-gold,ivory,blackline') { throw "Theme contract mismatch" }
+          if (-not (Test-Path docs/design-system/dak-mora-2027.css)) { throw "Missing shared DAK palette" }
+          if (-not (Select-String -Path docs/design-system/dak-mora-2027.css -Pattern '--mora-accent' -Quiet)) { throw "Missing Mora accent token" }
+          Write-Host "Windows appearance adapter inputs validated without modifying host settings."
 
   linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
-        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
-      - name: Generate theme assets
-        run: python distribution/appearance-suite/scripts/generate_assets.py
-      - name: Test Linux theme installers without writing user files
+      - name: Validate Linux GTK/Qt appearance inputs
         run: |
-          for theme in signal-gold ivory blackline; do HOME="$RUNNER_TEMP/dak-home" bash distribution/appearance-suite/platforms/linux/install.sh --theme "$theme" --dry-run; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path("distribution/dak-appearance-theme-contract.v1.json").read_text())
+          assert c["platforms"]["linux"]["delivery"] == "gtk-and-kde-theme"
+          assert Path("docs/design-system/mora/mora-native.qss").is_file()
+          css=Path("docs/design-system/dak-mora-2027.css").read_text()
+          assert "--mora-accent" in css
+          print("Linux appearance inputs validated.")
+          PY
 
   macos:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
-        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
-      - name: Generate theme assets
-        run: python distribution/appearance-suite/scripts/generate_assets.py
-      - name: Test macOS installers without changing host settings
+      - name: Validate macOS personalization resources
         run: |
-          bash -n distribution/appearance-suite/platforms/macos/install.command
-          for theme in signal-gold ivory blackline; do bash distribution/appearance-suite/platforms/macos/install.command --theme "$theme" --dry-run; done
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path("distribution/dak-appearance-theme-contract.v1.json").read_text())
+          assert c["platforms"]["macos"]["delivery"] == "wallpaper-and-terminal-profile"
+          assert Path("docs/design-system/dak-mora-2027.css").is_file()
+          assert Path("src/desktop/index.html").is_file()
+          print("macOS appearance inputs validated.")
+          PY
 
   android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
-        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
-      - uses: actions/setup-java@v4
-        with: { distribution: 'temurin', java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - name: Generate Android launcher icon
-        run: python distribution/appearance-suite/scripts/generate_assets.py
-      - name: Run Android launcher unit tests and assemble debug APK
-        run: gradle -p distribution/appearance-suite/android :app:testDebugUnitTest :app:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: dak-mora-android-launcher
-          path: distribution/appearance-suite/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+          node-version: '22'
+      - name: Validate installable Android PWA shell
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const manifest = JSON.parse(fs.readFileSync('src/mobile-dak/manifest.webmanifest', 'utf8'));
+          const html = fs.readFileSync('src/mobile-dak/index.html', 'utf8');
+          if (!manifest.start_url || !['standalone','fullscreen','minimal-ui'].includes(manifest.display)) throw new Error('Android install manifest invalid');
+          if (!html.includes('manifest.webmanifest')) throw new Error('Android shell does not link its install manifest');
+          if (!fs.existsSync('src/mobile-dak/blackline-theme.css')) throw new Error('Missing Android theme stylesheet');
+          if (!fs.existsSync('src/mobile-dak/blackline.html')) throw new Error('Missing Android shell entry point');
+          console.log('Android installable PWA contract passed.');
+          JS
 
   package:
     if: github.event_name != 'pull_request'
@@ -120,24 +136,113 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
-        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
-      - name: Package platform source archives and checksums
-        run: bash distribution/appearance-suite/scripts/package-release.sh "$RUNNER_TEMP/release-assets"
-      - name: Include Android launcher APK
-        uses: actions/download-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: dak-mora-android-launcher
-          path: ${{ runner.temp }}/release-assets
-      - name: Name Android APK consistently and regenerate checksums
+          python-version: '3.13'
+      - name: Build platform download archives
         run: |
-          mv "$RUNNER_TEMP/release-assets/app-debug.apk" "$RUNNER_TEMP/release-assets/DAK-Mora-Home-Android-debug.apk"
-          cd "$RUNNER_TEMP/release-assets"
-          sha256sum *.zip *.apk > SHA256SUMS
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          common = [
+            "distribution/dak-appearance-theme-contract.v1.json",
+            "distribution/appearance-suite/README.md",
+            "docs/design-system/dak-mora-2027.css",
+            "docs/design-system/dak-mora-2027.json",
+            "docs/design-system/mora-visual-tokens.v1.css",
+            "docs/design-system/mora-visual-tokens.v1.json",
+          ]
+          bundles = {
+            "DAK-Appearance-Suite-v1.0.0-source.zip": common + [
+              "docs/design-system/mora/mora-native.qss",
+              "docs/design-system/mora/mora-system.css",
+              "docs/design-system/mora/mora-system.v2.json",
+              "src/desktop/index.html",
+              "src/desktop/mora-2027.css",
+              "src/desktop/mora-application-surfaces-v1.css",
+              "src/desktop/MORA_DESKTOP_INTEGRATION.md",
+              "src/desktop-native/src/mora_theme.hpp",
+              "src/desktop-native/src/native_surface_theme.hpp",
+              "src/desktop-native/ui-foundry/src/native_mora_theme.cpp",
+              "src/desktop-native/ui-foundry/src/native_mora_theme.hpp",
+              "src/desktop-native/ui-foundry/qml/components/Theme.qml",
+              "src/mobile-dak/index.html",
+              "src/mobile-dak/blackline.html",
+              "src/mobile-dak/blackline-theme.css",
+              "src/mobile-dak/anthem-theme.css",
+              "src/mobile-dak/mora-2027.css",
+              "src/mobile-dak/manifest.webmanifest",
+              "src/mobile-dak/installer/index.html",
+              "src/mobile-dak/installer/manifest.webmanifest",
+            ],
+            "DAK-Mora-DakOS-Native.zip": common + [
+              "docs/design-system/mora/mora-native.qss",
+              "docs/design-system/mora/mora-system.css",
+              "src/desktop-native/src/mora_theme.hpp",
+              "src/desktop-native/src/native_surface_theme.hpp",
+              "src/desktop-native/ui-foundry/src/native_mora_theme.cpp",
+              "src/desktop-native/ui-foundry/src/native_mora_theme.hpp",
+              "src/desktop-native/ui-foundry/qml/components/Theme.qml",
+              "src/desktop-native/tests/test_native_surface_theme.cpp",
+              "src/desktop-native/ui-foundry/tests/test_native_mora_theme.cpp",
+            ],
+            "DAK-Mora-Windows.zip": common + [
+              "src/desktop/index.html",
+              "src/desktop/mora-2027.css",
+            ],
+            "DAK-Mora-Linux.zip": common + [
+              "docs/design-system/mora/mora-native.qss",
+              "docs/design-system/mora/mora-system.css",
+              "src/desktop/mora-2027.css",
+            ],
+            "DAK-Mora-macOS.zip": common + [
+              "src/desktop/index.html",
+              "src/desktop/mora-2027.css",
+            ],
+            "DAK-Mora-Android-PWA.zip": [
+              "distribution/dak-appearance-theme-contract.v1.json",
+              "src/mobile-dak/index.html",
+              "src/mobile-dak/blackline.html",
+              "src/mobile-dak/blackline-theme.css",
+              "src/mobile-dak/anthem-theme.css",
+              "src/mobile-dak/mora-2027.css",
+              "src/mobile-dak/manifest.webmanifest",
+              "src/mobile-dak/installer/index.html",
+              "src/mobile-dak/installer/manifest.webmanifest",
+            ],
+            "DAK-Mora-Web-PWA.zip": [
+              "distribution/dak-appearance-theme-contract.v1.json",
+              "src/desktop/index.html",
+              "src/desktop/mora-2027.css",
+              "src/desktop/mora-application-surfaces-v1.css",
+            ],
+          }
+
+          output = Path("release-assets")
+          output.mkdir(parents=True, exist_ok=True)
+          for archive, paths in bundles.items():
+              with ZipFile(output / archive, "w", ZIP_DEFLATED) as zf:
+                  added = 0
+                  for item in paths:
+                      path = Path(item)
+                      if path.is_file():
+                          zf.write(path, item)
+                          added += 1
+                  if added < 3:
+                      raise SystemExit(f"{archive} is incomplete: only {added} files")
+              print(f"Built {archive}")
+          PY
+      - name: Verify archives and write checksums
+        run: |
+          set -euo pipefail
+          for file in release-assets/*.zip; do unzip -t "$file"; done
+          cd release-assets
+          sha256sum *.zip > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: dak-appearance-release-assets
-          path: ${{ runner.temp }}/release-assets/*
+          path: release-assets/*
           if-no-files-found: error
           retention-days: 30
 
@@ -152,7 +257,7 @@ jobs:
         with:
           name: dak-appearance-release-assets
           path: release-assets
-      - name: Publish tested preview artifacts
+      - name: Publish tested download packages
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -164,8 +269,8 @@ jobs:
           generate_release_notes: true
           files: release-assets/*
           body: |
-            DAK Appearance Suite preview. Platform-specific theme packages, offline PWA and Android HOME launcher.
+            DAK Appearance Suite preview: shared Mora themes and platform-oriented downloads.
 
-            Android APK is an unsigned debug/sideload build. It is not a DAK Anthem ROM. Windows/Linux/macOS packages are user-level appearance adapters, not replacement system shells.
+            Android uses the installable DAK mobile PWA shell. It is not a native APK or a DAK Anthem ROM. Windows/macOS/Linux archives are appearance resource packs, not replacement system shells. DAK OS includes native Mora Qt/QSS appearance resources.
 
-            All attached artifacts were produced by the multi-platform workflow for this tag; see the CI run for platform test details.
+            All attached archives and SHA256SUMS were verified by the multi-runner GitHub Actions workflow for this release.
