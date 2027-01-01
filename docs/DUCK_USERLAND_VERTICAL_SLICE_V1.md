@@ -32,7 +32,7 @@ This path is the one built by `boot/build-iso.sh` and exercised by the shared QE
 
 `native/reaper/src/dabi64_process.c` validates a process frame and return-state constraints in a host/native contract library. `native/reaper/src/dabi64_program.c` runs a bounded reference program. The separate `kernel/src/syscall.c` and `kernel/src/process.c` prototype uses cooperative kernel-resident tasks and is not part of the current Limine image. None of these is a native Ring 3 DABI64 dispatcher.
 
-`duckboot/core/elf64.c` inspects ELF64 headers and program headers. It does not load segments, construct a user address space, prepare a user stack or enter user mode.
+`duckboot/core/elf64.c` remains the active boot-path ELF inspector. A separate bounded static ET_EXEC x86_64 loader now exists in `native/process/elf64_loader.c`: it validates PT_LOAD ranges, W^X, page-rounded non-overlap and entrypoint, then uses transactional address-space callbacks. That host-testable loader is not yet wired into the active Limine kernel, does not allocate kernel page tables itself, does not construct argv/envp or a user stack, and does not perform the Ring 3 transition or DABI64 syscall return. The complete kernel-launched process gate remains open.
 
 ### Mora and system applications
 
