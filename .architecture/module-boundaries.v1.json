@@ -41,7 +41,7 @@
         "kernel/",
         "foundation/"
       ],
-      "owner": "pytyliki",
+      "owner": "dak",
       "responsibility": "Privileged and hardware-facing mechanisms; current native sources remain bootstrap compatibility until replacement parity.",
       "status": "migration-boundary",
       "may_depend_on": [
@@ -111,7 +111,7 @@
         "dak/component_fabric/",
         "src/component_fabric.c"
       ],
-      "owner": "bootstrap-and-host-tooling",
+      "owner": "dak",
       "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
       "status": "current-host-tooling-paths-mapped; legacy-parity-review-required",
       "may_depend_on": [
