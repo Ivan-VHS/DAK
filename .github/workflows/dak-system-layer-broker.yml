@@ -6,6 +6,8 @@ on:
       - "src/projects/potreby/**"
       - "src/include/dak/system_layer.h"
       - "src/system-layer/**"
+      - "src/native/CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - "src/kernel/sovereign_system_layer.rpr"
       - "src/DAK/gaming/potreby_session.rpr"
       - "config/catalogs/dak-sovereign-system-layer.v1.json"
@@ -18,6 +20,8 @@ on:
       - "src/system_layer.c"
       - "src/include/dak/system_layer.h"
       - "src/system-layer/**"
+      - "src/native/CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - "src/kernel/sovereign_system_layer.rpr"
       - "src/DAK/gaming/potreby_session.rpr"
       - "config/catalogs/dak-sovereign-system-layer.v1.json"
@@ -58,3 +62,14 @@ jobs:
           grep -q 'DAK_LAYER_GAME_SESSION_BROKER = 23' src/include/dak/system_layer.h
           grep -q 'DAK_CAP_GAME_SESSION' src/include/dak/system_layer.h
           grep -q 'service-supervisor' config/catalogs/dak-sovereign-system-layer.v1.json
+
+  native-cmake-graph:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure the DAK native host graph
+        run: cmake -S src/native -B build/native-system-layer -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build the native system-layer target
+        run: cmake --build build/native-system-layer --target dak_sovereign_system_layer_tests --parallel 2
+      - name: Run the native system-layer contract
+        run: ctest --test-dir build/native-system-layer --output-on-failure -R '^dak-sovereign-system-layer-c11$'
