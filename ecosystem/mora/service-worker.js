@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v13-folder-mouse-settings";
+const CACHE = "mora-shell-v11-ui-contract";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,6 @@ const ASSETS = [
   "./aether-win03.css",
   "./aether-win03.js",
   "./styles.css",
-  "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
   "./commons-catalog.js",
   "./jora.js",
@@ -16,6 +15,7 @@ const ASSETS = [
   "./local-store.js",
   "./apps.json",
   "./system-policy.json",
+  "./theme.json",
   "./manifest.webmanifest",
   "./icon.svg",
   "./noo-lan.js",

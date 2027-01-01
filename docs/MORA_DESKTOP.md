@@ -89,7 +89,7 @@ If projects are stored in other directories, configure repositories in the local
 
 ## 6. Visual and theme integration
 
-ecosystem/mora/DESIGN_SYSTEM.md and `mora/theme.json` define the shared semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The web shell retains its existing appearance preferences. The native Qt target `dak_mora_native` uses one dark-first appearance named **Signal Modern**. It unifies graphite surfaces, signal-yellow actions, studio depth, a fine engineering grid and ergonomic controls. The former six-way selector has been removed; the Qt shell and its application windows share one stylesheet. See [Mora Signal Modern visual system](MORA_NATIVE_VISUAL_PROFILES.md).
+ecosystem/mora/DESIGN_SYSTEM.md and mora/theme.json define the canonical MORA Light/Dark palettes, semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The seven embedded web modules receive the current theme from the parent shell. The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes.
 
 The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes. Already-running external native processes are not remotely repainted. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
 

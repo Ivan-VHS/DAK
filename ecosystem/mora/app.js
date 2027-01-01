@@ -1,6 +1,3 @@
-import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
-import { initializeSettingsCenter } from "./settings-center.js";
-import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
@@ -55,9 +52,6 @@ const appDefinitions = {
   "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
   gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  jora: { name: "Jora", subtitle: "Синтез приложений", color: DAK_ACCENT, glyph: "J" },
-  "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DAK_ACCENT, glyph: "◇" },
-  klipot: { name: "Klipot", subtitle: "Единый центр защиты", color: DAK_ACCENT, glyph: "⬡" },
   "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
@@ -65,8 +59,7 @@ const appDefinitions = {
   workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DAK_ACCENT, glyph: "⌘" },
   settings: { name: "Настройки", subtitle: "13 системных доменов", color: DAK_ACCENT, glyph: "⚙" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
-  continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
-  "mora-boost": { name: "Duck Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
+  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
   "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
   "mora-commons": { name: "Duck Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
@@ -449,37 +442,27 @@ function applyThemeDocument(themeDocument) {
   };
   const bounded = (value, min, max, fallback) =>
     Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-  const materialColor = (material, fallback) => {
-    const color = typeof material?.fill === "string" ? material.fill : fallback;
-    const alpha = bounded(material?.opacity, 0, 1, 0.9);
-    const match = /^#([0-9a-f]{6})$/i.exec(color);
-    if (!match) return color;
-    const value = Number.parseInt(match[1], 16);
-    return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
-  };
-  // Shell theme/profile owns semantic colors through the MORA token cascade.
-  // The legacy theme document may still tune material response, shape and motion,
-  // but must not write inline palette values that would defeat MORA Light/Dark
-  // or the user's selected Classic/Tactical/Explorer/Sovereign profile.
-  void palette;
-  set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
-  set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
-  set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
-  set("--mora-background-blur", bounded(materials.backgroundGlass.blurPx, 0, 36, 28) + "px");
-  set("--mora-content-blur", bounded(materials.contentGlass.blurPx, 0, 36, 18) + "px");
-  set("--mora-modal-blur", bounded(materials.modalGlass.blurPx, 0, 36, 32) + "px");
-  set("--mora-grain-opacity", String(bounded(materials.modalGlass.grainOpacity, 0, 0.05, 0.03)));
-  set("--mora-specular-opacity", String(bounded(materials.modalGlass.specularOpacity, 0, 0.25, 0.12)));
-  set("--mora-radius-window", bounded(shape.windowRadius, 4, 8, 6) + "px");
-  set("--mora-radius-card", bounded(shape.cardRadius, 4, 8, 6) + "px");
-  set("--mora-radius-control", bounded(shape.controlRadius, 4, 8, 4) + "px");
-  set("--motion-fast", bounded(motion.fastMs, 0, 300, 120) + "ms");
-  set("--motion-standard", bounded(motion.standardMs, 0, 300, 180) + "ms");
-  set("--motion-spatial", bounded(motion.spatialMs, 0, 300, 220) + "ms");
-  set("--motion-emphasis", bounded(motion.emphasisMs, 0, 300, 280) + "ms");
-  set("--ease-spring", motion.easing.spring);
-  set("--ease-snappy", motion.easing.snappy);
-  set("--ease-strict", motion.easing.strict);
+  for (const [token, key] of Object.entries({
+    "--mora-canvas":"canvas", "--mora-page":"page", "--mora-surface":"surface",
+    "--mora-elevated":"elevated", "--mora-text":"text", "--mora-secondary":"secondary",
+    "--mora-muted":"muted", "--mora-brand":"brand", "--mora-brand-hover":"brandHover",
+    "--mora-on-brand":"onBrand", "--mora-secondary-accent":"secondaryAccent",
+    "--mora-border":"border", "--mora-selection":"selection",
+    "--mora-selection-text":"selectionText", "--mora-focus":"focus",
+    "--mora-success":"success", "--mora-warning":"warning",
+    "--mora-danger":"danger", "--mora-info":"info", "--line":"border",
+    "--ink":"text", "--muted":"muted", "--panel":"panel"
+  })) set(token, palette[key] || (key === "secondaryAccent" ? palette.brand : ""));
+  set("--mora-radius-window", bounded(themeDocument.shape.windowRadius, 8, 24, 16) + "px");
+  set("--mora-radius-card", bounded(themeDocument.shape.cardRadius, 6, 20, 12) + "px");
+  set("--mora-radius-control", bounded(themeDocument.shape.controlRadius, 4, 16, 8) + "px");
+  set("--motion-fast", bounded(themeDocument.motion.fastMs, 0, 240, 120) + "ms");
+  set("--motion-standard", bounded(themeDocument.motion.standardMs, 0, 320, 180) + "ms");
+  set("--motion-spatial", bounded(themeDocument.motion.spatialMs, 0, 400, 240) + "ms");
+  const blur = preferences.appearance.reducedTransparency ? 0 :
+    bounded(themeDocument.materials?.backdropBlurPx, 0, 28, 16);
+  set("--mora-backdrop-blur", blur + "px");
+  return true;
 }
 
 async function loadThemeDocument() {
