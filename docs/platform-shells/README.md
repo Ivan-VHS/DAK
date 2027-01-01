@@ -38,7 +38,7 @@ Download `dak-shell-linux-x64.tar.gz`, extract it, install the Qt 6 runtime libr
 
 ### macOS 12+
 
-Download `dak-shell-macos-arm64.zip` (or x64 when published), extract `DAK Shell.app` and move it to Applications. Unsigned preview builds may trigger Gatekeeper. A signed and notarized package will be offered only after Apple Developer signing credentials and notarization are configured.
+Download `dak-shell-macos.zip` (or x64 when published), extract `DAK Shell.app` and move it to Applications. Unsigned preview builds may trigger Gatekeeper. A signed and notarized package will be offered only after Apple Developer signing credentials and notarization are configured.
 
 ### Android 12–14
 
@@ -51,7 +51,7 @@ The Android preview is debug-signed. It is not a Play Store/F-Droid production r
 - [DAK Shell release list](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell)
 - [Windows ZIP](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip)
 - [Linux TAR.GZ](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz)
-- [macOS ZIP](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos-arm64.zip)
+- [macOS ZIP](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip)
 - [Android debug APK](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk)
 - [SHA256SUMS](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/SHA256SUMS)
 
