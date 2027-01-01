@@ -143,10 +143,75 @@ static int test_index_wrap_and_full_ring(void) {
     return 1;
 }
 
+static int test_deterministic_model_stress(void) {
+    enum { CAPACITY = 16, ITERATIONS = 50000 };
+    dak_kernel_ipc_ring ring;
+    dak_kernel_ipc_message reference[CAPACITY];
+    uint32_t reference_head = 0u;
+    uint32_t reference_count = 0u;
+    uint32_t random = UINT32_C(0x51a7c0de);
+    uint64_t sequence = 0u;
+
+    CHECK(dak_kernel_ipc_ring_init(&ring, CAPACITY) == DAK_KERNEL_IPC_OK);
+    memset(reference, 0, sizeof reference);
+
+    for (uint32_t step = 0u; step < ITERATIONS; ++step) {
+        dak_kernel_ipc_message observed;
+        random = random * UINT32_C(1664525) + UINT32_C(1013904223);
+
+        if ((random & 1u) != 0u) {
+            if (reference_count == CAPACITY) {
+                dak_kernel_ipc_message overflow = make_message(++sequence, NULL, 0u);
+                CHECK(dak_kernel_ipc_ring_push(&ring, &overflow) == DAK_KERNEL_IPC_FULL);
+            } else {
+                uint8_t payload[DAK_KERNEL_IPC_MAX_PAYLOAD];
+                uint32_t payload_size = (uint32_t)(sequence % (DAK_KERNEL_IPC_MAX_PAYLOAD + 1u));
+                for (uint32_t index = 0u; index < DAK_KERNEL_IPC_MAX_PAYLOAD; ++index) {
+                    payload[index] = (uint8_t)((sequence + (uint64_t)index * 17u) & 0xffu);
+                }
+                dak_kernel_ipc_message input = make_message(++sequence, payload, payload_size);
+                uint32_t tail = (reference_head + reference_count) % CAPACITY;
+                CHECK(dak_kernel_ipc_ring_push(&ring, &input) == DAK_KERNEL_IPC_OK);
+                reference[tail] = input;
+                ++reference_count;
+            }
+        } else if (reference_count == 0u) {
+            CHECK(dak_kernel_ipc_ring_pop(&ring, &observed) == DAK_KERNEL_IPC_EMPTY);
+        } else {
+            const dak_kernel_ipc_message *expected = &reference[reference_head];
+            CHECK(dak_kernel_ipc_ring_pop(&ring, &observed) == DAK_KERNEL_IPC_OK);
+            CHECK(observed.sender_id == expected->sender_id);
+            CHECK(observed.receiver_id == expected->receiver_id);
+            CHECK(observed.sequence == expected->sequence);
+            CHECK(observed.kind == expected->kind);
+            CHECK(observed.payload_size == expected->payload_size);
+            CHECK(memcmp(observed.payload, expected->payload, DAK_KERNEL_IPC_MAX_PAYLOAD) == 0);
+            reference_head = (reference_head + 1u) % CAPACITY;
+            --reference_count;
+        }
+
+        CHECK(dak_kernel_ipc_ring_count(&ring) == reference_count);
+    }
+
+    while (reference_count > 0u) {
+        dak_kernel_ipc_message observed;
+        const dak_kernel_ipc_message *expected = &reference[reference_head];
+        CHECK(dak_kernel_ipc_ring_pop(&ring, &observed) == DAK_KERNEL_IPC_OK);
+        CHECK(observed.sequence == expected->sequence);
+        CHECK(observed.payload_size == expected->payload_size);
+        CHECK(memcmp(observed.payload, expected->payload, DAK_KERNEL_IPC_MAX_PAYLOAD) == 0);
+        reference_head = (reference_head + 1u) % CAPACITY;
+        --reference_count;
+    }
+    CHECK(dak_kernel_ipc_ring_pop(&ring, &(dak_kernel_ipc_message){0}) == DAK_KERNEL_IPC_EMPTY);
+    return 1;
+}
+
 int main(void) {
     if (!test_init_and_invalid_messages() ||
         !test_fifo_capacity_and_payload() ||
-        !test_index_wrap_and_full_ring()) {
+        !test_index_wrap_and_full_ring() ||
+        !test_deterministic_model_stress()) {
         return 1;
     }
     puts("DAK kernel IPC ring tests passed");
