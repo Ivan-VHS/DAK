@@ -7,7 +7,7 @@ patcher = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(patcher
 class PatchPipelineTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name)
-        self.git("init", "-q"); self.git("config", "user.email", "tests@example.invalid")
+        self.git("init", "-q"); self.git("config", "core.autocrlf", "false"); self.git("config", "user.email", "tests@example.invalid")
         self.git("config", "user.name", "REAPER tests")
         (self.root / ".gitattributes").write_text("sample.txt text eol=crlf\n", encoding="utf-8")
         (self.root / "sample.txt").write_text("before\n", encoding="utf-8")
