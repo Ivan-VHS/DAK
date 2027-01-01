@@ -22,6 +22,16 @@ typedef struct dak_ventu_preview_request_v1 {
     int32_t seed;
 } dak_ventu_preview_request_v1;
 
+typedef struct dak_ventu_spatial_request_v1 {
+    uint32_t struct_size;
+    uint32_t sample_rate_hz;
+    uint64_t frame_count;
+    float x_m;
+    float y_m;
+    float z_m;
+    float gain;
+} dak_ventu_spatial_request_v1;
+
 typedef struct dak_ventu_preview_info_v1 {
     uint32_t struct_size;
     uint32_t sample_rate_hz;
@@ -43,6 +53,18 @@ typedef struct dak_ventu_preview_info_v1 {
 dak_continuum_result dak_ventu_preview_render(
     dak_global_state_store *store,
     const dak_ventu_preview_request_v1 *request,
+    uint64_t source_timestamp_ns,
+    dak_ventu_preview_info_v1 *out_info);
+
+/*
+ * Render a bounded offline mono source into a generation-bound binaural
+ * stereo buffer using the VentuSample C11 spatial DSP. The caller owns the
+ * source buffer for this call only; the adapter owns rendered PCM afterward.
+ */
+dak_continuum_result dak_ventu_spatial_render(
+    dak_global_state_store *store,
+    const float *mono_samples,
+    const dak_ventu_spatial_request_v1 *request,
     uint64_t source_timestamp_ns,
     dak_ventu_preview_info_v1 *out_info);
 

@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 
 #include <ctype.h>
 #include <errno.h>
@@ -34,6 +34,19 @@
 #include "dak/desktop/cursor_provider.h"
 
 struct duckos_server;
+
+#define DAK_MORA_MAX_WINDOWS 64u
+#define DAK_MORA_REQUEST_CAP 128u
+
+struct duckos_window {
+    struct wl_list link;
+    struct wlr_xdg_surface *surface;
+    struct wlr_scene_node *node;
+    struct wl_listener map;
+    struct wl_listener unmap;
+    struct wl_listener destroy;
+    bool mapped;
+};
 
 struct duckos_output {
     struct duckos_server *server;
@@ -445,6 +458,7 @@ static void new_output(struct wl_listener *listener, void *data)
                                        output->layout_output, output->scene_output);
     wl_list_insert(&server->outputs, &output->link);
 
+    wl_list_insert(&server->outputs, &output->link);
     output->frame.notify = output_frame;
     wl_signal_add(&wlr_output->events.frame, &output->frame);
     output->destroy.notify = output_destroy;
@@ -458,7 +472,34 @@ static void new_output(struct wl_listener *listener, void *data)
             wlr_output->width, wlr_output->height);
 }
 
-static void new_xdg_surface(struct wl_listener *listener, void *data)
+static void window_map(struct wl_listener *listener, void *data)
+{
+    (void)data;
+    struct duckos_window *window = wl_container_of(listener, window, map);
+    window->mapped = true;
+}
+
+static void window_unmap(struct wl_listener *listener, void *data)
+{
+    (void)data;
+    struct duckos_window *window = wl_container_of(listener, window, unmap);
+    window->mapped = false;
+}
+
+static void window_destroy(struct wl_listener *listener, void *data)
+{
+    (void)data;
+    struct duckos_window *window = wl_container_of(listener, window, destroy);
+    wl_list_remove(&window->map.link);
+    wl_list_remove(&window->unmap.link);
+    wl_list_remove(&window->destroy.link);
+    wl_list_remove(&window->link);
+    /* wlroots owns the xdg scene subtree and retires it with the xdg surface. */
+    window->node = NULL;
+    free(window);
+}
+
+static void new_xdg_toplevel(struct wl_listener *listener, void *data)
 {
     struct duckos_server *server =
         wl_container_of(listener, server, new_xdg_surface);
@@ -670,6 +711,9 @@ static bool enforce_native_session_boundary(void)
 int main(void)
 {
     struct duckos_server server = {0};
+    server.mora_control_fd = -1;
+    wl_list_init(&server.outputs);
+    wl_list_init(&server.windows);
 
     wlr_log_init(WLR_INFO, NULL);
     if (!enforce_native_session_boundary()) return EXIT_FAILURE;
