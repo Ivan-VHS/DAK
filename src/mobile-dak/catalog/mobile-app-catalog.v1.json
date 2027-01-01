@@ -7,9 +7,11 @@
     "mobile-dak/contracts/repository-adapters.v1.json"
   ],
   "sourceOfTruth": {
-    "applicationCatalogue": "mora/apps.json",
-    "repositoryAdapterContracts": "mobile-dak/contracts/repository-adapters.v1.json",
-    "rule": "Each repository owns its domain implementation; ANTHEM owns mobile presentation and scoped adapters."
+    "applicationCatalogue": "config/catalogs/duck-applications.v1.json",
+    "mobilePresentation": "src/mobile-dak/catalog/mobile-app-catalog.v1.json",
+    "repositoryRegistry": "config/federation/repositories.v5.json",
+    "repositoryPortfolio": "repositoryPortfolio",
+    "rule": "Each repository owns its domain implementation; DAK ANTHEM owns mobile presentation, capability grants, lifecycle admission and release qualification."
   },
   "builtInApps": [
     {
@@ -24,12 +26,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "media.read.selected",
+        "media.collections.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "kabon",
@@ -43,12 +52,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "finance.ledger.read",
+        "finance.ledger.write",
+        "finance.reminders.schedule"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "cockos",
@@ -62,11 +79,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "policy-limited",
-      "mobileStatusLabel": "CATALOGUE · VENTUSAMPLE OWNS AUDIO",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "CATALOGUE ONLY · VENTUSAMPLE OWNS AUDIO/DSP",
       "limitations": [
-        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine."
-      ]
+        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "audio.input.selected",
+        "audio.output.manage",
+        "recording.user-consent"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "gloverty",
@@ -80,12 +105,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "automation.rules.read",
+        "automation.rules.write",
+        "automation.actions.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "po",
@@ -99,12 +132,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "network.access",
+        "browser.permissions",
+        "browser.private-session"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "illidia",
@@ -118,12 +159,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "screen.capture.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "unify",
@@ -137,12 +186,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "device.pair.request",
+        "device.transfer.selected",
+        "device.preferences.sync"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "sestem",
@@ -156,12 +213,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "system.status.read",
+        "system.logs.read"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "setupup",
@@ -175,12 +239,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "system.settings.read",
+        "system.settings.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "orriganize",
@@ -194,12 +265,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "workspace.items.read",
+        "workspace.items.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "abriganza",
@@ -213,12 +291,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "files.read.selected",
+        "archive.metadata.read"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "olaab",
@@ -232,11 +317,18 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "policy-limited",
-      "mobileStatusLabel": "CATALOGUE · VENTUSAMPLE OWNS AUDIO",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "CATALOGUE ONLY · VENTUSAMPLE OWNS AUDIO/DSP",
       "limitations": [
-        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine."
-      ]
+        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "media.collections.read",
+        "media.collections.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "seu-beu",
@@ -250,12 +342,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "sharing.review.read",
+        "sharing.review.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "love-il",
@@ -269,12 +368,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "journal.entries.read",
+        "journal.entries.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "poi",
@@ -288,12 +394,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "capture.entries.read",
+        "capture.entries.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "poi-2",
@@ -307,12 +420,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "knowledge.cards.read",
+        "knowledge.cards.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "po-2",
@@ -326,12 +446,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "routes.read",
+        "routes.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "gamecharager",
@@ -345,12 +472,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "files.read.selected"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "exedotexe",
@@ -364,12 +499,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "files.read.selected",
+        "executable.inspect"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "red-sparrow",
@@ -383,12 +525,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "creative.projects.read",
+        "creative.projects.write",
+        "files.read.selected"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "mora-ai",
@@ -402,12 +552,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "assistant.local.use",
+        "assistant.data.read",
+        "assistant.data.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "security",
@@ -421,12 +579,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "security.findings.read",
+        "security.actions.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "updates",
@@ -440,12 +605,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "recovery.snapshots.read",
+        "recovery.restore.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "runtime",
@@ -459,12 +631,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "compat.inspect",
+        "compat.prefix.create.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "workspace",
@@ -478,12 +657,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "workspace.read",
+        "workspace.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "provenance",
@@ -497,12 +683,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "provenance.hash.read",
+        "provenance.hash.compute"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "continuity",
@@ -535,12 +728,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "performance.profiles.read",
+        "performance.profiles.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "desktop",
@@ -554,12 +754,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "desktop.audit.read",
+        "desktop.items.move.request",
+        "startup.entries.manage.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "mora-commons",
@@ -573,12 +781,19 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "catalog.read",
+        "packages.install.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "jora",
@@ -592,12 +807,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "packages.read",
+        "packages.create.request",
+        "files.write.selected"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "beelzebub-av",
@@ -611,12 +834,20 @@
         "path": "mora/apps.json",
         "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
       },
-      "mobileStatus": "catalog-surface",
-      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
-        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
-      ]
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability.",
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ],
+      "capabilities": [
+        "files.read.selected",
+        "security.scan.request",
+        "security.quarantine.request"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json"
     },
     {
       "id": "klipot",
@@ -635,6 +866,369 @@
       "limitations": [
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
         "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "dak.settings",
+      "name": "Settings",
+      "category": "system",
+      "summary": "Settings and privacy surface; privileged changes require a connected DAK service.",
+      "capabilities": [
+        "system.settings.read",
+        "system.settings.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.files",
+      "name": "Files",
+      "category": "system",
+      "summary": "Files surface; Android SAF and DAK VFS providers are not connected.",
+      "capabilities": [
+        "files.read.user",
+        "files.write.user",
+        "volumes.enumerate"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.calendar",
+      "name": "Calendar",
+      "category": "productivity",
+      "summary": "Local calendar entry; synchronization and system reminders require providers.",
+      "capabilities": [
+        "calendar.read",
+        "calendar.write",
+        "notifications.schedule"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.clock",
+      "name": "Glassinecracks",
+      "category": "system",
+      "summary": "Clock and alarms; background delivery requires the Android system service.",
+      "capabilities": [
+        "clock.read",
+        "alarms.manage",
+        "notifications.schedule"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.notes",
+      "name": "Notes",
+      "category": "productivity",
+      "summary": "Local notes entry; attachments and synchronization require explicit providers.",
+      "capabilities": [
+        "notes.read",
+        "notes.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.tasks",
+      "name": "Tasks and Reminders",
+      "category": "productivity",
+      "summary": "Tasks and reminders; scheduler and notifications are not yet connected.",
+      "capabilities": [
+        "tasks.read",
+        "tasks.write",
+        "notifications.schedule"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.calculator",
+      "name": "Calculator",
+      "category": "utilities",
+      "summary": "Isolated local calculator entry.",
+      "capabilities": [
+        "calculator.use"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.browser",
+      "name": "Web Browser",
+      "category": "internet",
+      "summary": "Browser entry; network engine and site-permission provider remain pending.",
+      "capabilities": [
+        "network.access",
+        "sites.permissions.request",
+        "files.download.selected"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.mail",
+      "name": "Mail",
+      "category": "internet",
+      "summary": "Mail entry; network, credentials, secret storage and notifications remain disconnected.",
+      "capabilities": [
+        "network.access",
+        "mail.accounts.manage",
+        "files.attach.selected",
+        "notifications.publish",
+        "secrets.use.mail"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.contacts",
+      "name": "Contacts",
+      "category": "productivity",
+      "summary": "Contacts entry; access must use explicit Android contact-provider permission.",
+      "capabilities": [
+        "contacts.read",
+        "contacts.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.gallery",
+      "name": "Gallery",
+      "category": "multimedia",
+      "summary": "Gallery entry; user-selected media and decode provider remain pending.",
+      "capabilities": [
+        "files.read.user",
+        "files.write.selected",
+        "media.decode"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.media",
+      "name": "Audio and Video Player",
+      "category": "multimedia",
+      "summary": "System media playback entry. Audio/DSP creation is exclusively owned by VentuSample.",
+      "capabilities": [
+        "files.read.selected",
+        "network.stream.request",
+        "audio.output.manage"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.editor",
+      "name": "Text Editor and Document Viewer",
+      "category": "productivity",
+      "summary": "Document editor entry; document provider and export backend remain pending.",
+      "capabilities": [
+        "files.read.selected",
+        "files.write.selected",
+        "documents.render",
+        "documents.export"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.system-tools",
+      "name": "Terminal and System Monitor",
+      "category": "system",
+      "summary": "Privileged system tools are discoverable, but arbitrary command execution is disabled.",
+      "capabilities": [
+        "terminal.execute",
+        "processes.read",
+        "processes.signal.own",
+        "system.logs.read"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet.",
+        "Privileged actions remain disabled until a verified capability-bound system service exists."
+      ]
+    },
+    {
+      "id": "dak.software-center",
+      "name": "Software Center and Updates",
+      "category": "system",
+      "summary": "Package catalogue only; install/update/remove are disabled before signed package and rollback services.",
+      "capabilities": [
+        "packages.read",
+        "packages.install.request",
+        "packages.remove.request",
+        "system.updates.manage"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "SYSTEM PROVIDER REQUIRED · DISABLED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet.",
+        "Privileged actions remain disabled until a verified capability-bound system service exists."
+      ]
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "category": "multimedia",
+      "summary": "Rhythm project metadata only. Audio render requests must use VentuSample.",
+      "capabilities": [
+        "audio.profiles.read",
+        "audio.profiles.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "CATALOGUE ONLY · VENTUSAMPLE OWNS AUDIO/DSP",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "dak.news",
+      "name": "Newspaper and News Feed",
+      "category": "internet",
+      "summary": "News entry; source/network providers require explicit permission.",
+      "capabilities": [
+        "network.access",
+        "news.sources.read",
+        "news.bookmarks.write"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "seamvault",
+      "name": "Seamvault",
+      "category": "productivity",
+      "summary": "Local pact ledger entry; cross-device exchange is not connected.",
+      "capabilities": [
+        "seamvault.pacts.read",
+        "seamvault.pacts.write",
+        "files.read.selected",
+        "files.write.selected"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
+      ]
+    },
+    {
+      "id": "mora-office",
+      "name": "Mora Office",
+      "category": "productivity",
+      "summary": "Mobile office workspace entry; native editors and document renderers are pending.",
+      "capabilities": [
+        "files.read.selected",
+        "files.write.selected",
+        "documents.export"
+      ],
+      "sourceCatalog": "config/catalogs/duck-applications.v1.json",
+      "mobileStatus": "catalogue-only",
+      "mobileStatusLabel": "DISCOVERABLE · MOBILE APP PORT REQUIRED",
+      "mobileFeatures": [],
+      "limitations": [
+        "A catalogue card is not an installed or running mobile package.",
+        "A native Android entrypoint and working provider are not connected yet."
       ]
     }
   ],
@@ -816,7 +1410,8 @@
         "No cloud sync, multi-device merge or conflict resolution",
         "RIFT advanced graph/history/outbox and full Reaper reference-runtime parity are not connected",
         "Data is stored in Android private app files; this adapter does not add a separate application encryption layer",
-        "No record import/export or Capsule migration UI yet"
+        "No record import/export or Capsule migration UI yet",
+        "Retained as a legacy reference; not counted among the 13 currently verified repositories."
       ],
       "sourceUrl": "https://github.com/Ivan-VHS/MEMENTO",
       "adapterStatuses": [
@@ -841,7 +1436,8 @@
         "full Reaper RIFT reference-runtime value model, graph/history/outbox and advanced layout parity",
         "application-level encryption beyond Android private app storage sandbox and device encryption",
         "import/export and Capsule migration UI"
-      ]
+      ],
+      "registryMembership": "reference-not-in-current-connected-13-repository-set"
     },
     {
       "id": "repo-sam",
@@ -891,7 +1487,8 @@
       "limitations": [
         "No archive import or migration adapter",
         "No federation writes or peer synchronization",
-        "No general .ynq execution"
+        "No general .ynq execution",
+        "Retained as a legacy reference; not counted among the 13 currently verified repositories."
       ],
       "sourceUrl": "https://github.com/Ivan-VHS/Ynifed",
       "adapterStatuses": [
@@ -901,7 +1498,8 @@
           "status": "mobile-read-only-catalog-surface-only",
           "implementation": null
         }
-      ]
+      ],
+      "registryMembership": "reference-not-in-current-connected-13-repository-set"
     },
     {
       "id": "repo-kungen",
@@ -932,6 +1530,91 @@
           "implementation": null
         }
       ]
+    },
+    {
+      "id": "repo-dind",
+      "name": "DIND",
+      "repository": "Ivan-VHS/DIND",
+      "domain": "Video and animation production",
+      "summary": "Mobile project viewer for scenes, shots and timeline notes. Rendering and compositing are not available on mobile yet.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "PROJECT READER · PORT REQUIRED",
+      "adapterIds": [
+        "dind.project.read"
+      ],
+      "mobileFeatures": [
+        "Future offline project metadata view",
+        "Future scene and shot annotations"
+      ],
+      "limitations": [
+        "No Android importer",
+        "No render or compositing backend"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/DIND"
+    },
+    {
+      "id": "repo-noi",
+      "name": "Noi",
+      "repository": "Ivan-VHS/Noi",
+      "domain": "Offline media review",
+      "summary": "Mobile review client for user-selected video, frames, lens profiles and annotations.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "MEDIA REVIEW · PROVIDER REQUIRED",
+      "adapterIds": [
+        "noi.review.read"
+      ],
+      "mobileFeatures": [
+        "Future offline selected-media list",
+        "Future frame notes"
+      ],
+      "limitations": [
+        "No Android decoder or playback provider",
+        "No background inference"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Noi"
+    },
+    {
+      "id": "repo-builder-upt",
+      "name": "Builder-UPT",
+      "repository": "Ivan-VHS/Builder-UPT",
+      "domain": "Build planning and packaging",
+      "summary": "Read-only manifest and build-plan review. Execution requires a separately confirmed host action.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "BUILD PLAN REVIEW · READ ONLY",
+      "adapterIds": [
+        "builder-upt.plan.read"
+      ],
+      "mobileFeatures": [
+        "Future manifest/dependency viewer",
+        "Future provenance review"
+      ],
+      "limitations": [
+        "No Android build executor",
+        "No remote command execution"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Builder-UPT"
+    },
+    {
+      "id": "repo-hyr-engine",
+      "name": "HopeYouRise",
+      "repository": "Ivan-VHS/HopeYouRise",
+      "domain": "Reusable game engine",
+      "summary": "Mobile host target for the reusable HopeYouRise engine, not a standalone game. DAK supplies normalized input, monotonic time and lifecycle through a restricted host bridge.",
+      "mobileStatus": "contract-committed-runtime-not-connected",
+      "mobileStatusLabel": "ENGINE HOST CONTRACT · RUNTIME PENDING",
+      "adapterIds": [
+        "hyr.mobile-host.v1"
+      ],
+      "mobileFeatures": [
+        "Host bridge contract and schema exist",
+        "Lifecycle/input/time adapters are planned"
+      ],
+      "limitations": [
+        "No connected Android renderer/runtime",
+        "No device end-to-end tests",
+        "The engine receives no direct driver or kernel authority"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/HopeYouRise"
     }
   ],
   "platformModules": [
@@ -970,6 +1653,12 @@
       "name": "Klipot Security Center",
       "status": "host-native-services-not-mobile",
       "detail": "Local-first security control plane. Current host adapters inspect Defender/ClamAV and firewall availability and can run bounded on-demand scans on supported hosts; the Android companion has no scanner, firewall control or privileged remediation."
+    },
+    {
+      "id": "application-lifecycle-policy",
+      "name": "ANTHEM Application Lifecycle Broker",
+      "status": "native-c11-policy-source-and-tests-added",
+      "detail": "Fixed-capacity registration, explicit launch consent, capability-subset checks, session-epoch/generation tickets, suspend/resume, revocation, crash and confirmed-stop transitions. Lifecycle admission policy only; it does not create processes or schedule threads."
     }
   ],
   "rules": [
@@ -992,7 +1681,7 @@
       "domain": "Games · 8-cell live tactical combat",
       "summary": "Potreby is a 15-fighter, 9-arena fighting game. Its current source is in open PR #659; the native C++20/X11 host and Reaper 60 Hz ruleset are separate execution paths.",
       "mobileStatus": "mobile-port-required",
-      "mobileStatusLabel": "ANDROID PORT REQUIRED · PR #659 OPEN",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · EXECUTION DISABLED",
       "mobileFeatures": [
         "15 named fighters and 9 arenas are defined in the current upstream branch",
         "Eight-cell live tactical combat with Attack, Maneuver and Mobile Guard",
@@ -1009,6 +1698,13 @@
         "Build an Android renderer over the DAK animation/sprite packet ABI",
         "Connect a versioned authoritative Reaper/native host adapter before claiming combat parity",
         "Validate deterministic replay, frame performance, battery and thermal behavior on devices"
+      ],
+      "applicationId": "potreby",
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "files.read.selected",
+        "game.session.local"
       ]
     },
     {
@@ -1038,5 +1734,248 @@
         "Qualify pause/resume, orientation changes, accessibility and battery behavior"
       ]
     }
+  ],
+  "repositoryPortfolio": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "defaultBranch": "main",
+      "sourceRevision": "dadc4d0411353619b3a8781ffff28a0014d485d9",
+      "objectFormat": "sha1",
+      "license": "Other",
+      "domain": "mobile-operating-system",
+      "ownerRole": "DAK Anthem boot/platform, kernel integration, capabilities, services, shell and release evidence.",
+      "mobileStatus": "native-core-host-testable-hardware-unqualified",
+      "mobileStatusLabel": "NATIVE CORE · DEVICE QUALIFICATION PENDING",
+      "integrationRole": "Owns the mobile OS, shell, capability broker and native release gates.",
+      "adapterId": "anthem-core",
+      "buildSystem": "CMake / C11 / Android Gradle",
+      "runtimeBoundary": "Hardware and privileged operations remain target-qualified and capability-bound.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "defaultBranch": "main",
+      "sourceRevision": "b394cd8aa6785a05654b7e863e66af31475ce205",
+      "objectFormat": "sha1",
+      "license": "MIT",
+      "domain": "processor-systems",
+      "ownerRole": "C11 processor inventory, bounded benchmarks, profiling evidence, static analysis and systems utilities.",
+      "mobileStatus": "native-read-only-cpu-memory-snapshot",
+      "mobileStatusLabel": "NATIVE · READ-ONLY SNAPSHOT",
+      "integrationRole": "C11 processor inventory and read-only CPU/memory evidence.",
+      "buildSystem": "CMake / C11",
+      "runtimeBoundary": "Read-only user-space hardware evidence.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "defaultBranch": "main",
+      "sourceRevision": "5c2c7ccacacec7b38492fc9d293fef7d9116b1d1",
+      "objectFormat": "sha1",
+      "license": "Apache-2.0",
+      "domain": "language-and-toolchain",
+      "ownerRole": "Reaper language, compiler/runtime, CLI, Studio, LSP/DAP, parser, diagnostics and native toolchain.",
+      "mobileStatus": "bounded-native-signed-i64-expression-only",
+      "mobileStatusLabel": "NATIVE · BOUNDED I64",
+      "integrationRole": "Reaper language/compiler/runtime; only a checked signed-int64 expression path is mobile-adapted.",
+      "buildSystem": "CMake / C17 plus Python reference runtime",
+      "runtimeBoundary": "User-space language and developer tooling; not a freestanding kernel compiler.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "defaultBranch": "main",
+      "sourceRevision": "824c64d02a8f73e645d2dadf103e92edb87a8f45",
+      "objectFormat": "sha1",
+      "license": "Apache-2.0",
+      "domain": "device-and-driver-evidence",
+      "ownerRole": "Device inventory, driver-package inspection, compatibility evidence and approved management workflows.",
+      "mobileStatus": "typed-summary-adapter-importer-pending",
+      "mobileStatusLabel": "TYPED ADAPTER · IMPORT PENDING",
+      "integrationRole": "Read-only device/package evidence; Android import validation is pending.",
+      "buildSystem": "Python 3.10+ / Tkinter; Rust native workspace",
+      "runtimeBoundary": "Read-only user-space inspection by default; no implicit driver installation or hardware mutation.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "defaultBranch": "main",
+      "sourceRevision": "d279f798ded2fac81fe26c0710a5e0cb2a3bdcbe",
+      "objectFormat": "sha1",
+      "license": "Apache-2.0",
+      "domain": "audio-and-dsp",
+      "ownerRole": "C++20 sample generation, offline DSP, WAV/MIDI processing, synthesis, effects, arrangement and analysis.",
+      "mobileStatus": "bounded-native-offline-pcm-preview",
+      "mobileStatusLabel": "NATIVE · OFFLINE DSP",
+      "integrationRole": "Exclusive audio/DSP owner: deterministic offline sample rendering and waveform analysis.",
+      "buildSystem": "CMake / C++20; optional Qt 6 and .NET 10",
+      "runtimeBoundary": "User-space audio/DSP, offline-by-default; not a kernel audio driver.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "defaultBranch": "main",
+      "sourceRevision": "e7f34254d5287b3caec9f2f798245be010cb1434",
+      "objectFormat": "sha1",
+      "license": "Apache-2.0",
+      "domain": "mathematical-research",
+      "ownerRole": "Vyunenko Theory K3 research corpus, proof records, counterexamples, exact computation and reproducible experiments.",
+      "mobileStatus": "bounded-native-canonical-k3-signed-i64",
+      "mobileStatusLabel": "NATIVE · K3 SIGNED I64",
+      "integrationRole": "K3 integer computation in signed int64; no arbitrary precision or proof-assistant parity.",
+      "buildSystem": "Python 3.11+ / CMake / C11 / C++",
+      "runtimeBoundary": "User-space research tools; mathematical claims retain explicit proof status.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "defaultBranch": "main",
+      "sourceRevision": "ad633168a6cca6db5b879f40ed88d2e102f6dc8b22ae40aad4f2af8ec96dfed0",
+      "objectFormat": "sha256",
+      "license": "Apache-2.0",
+      "domain": "safe-github-automation",
+      "ownerRole": "Policy-first GitHub PR eligibility, dependency-aware queues, auto-merge requests, reconciliation and audit receipts.",
+      "mobileStatus": "mobile-read-only-catalogue-only",
+      "mobileStatusLabel": "READ-ONLY REVIEW · PORT PENDING",
+      "integrationRole": "Mobile read-only review of safe GitHub queue plans and audit evidence.",
+      "buildSystem": ".NET 10",
+      "runtimeBoundary": "Host-side user-space GitHub integration; never bypasses repository rules or required checks.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "defaultBranch": "main",
+      "sourceRevision": "cae1472da7eb1cf46252aa920f46c9a7777c8917ee27315303814b2e68815997",
+      "objectFormat": "sha256",
+      "license": "Apache-2.0",
+      "domain": "fighting-game",
+      "ownerRole": "Native deterministic round-based fighting game, fighter roster, eight-slot round plans, combat simulation and assets.",
+      "mobileStatus": "host-only-cxx20-mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED",
+      "integrationRole": "Deterministic fighting game; preserve the eight-slot round plan and combat authority.",
+      "buildSystem": "C++20 / CMake / Win32 or X11",
+      "runtimeBoundary": "Unprivileged user-space game; explicit launch via Illidia; not a kernel module.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "defaultBranch": "main",
+      "sourceRevision": "31bb49bf5e7c868d9e89d7f21f958374198c0b3ba06741bc26aed5f95242ae66",
+      "objectFormat": "sha256",
+      "license": "Apache-2.0",
+      "domain": "video-animation-production",
+      "ownerRole": "Reaper-native film and animation project, timeline, scenes, shots, motion, compositing, render and delivery contracts.",
+      "mobileStatus": "catalogue-project-reader-only",
+      "mobileStatusLabel": "PROJECT READER · PORT PENDING",
+      "integrationRole": "Reaper-native video and animation project metadata.",
+      "buildSystem": "Reaper / .rpr modules with Python support tooling",
+      "runtimeBoundary": "User-space production planner; provider execution requires a separately approved host adapter.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "noi",
+      "repository": "Ivan-VHS/Noi",
+      "defaultBranch": "main",
+      "sourceRevision": "5cf59703bc678d94895c1dc0f975798d4785ab8ab73075089ea3e8365e902e28",
+      "objectFormat": "sha256",
+      "license": "MIT",
+      "domain": "media-review-and-look-development",
+      "ownerRole": "Offline-first video playback, frame review, look-development, lens profiles, motion review and bounded media utilities.",
+      "mobileStatus": "catalogue-media-review-only",
+      "mobileStatusLabel": "MEDIA REVIEW · PORT PENDING",
+      "integrationRole": "Offline media review and frame annotations.",
+      "buildSystem": "Python 3.10+ / FFmpeg; optional C++20 helpers",
+      "runtimeBoundary": "User-space media workstation; external AI inference is not assumed or bundled.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "defaultBranch": "main",
+      "sourceRevision": "67cc71e46d350c38ddf2e2887b72f45a219f15bdfbdd822efe25dfb5e9d369b7",
+      "objectFormat": "sha256",
+      "license": "Apache-2.0",
+      "domain": "martial-arts-curriculum",
+      "ownerRole": "Authored Shotokan school identity, technique curriculum, training progression, safety notes and handbook publishing.",
+      "mobileStatus": "catalogue-curriculum-reader-only",
+      "mobileStatusLabel": "CURRICULUM READER · PORT PENDING",
+      "integrationRole": "Shotokan curriculum and offline reference reader.",
+      "buildSystem": "Python 3.11+ / MkDocs Material",
+      "runtimeBoundary": "User-space educational handbook and documentation site; no OS privilege or execution authority.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "builder-upt",
+      "repository": "Ivan-VHS/Builder-UPT",
+      "defaultBranch": "main",
+      "sourceRevision": "ec685f22f70135575adaefb7f93b6b576683937e6a5ab2308ff0c9aee29a6985",
+      "objectFormat": "sha256",
+      "license": "MIT",
+      "domain": "build-planning-and-packaging",
+      "ownerRole": "Manifest-driven project inspection, deterministic build planning, confirmed local build execution and portable packaging.",
+      "mobileStatus": "catalogue-read-only-build-plan",
+      "mobileStatusLabel": "BUILD PLAN · READ ONLY",
+      "integrationRole": "Manifest inspection and build-plan review; no build execution.",
+      "buildSystem": "Python 3.11+; optional PyInstaller",
+      "runtimeBoundary": "User-space build tool; commands require explicit operator confirmation and run with user permissions.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    },
+    {
+      "id": "hope-you-rise",
+      "repository": "Ivan-VHS/HopeYouRise",
+      "defaultBranch": "main",
+      "sourceRevision": "3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0",
+      "objectFormat": "sha1",
+      "license": "Apache-2.0",
+      "domain": "reusable-game-engine",
+      "ownerRole": "Reusable game engine (HYR), not a standalone game; mobile host bridge contract and API integration.",
+      "mobileStatus": "host-bridge-contract-committed-runtime-pending",
+      "mobileStatusLabel": "ENGINE HOST CONTRACT · RUNTIME PENDING",
+      "integrationRole": "Provides a restricted engine host bridge; it is not a game application.",
+      "adapterId": "hyr.mobile-host.v1",
+      "buildSystem": "C++/C17 — see upstream source manifest",
+      "runtimeBoundary": "DAK ANTHEM retains permission, device API and OS lifecycle authority.",
+      "automaticBuild": false,
+      "automaticExecution": false
+    }
+  ],
+  "applicationRegistrySummary": {
+    "canonicalApplicationCount": 51,
+    "mobileCatalogueEntries": 52,
+    "internalApplicationIds": [
+      "potreby"
+    ],
+    "appEntrySemantics": "discoverability-only; a catalogue card is not an installed package or working native app",
+    "canonicalRegistry": "config/catalogs/duck-applications.v1.json"
+  },
+  "audioDspOwner": "Ivan-VHS/VentuSample",
+  "runtimeGuarantees": [
+    "Listing an application never grants capabilities or starts a process.",
+    "Every app launch requires explicit user confirmation and a session-scoped capability grant.",
+    "Unknown providers and unsupported hardware remain unavailable rather than simulated.",
+    "No mobile app receives arbitrary shell or process-execution authority.",
+    "HopeYouRise is a reusable game engine, not a standalone game.",
+    "VentuSample is the exclusive audio/DSP production owner."
   ]
 }
