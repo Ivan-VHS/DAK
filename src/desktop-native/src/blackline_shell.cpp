@@ -308,7 +308,12 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && findChild<QWidget *>(QStringLiteral("homeSessionPanel")) != nullptr
         && findChild<QLabel *>(QStringLiteral("homeKernelBoundary")) != nullptr
         && findChild<QWidget *>(QStringLiteral("homeSystemPanel")) != nullptr
-        && findChild<QWidget *>(QStringLiteral("homeWorkspacePanel")) != nullptr;
+        && findChild<QWidget *>(QStringLiteral("homeWorkspacePanel")) != nullptr
+        && findChild<QPushButton *>(QStringLiteral("moraTopbarStart")) != nullptr
+        && findChild<QPushButton *>(QStringLiteral("moraTopbarSearch")) != nullptr
+        && findChild<QPushButton *>(QStringLiteral("moraTopbarNotifications")) != nullptr
+        && findChild<QPushButton *>(QStringLiteral("moraTopbarQuickSettings")) != nullptr
+        && findChild<QWidget *>(QStringLiteral("moraRunningWindows")) != nullptr;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
