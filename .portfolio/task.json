@@ -1,11 +1,34 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
+  "contribution": "Implement a dependency-free Duck local portfolio admission gate with path-safe deliverable checks, source-commit provenance and exact passed command receipts; wire it into DAK Python tests and pull-request CI while leaving global 13-repository coordination to Reaper.",
   "deliverables": [
-    "contracts/hyr-runtime-provider.v1.json"
+    "scripts/validate_portfolio_task.py",
+    "tests/test_portfolio_task_gate.py",
+    "docs/PORTFOLIO_TASK_GATE.md",
+    "Makefile",
+    ".github/workflows/portfolio-task.yml"
   ],
-  "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "Artifact commit dcd170a4af9d71105d00541c24aab452604c489b on feat/2027-01-01-duck-zero-na-portfolio-gate; focused unit tests: python3 -m unittest discover -s tests -p 'test_portfolio_task_gate.py' -v — 11 passed; local gate: python3 scripts/validate_portfolio_task.py --expected-repository Ivan-VHS/DAK — passed in a mirrored DAK task workspace.",
+  "verification": {
+    "source_commit": "dcd170a4af9d71105d00541c24aab452604c489b",
+    "branch": "feat/2027-01-01-duck-zero-na-portfolio-gate",
+    "checks": [
+      {
+        "name": "focused portfolio gate unit tests",
+        "command": "python3 -m unittest discover -s tests -p 'test_portfolio_task_gate.py' -v",
+        "result": "passed",
+        "observed": "11 tests passed"
+      },
+      {
+        "name": "DAK local task admission gate",
+        "command": "python3 scripts/validate_portfolio_task.py --expected-repository Ivan-VHS/DAK",
+        "result": "passed",
+        "observed": "The task record and five declared deliverables passed in a local mirror."
+      }
+    ],
+    "portfolio_gate": "pending"
+  },
   "status": "implemented"
 }
