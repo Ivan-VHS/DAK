@@ -29,10 +29,11 @@ def main() -> int:
     expected = {
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora", "beelzebub-av",
+        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
+        "jora", "beelzebub-av", "seamvault",
     }
     actual = {app["id"] for app in catalog["applications"]}
-    if actual != expected or len(actual) != 22:
+    if actual != expected or len(actual) != 23:
         raise SystemExit(f"Unexpected app catalog IDs: {sorted(actual)}")
 
     native_shell = catalog["native_shell"]
@@ -52,8 +53,9 @@ def main() -> int:
     if "not the DAK compositor" not in native_shell["scope"]:
         raise SystemExit("Mora host shell scope must not claim compositor ownership")
 
+    partial_apps = {"jora", "beelzebub-av", "seamvault"}
     for app in catalog["applications"]:
-        expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
+        expected_maturity = "partial" if app["id"] in partial_apps else "specified"
         if app["maturity_status"] != expected_maturity:
             raise SystemExit(
                 f"{app['id']}: native app maturity must remain specified"
@@ -62,6 +64,14 @@ def main() -> int:
             raise SystemExit(
                 f"{app['id']}: the browser prototype must remain explicitly marked partial"
             )
+
+    seamvault = next(app for app in catalog["applications"] if app["id"] == "seamvault")
+    if not {"create_and_seal_pacts", "record_evidence_backed_pact_results",
+            "maintain_deterministic_causal_ledger"}.issubset(seamvault["capabilities"]):
+        raise SystemExit("Seamvault application capabilities are incomplete")
+    if not any("SHA-256" in boundary and "author" in boundary
+               for boundary in seamvault["boundaries"]):
+        raise SystemExit("Seamvault capsule integrity/authorship boundary is missing")
 
     if len(catalog["workflows"]) != 10:
         raise SystemExit("Expected four core and five extended app workflows")

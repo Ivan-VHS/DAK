@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v11-ui-contract";
+const CACHE = "mora-shell-v12-seamvault";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,15 +7,14 @@ const ASSETS = [
   "./aether-win03.js",
   "./styles.css",
   "./app.js",
+  "./seamvault.js",
   "./commons-catalog.js",
-  "./jora.js",
   "./core.js",
   "./settings-center.js",
   "./continuity-panel.js",
   "./local-store.js",
-  "./apps.json",
   "./system-policy.json",
-  "./theme.json",
+  "./contracts/oplague-gaming.v1.schema.json",
   "./manifest.webmanifest",
   "./icon.svg",
   "./noo-lan.js",

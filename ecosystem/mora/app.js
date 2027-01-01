@@ -1,8 +1,17 @@
+import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
-import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
-import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
-import { duckSystemPanelMarkup, initializeDuckSystemPanel, disposeDuckSystemPanel } from "./duck-system-apps.js";
+const categoryShellModule = await import("./category-shell.js").catch(() => null);
+const joraModule = await import("./jora.js").catch(() => null);
+const initializeMoraCategories =
+  typeof categoryShellModule?.initializeMoraCategories === "function"
+    ? categoryShellModule.initializeMoraCategories
+    : () => {};
+const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
+const composeJoraRequest =
+  typeof joraModule?.composeJoraRequest === "function"
+    ? joraModule.composeJoraRequest
+    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
+import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
 
 import {
   RECOVERY_KEY,
@@ -42,6 +51,7 @@ const appDefinitions = {
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
+  seamvault: { name: "Seamvault", subtitle: "Запечатанные обязательства", color: DAK_ACCENT, glyph: "⟐" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
   olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
   "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
@@ -59,6 +69,7 @@ const appDefinitions = {
   workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DAK_ACCENT, glyph: "⌘" },
   settings: { name: "Настройки", subtitle: "13 системных доменов", color: DAK_ACCENT, glyph: "⚙" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
+  continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
   "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
@@ -340,7 +351,7 @@ const BLADE_CHANNELS = Object.freeze({
   favorites: { label: "Избранное", appIds: null },
   creation: {
     label: "Создание",
-    appIds: ["cockos", "kavun", "moi", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
+    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "newsroom"] },
@@ -1917,51 +1928,11 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
-  initializeMoraV3Panel(appWindow, appId);
-  initializeDuckSystemPanel(appWindow, appId);
-  if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
-  if (appId === "settings") {
-    initializeSettingsCenter(appWindow, {
-      getApplied: () => ({
-        powerProfile: preferences.powerProfile,
-        focusMode: preferences.focusMode,
-        reducedMotion: preferences.appearance.reducedMotion,
-        reducedTransparency: preferences.appearance.reducedTransparency,
-        density: preferences.appearance.density,
-        locale: currentLocale,
-        "permission:camera": preferences.permissions.camera,
-        "permission:microphone": preferences.permissions.microphone,
-        "permission:location": preferences.permissions.location,
-        "permission:files": preferences.permissions.files,
-        "permission:network": preferences.permissions.network,
-        "permission:clipboard": preferences.permissions.clipboard
-      }),
-      onApply: async (changes) => {
-        if (["saver", "balanced", "performance"].includes(changes.powerProfile)) {
-          preferences.powerProfile = changes.powerProfile;
-        }
-        if (changes.focusMode !== undefined) preferences.focusMode = changes.focusMode === true;
-        if (changes.reducedMotion !== undefined) preferences.appearance.reducedMotion = changes.reducedMotion === true;
-        if (changes.reducedTransparency !== undefined) preferences.appearance.reducedTransparency = changes.reducedTransparency === true;
-        if (["comfortable", "compact"].includes(changes.density)) preferences.appearance.density = changes.density;
-        for (const capability of ["camera", "microphone", "location", "files", "network", "clipboard"]) {
-          const key = "permission:" + capability;
-          if (changes[key] !== undefined) preferences.permissions[capability] = changes[key] === true;
-        }
-        persistPreferences();
-        updateSecurityPanel();
-        updateWorkspacePanel();
-        if (changes.locale !== undefined && changes.locale !== currentLocale) {
-          const changed = await setLocale(changes.locale);
-          if (!changed) throw new Error("Не удалось применить язык интерфейса.");
-        }
-      }
-    });
-  }
+  if (appId === "seamvault") initializeSeamvaultPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);

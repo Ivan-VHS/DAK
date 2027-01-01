@@ -1093,91 +1093,75 @@ button:disabled, input:disabled, select:disabled, textarea:disabled { opacity:.5
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+.continuity-panel button:disabled { opacity:.55; cursor:progress; }
 
 
-/* Embedded HTML applications: pages live inside Mora windows, not browser tabs. */
-.app-window-embedded {
-  width: min(1120px, calc(100vw - 28px));
-  max-height: calc(100vh - 76px);
-}
-.app-window-embedded .window-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 14px;
-  overflow: hidden;
-}
-.embedded-page-panel {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+/* Seamvault — sealed commitments and deterministic causal ledger. */
+.seamvault-panel { min-width: 0; }
+.seamvault-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
-  width: 100%;
+  margin: 16px 0;
+}
+.seamvault-stat {
   min-width: 0;
-  min-height: 0;
-}
-.embedded-page-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-}
-.embedded-page-picker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: rgba(255,255,255,.72);
-  font-size: 11px;
-  font-weight: 650;
-}
-.embedded-page-picker select {
-  min-width: min(310px, 55vw);
-  padding: 8px 11px;
-  border: 1px solid rgba(255,215,0,.28);
-  border-radius: 9px;
-  outline: none;
-  background: #171717;
-  color: #fff;
-  font: inherit;
-}
-.embedded-page-current {
-  color: #FFD700;
-  font-size: 12px;
-  font-weight: 700;
-}
-.embedded-page-hint,
-.embedded-page-status {
-  color: rgba(255,255,255,.45);
-  font-size: 10px;
-}
-.embedded-page-frame {
-  display: block;
-  flex: 1 1 auto;
-  width: 100%;
-  height: min(72vh, 760px);
-  min-height: 390px;
-  border: 1px solid rgba(255,255,255,.14);
+  padding: 12px;
+  border: 1px solid rgba(255,215,0,.25);
   border-radius: 12px;
-  background: #080808;
+  background: rgba(255,215,0,.055);
 }
-.embedded-page-status {
-  margin: 0;
-  line-height: 1.4;
+.seamvault-stat span { display:block; color:rgba(255,255,255,.58); font-size:13px; }
+.seamvault-stat strong { display:block; margin-top:5px; color:#FFD700; font-size:24px; font-variant-numeric:tabular-nums; }
+.seamvault-layout {
+  display: grid;
+  grid-template-columns: minmax(220px,.85fr) minmax(0,1.35fr);
+  gap: 16px;
+  align-items: start;
 }
-@media (max-width: 680px) {
-  .app-window-embedded {
-    width: calc(100vw - 16px);
-    max-height: calc(100vh - 64px);
-  }
-  .app-window-embedded .window-body { padding: 8px; }
-  .embedded-page-toolbar { align-items: flex-start; flex-direction: column; }
-  .embedded-page-picker { width: 100%; align-items: flex-start; flex-direction: column; }
-  .embedded-page-picker select { width: 100%; min-width: 0; }
-  .embedded-page-frame { height: calc(100vh - 190px); min-height: 300px; }
+.seamvault-create,.seamvault-graph {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
 }
-
-/* Moi is a separate, bounded project surface inside the Mora workbench. */
-.moi-workbench-frame { width:100%; overflow:hidden; border:1px solid var(--line); background:#08090a; }
-.moi-workbench-frame iframe { display:block; width:100%; height:min(78vh,980px); min-height:680px; border:0; background:#08090a; }
-@media(max-width:760px) { .moi-workbench-frame iframe { height:82vh; min-height:620px; } }
+.seamvault-create h3,.seamvault-graph h3 { margin:0 0 12px; color:#FFD700; font-size:17px; }
+.seamvault-create label { display:grid; gap:6px; margin:10px 0; color:rgba(255,255,255,.76); font-size:14px; }
+.seamvault-create input,.seamvault-create select,.seamvault-evidence-form input {
+  width:100%; min-width:0; padding:10px 11px; border:1px solid rgba(255,255,255,.16);
+  border-radius:9px; background:#111; color:#fff; font:inherit;
+}
+.seamvault-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.seamvault-create select { min-height:76px; }
+.seamvault-create button,.seamvault-evidence-form button { margin-top:5px; }
+.seamvault-pacts { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.seamvault-node {
+  min-width:0; padding:12px; border:1px solid rgba(255,255,255,.12);
+  border-radius:11px; background:rgba(0,0,0,.28);
+}
+.seamvault-node-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.seamvault-node-heading strong { min-width:0; overflow-wrap:anywhere; color:#fff; font-size:15px; }
+.seamvault-state { flex:none; padding:3px 6px; border-radius:5px; background:rgba(255,255,255,.09); color:#d5d5d5; font-size:10px; letter-spacing:.04em; }
+.seamvault-state-fulfilled { background:rgba(255,215,0,.15); color:#FFD700; }
+.seamvault-state-void { color:#ff9f9f; }
+.seamvault-node-meta,.seamvault-node-dependencies,.seamvault-evidence,.seamvault-expired {
+  margin:7px 0 0; color:rgba(255,255,255,.58); font-size:12px; line-height:1.45; overflow-wrap:anywhere;
+}
+.seamvault-evidence-form { display:flex; gap:8px; margin-top:10px; }
+.seamvault-evidence-form input { flex:1; }
+.seamvault-evidence-form button { flex:none; margin:0; }
+.seamvault-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+.seamvault-toolbar .file-picker { margin:0; }
+.seamvault-status { min-height:20px; margin:10px 0 4px; color:#FFD700; font-size:13px; }
+.seamvault-integrity { font-size:12px; }
+.seamvault-empty { padding:14px; color:rgba(255,255,255,.55); border:1px dashed rgba(255,255,255,.17); border-radius:10px; }
+@media (max-width: 760px) {
+  .seamvault-layout { grid-template-columns:minmax(0,1fr); }
+  .seamvault-summary { gap:6px; }
+  .seamvault-stat { padding:9px; }
+  .seamvault-stat strong { font-size:20px; }
+  .seamvault-evidence-form { flex-direction:column; }
+  .seamvault-evidence-form button { width:100%; }
+  .seamvault-toolbar > button,.seamvault-toolbar .file-picker { flex:1 1 100%; justify-content:center; }
+}
