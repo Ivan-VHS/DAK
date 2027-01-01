@@ -40,7 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private data class LaunchableApp(val label: String, val packageName: String)
+data class LaunchableApp(val label: String, val packageName: String)
+
+internal fun filterLauncherApps(apps: List<LaunchableApp>, query: String): List<LaunchableApp> =
+    apps.filter { it.label.contains(query, ignoreCase = true) }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,7 +75,7 @@ private fun DakShellHome(apps: List<LaunchableApp>) {
     val themes = listOf("Sovereign Dark", "Plasma Night", "Crimson Alert")
     val accents = listOf(Color(0xFFD4AF37), Color(0xFF00E5FF), Color(0xFFFF3D3D))
     val accent = accents[themeIndex]
-    val filtered = apps.filter { it.label.contains(query, ignoreCase = true) }
+    val filtered = filterLauncherApps(apps, query)
     val context = LocalContext.current
 
     MaterialTheme {
