@@ -89,6 +89,6 @@ make experienceSpec := await read("docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md")
   # mjs: assert.match(experienceSpec, /Mora — DAK desktop shell/);
   # mjs: assert.match(experienceSpec, /Lanthem — DAK Anthem mobile shell/);
   # mjs: assert.match(experienceSpec, /specified → implemented → tested → integrated → release-verified/);
-  # mjs: assert.match(experienceSpec, /not yet a DAK mobile ROM/);
+  # mjs: assert.match(experienceSpec, /Lanthem is complete as a DAK Anthem system shell only when/);
   # mjs: assert.match(experienceSpec, /kernel-launched Mora session/);
 # mjs: });
