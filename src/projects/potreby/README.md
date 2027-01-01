@@ -100,7 +100,7 @@ The game receives only clock, input and surface-presentation capabilities by def
 Build and run the consumer contract tests:
 
 ```sh
-cmake -S projects/potreby -B build/potreby -DBUILD_TESTING=ON
+cmake -S projects/potreby/session-contract -B build/potreby -DBUILD_TESTING=ON
 cmake --build build/potreby --target dak_potreby_session_tests --parallel
 ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
 ```
