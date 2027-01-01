@@ -38,6 +38,7 @@
   ],
   "verification": [
     "Build and run dak_game_hope_you_rise_bridge_tests",
-    "Run CTest dak-game-hope-you-rise-bridge under the sanitizer-enabled DAK game-engine workflow"
+    "Run CTest dak-game-hope-you-rise-bridge under the sanitizer-enabled DAK game-engine workflow",
+    "For a HopeYouRise runtime upgrade, pin the exact engine commit and attach CMake/CTest plus Zig 0.17.1 build-and-test receipts from that same source SHA; a descriptor alone is not a runtime qualification."
   ]
 }
