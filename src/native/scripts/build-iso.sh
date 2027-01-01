@@ -72,7 +72,12 @@ readelf -h "$KERNEL_ELF" | grep -q 'ELF64'
 readelf -S "$KERNEL_ELF" | grep -q '\\.limine_requests'
 readelf -S "$KERNEL_ELF" | grep -q '\\.note.dak.abi'
 readelf -l "$KERNEL_ELF" | grep -q 'NOTE'
-nm -g --defined-only "$KERNEL_ELF" | grep -q ' reaper_kernel_stage0
+nm -g --defined-only "$KERNEL_ELF" | grep -q 'reaper_kernel_stage0$'
+if [[ -n "$(nm -u "$KERNEL_ELF")" ]]; then
+    echo "build-iso: final kernel ELF has unresolved symbols" >&2
+    nm -u "$KERNEL_ELF" >&2
+    exit 1
+fi
 mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
 install -m 0644 "$NATIVE_ROOT/kernel/build/kernel.elf" "$STAGING/boot/kernel.elf"
 install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$STAGING/boot/limine-bios.sys"
@@ -124,11 +129,6 @@ xorriso -as mkisofs \
 printf 'created %s (%s bytes; SOURCE_DATE_EPOCH=%s)\n' \
     "$ISO_PATH" "$(stat -c '%s' "$ISO_PATH")" "$SOURCE_DATE_EPOCH"
 
-if [[ -n "$(nm -u "$KERNEL_ELF")" ]]; then
-    echo "build-iso: final kernel ELF has unresolved symbols" >&2
-    nm -u "$KERNEL_ELF" >&2
-    exit 1
-fi
 
 rm -rf "$STAGING"
 mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
