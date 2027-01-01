@@ -14,7 +14,7 @@ jq -e '
   (.require_copilot_approval | type == "boolean") and
   .require_current_head_approval == true and
   .require_resolved_review_threads == true and
-  ((.require_branch_protection // false) | type == "boolean") and
+  .require_branch_protection == true and
   .allow_branch_protection_bypass == false and
   (.required_workflows | type == "array" and length > 0)
 ' "$POLICY_FILE" >/dev/null
@@ -342,7 +342,7 @@ while IFS= read -r encoded_pr; do
     blocked_count=$((blocked_count + 1))
     echo "::endgroup::"
     continue
-  fi
+  }
 
   echo "All current-head gates passed; requesting an exact-head squash merge."
   if merge_output="$(gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then
