@@ -1,4 +1,4 @@
-import "../provider_dispatch.rpr" as provider
+import "../../src/integrations/reaper/provider_dispatch.rpr" as provider
 
 make process := [1, 0, 100, 1048576, 80, "running", ["fs.read"]]
 make process_result := provider["provider_dispatch"]("os.process_admission", [process, true])
