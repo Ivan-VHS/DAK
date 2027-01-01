@@ -12,7 +12,11 @@
 - [ ] Route vector 14 to the per-process VM space and add BIOS/UEFI QEMU demand/COW/OOM fault-injection evidence.
 - [ ] Add SMP TLB shootdown, per-CPU ownership and interrupt-safe scheduler integration.
 
-**Maturity:** source, host contract tests and a BSP page-table adapter are submitted in PR review. The active PID 1 loader still eagerly maps its ELF image; the page-fault resolver is not yet called by the live exception path. This is not yet a claim of booted demand paging or complete process fork.
+- [x] Added `DAK/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
+- [x] Added positive and negative Reaper conformance cases to `system_platform_tests.rpr`; the existing workflow executes the suite on the tree-walk engine and Reaper VM.
+- [x] Registered the Reaper policy source in `.architecture/reaper-system-platform.v1.json` and documented its ownership and integration boundaries.
+- [ ] Native scheduler, process ancestry, input/render execution, frame presentation, device QoS, notification delivery and reversible profile providers remain unimplemented. The new module is a reference policy, not kernel enforcement.
+- [ ] Collect reproducible hardware frame-time distributions and input-to-display measurements before publishing performance claims.
 
 
 ## DAK Service Recovery Guard v1 — 2026-12-22
@@ -105,6 +109,11 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [ ] Ring 3 entry/return, syscall stack switching, external interrupts, PIC/APIC/IOAPIC routing and timer scheduling remain pending.
 - [ ] Exception handlers remain fatal diagnostics; dedicated stacks do not yet provide recovery.
 
+## Project identity and quality policy — 2026-12-02
+
+- [x] Added the Reaper reference policy `DAK/system/project_quality.rpr` and conformance assertions to `contract_tests.rpr`: six independent axes, twenty synonyms per axis, explicit product scope/exclusions, consent and uncertainty, bounded formula checks, evidence-required claims and recognition provenance.
+- [ ] Native kernel enforcement is not implemented; the policy remains a Reaper reference contract and must not be described as a privileged kernel capability.
+
 ## Newly specified contracts — 2026-11-25
 
 - [x] DAK interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
@@ -164,7 +173,7 @@ These are host-side integrations. They do not provide kernel-level process isola
 - [ ] Owned GDT, TSS and dedicated IST stacks for double fault/NMI; the current handlers still use the active boot stack.
 - [ ] PIC/APIC setup, IRQ remapping, timer/keyboard routing and interrupt-safe scheduling.
 
-- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; Dak-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DAK_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DAK_BOOT_OK stage=1`. This is not yet a running process/service OS session.
+- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; DAK-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DAK_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DAK_BOOT_OK stage=1`. This is not yet a running process/service OS session.
 - [x] Host-tested frame allocator contract: alignment, reserved-range exclusion, minimum address, malformed/overlapping/overflowing map rejection and exhaustion.
 - [ ] Reusable frame allocator/free path, page tables, MMIO and DMA.
 - [ ] Actual preemptive scheduler, work stealing, fibers and OS-thread runtime.
@@ -199,7 +208,7 @@ A Reaper script passing on the reference runtime proves only that the script and
 The implemented foundation never executes a Windows binary and does not install drivers or runtime DLLs. See [Windows compatibility](WINDOWS_COMPATIBILITY.md) for the full 66-point traceability table and exact CLI use.
 
 
-## DakBridge runtime orchestration — 2026-11-23
+## DAKBridge runtime orchestration — 2026-11-23
 
 - [x] PE inspection reuses the shared PE32/PE32+ parser, including section and import metadata.
 - [x] ELF header inspection reports architecture, bitness and endianness.
@@ -255,7 +264,7 @@ These were partial browser-shell features. The native Mora launcher now exposes 
 - [x] Current-user startup-folder inventory and reversible disable/restore on Windows and Linux.
 - [x] Windows HKCU Run inventory and backup-before-disable / restore behavior.
 - [x] Bounded process and memory snapshot; optional psutil enrichment.
-- [x] Native Tk user-space maintenance window and `dakos desktop` CLI.
+- [x] Native Tk user-space maintenance window and `DAK desktop` CLI.
 - [x] Reaper desktop policy contract for allowed actions and clutter threshold.
 - [ ] Production DAK compositor, native window manager, true virtual workspaces and shell integration.
 - [ ] Native process manager, tray/notification services, capability broker and kernel-enforced resource scheduling.

@@ -84,7 +84,7 @@ echo "[6/8] Verify OPlague read-only user-space workbench"
 
 echo "[7/8] Assemble offline source, licenses, host tools and Mora"
 rm -rf "$PAYLOAD"
-mkdir -p "$PAYLOAD/dak/release/bin" "$PAYLOAD/dak/release/lib" "$PAYLOAD/dak/release/evidence"
+mkdir -p "$PAYLOAD/DAK/release/bin" "$PAYLOAD/DAK/release/lib" "$PAYLOAD/DAK/release/evidence"
 
 # Keep full source and notices; exclude Git metadata and generated build caches.
 tar -C "$ROOT" \
@@ -94,39 +94,12 @@ tar -C "$ROOT" \
     --exclude='*/node_modules' --exclude='*/__pycache__' \
     --exclude='*/.pytest_cache' --exclude='*/.mypy_cache' \
     --exclude='*/.venv' --exclude='*/CMakeFiles' \
-    -cf - . | tar -C "$PAYLOAD/dak" -xf -
-
-echo "[7.1/8] Preserve every fetched branch, tag and reachable commit"
-HISTORY_DIR="$PAYLOAD/dak/release/repository-history"
-mkdir -p "$HISTORY_DIR"
-
-# The workflow checks out with fetch-depth: 0, so origin refs and their complete
-# reachable histories are available. Keep the runnable source tree at one
-# validated revision and preserve other branches as refs, not as a blind merge.
-git -C "$ROOT" bundle create "$HISTORY_DIR/DAK-all-refs.bundle" --all
-git -C "$ROOT" bundle verify "$HISTORY_DIR/DAK-all-refs.bundle"
-git -C "$ROOT" for-each-ref \
-    --format='%(refname) %(objectname)' \
-    refs/remotes/origin | LC_ALL=C sort > "$HISTORY_DIR/BRANCHES.txt"
-git -C "$ROOT" for-each-ref \
-    --format='%(refname) %(objectname)' \
-    refs/tags | LC_ALL=C sort > "$HISTORY_DIR/TAGS.txt"
-git -C "$ROOT" for-each-ref \
-    --format='%(refname) %(objectname)' | LC_ALL=C sort > "$HISTORY_DIR/REFS.txt"
-git -C "$ROOT" rev-list --all --count > "$HISTORY_DIR/REACHABLE-COMMITS.txt"
-
-test -s "$HISTORY_DIR/DAK-all-refs.bundle"
-test -s "$HISTORY_DIR/BRANCHES.txt"
-test -s "$HISTORY_DIR/REFS.txt"
-
-BRANCH_REF_COUNT="$(wc -l < "$HISTORY_DIR/BRANCHES.txt" | tr -d ' ')"
-TAG_REF_COUNT="$(wc -l < "$HISTORY_DIR/TAGS.txt" | tr -d ' ')"
-REACHABLE_COMMIT_COUNT="$(cat "$HISTORY_DIR/REACHABLE-COMMITS.txt")"
+    -cf - . | tar -C "$PAYLOAD/DAK" -xf -
 
 copy_binary() {
     local source="$1" destination="$2"
     if [[ -f "$source" ]]; then
-        install -m 0755 "$source" "$PAYLOAD/dak/release/bin/$destination"
+        install -m 0755 "$source" "$PAYLOAD/DAK/release/bin/$destination"
         echo "included host tool: $destination"
     fi
 }
@@ -167,7 +140,7 @@ echo "Kaskad K3 host CLI smoke tests: PASS"
 copy_library() {
     local source="$1" destination="$2"
     if [[ -f "$source" ]]; then
-        install -m 0644 "$source" "$PAYLOAD/dak/release/lib/$destination"
+        install -m 0644 "$source" "$PAYLOAD/DAK/release/lib/$destination"
     fi
 }
 copy_library "$BUILD_DIR/reaper/libreaper_core.a" "libreaper_core.a"
@@ -179,14 +152,10 @@ copy_library "$BUILD_DIR/pytyliki/libpytyliki_ffi.so" "libpytyliki_ffi.so"
 copy_library "$BUILD_DIR/ventusample/libventusample_core.a" "libventusample_core.a"
 copy_library "$BUILD_DIR/ventusample/libventusample_pytyliki_dsp.a" "libventusample_pytyliki_dsp.a"
 
-cat > "$PAYLOAD/dak/release/BUILD-INFO.txt" <<EOF
+cat > "$PAYLOAD/DAK/release/BUILD-INFO.txt" <<EOF
 DAK Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
 DAK source revision: $(git -C "$ROOT" rev-parse HEAD)
-DAK remote branch refs preserved: $BRANCH_REF_COUNT
-DAK tag refs preserved: $TAG_REF_COUNT
-DAK reachable commits preserved: $REACHABLE_COMMIT_COUNT
-DAK all-ref Git bundle: release/repository-history/DAK-all-refs.bundle
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
 Kaskad K3: pytyliki-k3 (bounded signed-int64; radix 1000; strict canonical profile)
@@ -204,7 +173,7 @@ External application execution: disabled by default.
 EOF
 
 (
-    cd "$PAYLOAD/dak"
+    cd "$PAYLOAD/DAK"
     find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
     sha256sum --check SHA256SUMS >/dev/null
 )
@@ -212,7 +181,7 @@ EOF
 echo "[8/8] Build hybrid BIOS/UEFI release ISO"
 bash "$ROOT/boot/build-iso.sh" \
     --work-dir "$BUILD_DIR/boot" \
-    --payload-dir "$PAYLOAD/dak" \
+    --payload-dir "$PAYLOAD/DAK" \
     --volume-id DAK_RELEASE \
     --output "$OUTPUT"
 
@@ -220,4 +189,4 @@ ISO_BYTES="$(wc -c < "$OUTPUT" | tr -d ' ')"
 echo "DAK Release ISO ready: $OUTPUT"
 echo "ISO size: $ISO_BYTES bytes (content-sized; no artificial 4 GiB padding)"
 echo "SHA-256: $(sha256sum "$OUTPUT" | awk '{print $1}')"
-echo "Payload checksums: $PAYLOAD/dak/SHA256SUMS"
+echo "Payload checksums: $PAYLOAD/DAK/SHA256SUMS"

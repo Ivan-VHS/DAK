@@ -10,7 +10,9 @@ MORA is the native desktop shell for DAK. It owns the host desktop presentation,
 
 ## Composition
 
-The native desktop follows the supplied hand-drawn composition:
+1. **Native host desktop.** The Qt 6 application creates separate top-level windows, uses the host OS window manager for focus and input routing, and persists local shell preferences. It is a native application on the host OS, not a kernel-launched DAK session.
+2. **Reaper policy layer.** `DAK/ui/shell_policy.rpr` validates workspace IDs, density profiles, window modes/actions, user-session scope, geometry, window counts, focus targets and versioned session snapshots. It does not allocate kernel surfaces, route hardware input or enforce process isolation.
+3. **HTML demo.** `desktop/demo/index.html` is a dependency-free interactive visual reference. It offers navigation, app discovery, movable demo windows, local notes and workspace presets. It does not run host commands, install packages, open arbitrary filesystem paths or launch processes. Resource/device values are labelled demo data.
 
 1. **Top system bar** — DAK Start, MORA identity, workspace selector, global app search, notification entry, quick settings and live local clock.
 2. **Left app rail** — a compact two-column grid of up to eight workspace-specific shortcuts. Tiles resolve stable IDs from the canonical application catalogue.

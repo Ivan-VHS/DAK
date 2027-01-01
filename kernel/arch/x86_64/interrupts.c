@@ -25,9 +25,7 @@ DECLARE_STUB(24); DECLARE_STUB(25); DECLARE_STUB(26); DECLARE_STUB(27);
 DECLARE_STUB(28); DECLARE_STUB(29); DECLARE_STUB(30); DECLARE_STUB(31);
 #undef DECLARE_STUB
 
-extern void dakos_x86_dabi64_syscall_entry(void);
-
-static dakos_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
+static DAK_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
     __attribute__((aligned(16)));
 
 static DAK_exception_stub const exception_stubs[DAK_X86_EXCEPTION_COUNT] = {
@@ -65,18 +63,7 @@ int DAK_x86_interrupts_init(void) {
         }
     }
 
-    /* DABI64 uses an explicit DPL3 interrupt gate (vector 0x80). */
-    if (dakos_idt_gate_set(
-            &exception_idt[0x80u],
-            (uint64_t)(uintptr_t)dakos_x86_dabi64_syscall_entry,
-            code_selector,
-            0u
-        ) != DAK_IDT_OK) {
-        return 0;
-    }
-    exception_idt[0x80u].attributes = 0xeeu;
-
-    const dakos_idtr descriptor = {
+    const DAK_idtr descriptor = {
         (uint16_t)(sizeof(exception_idt) - 1u),
         (uint64_t)(uintptr_t)exception_idt
     };

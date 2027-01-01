@@ -75,8 +75,8 @@
       <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
         <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
         <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
-        <button class="status-control" data-app="dak-system" aria-label="Открыть DAK System" data-i18n="system">Система</button>
-        <span class="status-control theme-control" role="img" aria-label="Единая палитра Duck: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">Duck</span>
+        <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
+        <span class="status-control theme-control" role="img" aria-label="Единая палитра DAK: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">DAK</span>
         <time id="status-time">--:--</time>
       </div>
     </header>
@@ -163,21 +163,13 @@
           <button class="app-tile" data-app="system-tools" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⌘</span></span><span class="app-name">DAK System Center</span><span class="app-subtitle">10 направлений · одно приложение</span></button>
           <button class="app-tile" data-app="workspace" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⌘</span></span><span class="app-name">Control</span><span class="app-subtitle">Среда и питание</span></button>
           <button class="app-tile" data-app="provenance" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">⌁</span></span><span class="app-name">Proof</span><span class="app-subtitle">Файлы и SHA-256</span></button>
-          <button class="app-tile" data-app="mora-boost" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">Duck Boost</span><span class="app-subtitle">Игровая производительность</span></button>
-          <button class="app-tile" data-app="desktop" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">Duck Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
-          <button class="app-tile" data-app="mora-commons" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">Duck Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
-          <button class="app-tile" data-app="reaper-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">R</span></span><span class="app-name">Reaper</span><span class="app-subtitle">Язык и toolchain</span></button>
-          <button class="app-tile" data-app="pytyliki-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">P</span></span><span class="app-name">Pytyliki</span><span class="app-subtitle">Вычисления и диагностика</span></button>
-          <button class="app-tile" data-app="oplague-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">O</span></span><span class="app-name">OPlague</span><span class="app-subtitle">Инспекция устройств</span></button>
-          <button class="app-tile" data-app="ventusample-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">V</span></span><span class="app-name">VentuSample</span><span class="app-subtitle">Аудио и DSP</span></button>
-          <button class="app-tile" data-app="kaskad-k3-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">K</span></span><span class="app-name">Kaskad K3</span><span class="app-subtitle">Точная арифметика</span></button>
-          <button class="app-tile" data-app="kaskad-research-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">∑</span></span><span class="app-name">Kaskad Research</span><span class="app-subtitle">Математические исследования</span></button>
-          <button class="app-tile" data-app="sam-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">S</span></span><span class="app-name">SAM</span><span class="app-subtitle">Контроль CI и слияний</span></button>
-          <button class="app-tile" data-app="potreby-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">P</span></span><span class="app-name">Potreby</span><span class="app-subtitle">Боевая игра</span></button>
-          <button class="app-tile" data-app="dind-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">D</span></span><span class="app-name">DIND</span><span class="app-subtitle">Анимация и кино</span></button>
-          <button class="app-tile" data-app="kungen-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">教</span></span><span class="app-name">Kungen</span><span class="app-subtitle">Учебная библиотека</span></button>
-          <button class="app-tile" data-app="noi-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">N</span></span><span class="app-name">Noi</span><span class="app-subtitle">Видео и изображение</span></button>
-          <button class="app-tile" data-app="builder-upt-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">B</span></span><span class="app-name">Builder-UPT</span><span class="app-subtitle">Сборка и доставка</span></button>
+          <button class="app-tile" data-app="mora-boost" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">DAK Boost</span><span class="app-subtitle">Игровая производительность</span></button>
+          <button class="app-tile" data-app="desktop" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">DAK Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
+          <button class="app-tile" data-app="mora-commons" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">DAK Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
+          <button class="app-tile" data-app="reaper-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">R</span></span><span class="app-name">Reaper</span><span class="app-subtitle">Язык и toolchain</span></button>
+          <button class="app-tile" data-app="pytyliki-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">P</span></span><span class="app-name">Pytyliki</span><span class="app-subtitle">Вычисления и диагностика</span></button>
+          <button class="app-tile" data-app="oplague-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">O</span></span><span class="app-name">OPlague</span><span class="app-subtitle">Инспекция устройств</span></button>
+          <button class="app-tile" data-app="ventusample-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">V</span></span><span class="app-name">VentuSample</span><span class="app-subtitle">Аудио и DSP</span></button>
         </div>
       </section>
 

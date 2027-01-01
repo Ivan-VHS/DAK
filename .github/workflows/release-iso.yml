@@ -116,11 +116,6 @@ jobs:
             --work-dir build/release \
             --output build/DAK-Release-x86_64.iso
 
-      - name: Create and verify the release ISO checksum
-        run: |
-          sha256sum build/DAK-Release-x86_64.iso > build/DAK-Release-x86_64.iso.sha256
-          sha256sum --check build/DAK-Release-x86_64.iso.sha256
-
       - name: Locate OVMF firmware
         run: |
           if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then

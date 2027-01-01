@@ -1,8 +1,8 @@
 {
   "schema": "ivan-vhs.system-capabilities.v1",
   "version": 1,
-  "project": "Duck",
-  "scope": "Duck OS foundations, Mora host desktop shell, native mechanisms, services and federated source workspace.",
+  "project": "DAK",
+  "scope": "Operating-system foundation, Mora desktop shell, native services and federated source workspace.",
   "reference": {
     "id": "windows-xp-sp3-66-point-comparison",
     "total_points": 66,
@@ -70,9 +70,7 @@
       "evidence": [
         "docs/IMPLEMENTATION_STATUS.md",
         "docs/FOUNDATION_ARCHITECTURE.md",
-        "policy/specs/security/capabilities.rpr",
-        "kernel/core/capability_ledger.c",
-        "foundation/capability_broker.c"
+        "DAK/security/capabilities.rpr"
       ],
       "verification": [
         "tests/test_capability_ledger.c",
@@ -108,7 +106,7 @@
       "assessment": "Deterministic component bundles and deployment plans exist; a bootable installer, physical-disk deployment and complete A/B boot rollback are not claimed.",
       "evidence": [
         "docs/DEPLOYMENT.md",
-        "tools/compat/duckos/deployment.py"
+        "DAK/deployment.py"
       ],
       "verification": [
         "tests/test_deployment.py",

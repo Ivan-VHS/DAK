@@ -1,6 +1,6 @@
-# Source federation registry and materialization contract
+# DAK repository federation
 
-All eleven peer repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
+DAK keeps the four specialist repositories as pinned Git submodules. This gives the OS workspace a real checkout of every source project while preserving each project's own Git history, release cadence, build system, contributors and licence notices.
 
 ~~~text
 source-portfolio/
@@ -37,25 +37,17 @@ The authoritative v4 registry is federation/repositories.v4.json. It records exa
 | Builder-UPT | source-portfolio/Builder-UPT | SHA-256 | MIT |
 | Kungen | source-portfolio/Kungen | SHA-256 | Apache-2.0 |
 
-Kungen is now included as a complete source snapshot.
+DAK itself is the fifth repository and remains the superproject. It must not add itself as a submodule.
 
 ## Upstream repositories
 
-A Git submodule stores only a commit pointer; it does not put the source files in the DAK tree. The intended materializer exports the exact tracked files from each pinned upstream commit using Git archive. The upstream .git directory is not copied, so the DAK tree has the files themselves rather than nested repositories. The origin URL and immutable source commit are preserved in the v4 registry and materialization receipt.
-
-Five upstream projects use SHA-1 and six use SHA-256. Direct file export works with both object formats and avoids pretending that SHA-256 commit IDs are valid SHA-1 gitlinks.
-
-## Checkout and validation
-
-First checkout:
-
-~~~sh
+```sh
 git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
 cd DAK
 python tools/federate_repositories.py status
 ~~~
 
-Existing checkout:
+For an existing DAK clone:
 
 ~~~sh
 python tools/federate_repositories.py validate
@@ -75,23 +67,53 @@ The synchronizer:
 
 The sync command runs \`git submodule sync --recursive\` and \`git submodule update --init --recursive\` without \`--remote\`. It does not copy, replace or reset files under \`projects/\` or \`federation/\`. Before syncing it refuses to proceed when an initialized upstream checkout has local modifications or untracked files.
 
-## Host workbench launch boundary
+The Qt host-native Mora shell provides explicit, per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated DAK checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
 
 The Qt host-native Mora shell has explicit per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated Duck checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
 
-The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml is the automated materialization path. A workflow file existing in the repository does not prove that the job completed successfully or that its output was committed. Treat the export as complete only when the source-portfolio paths and the versioned materialization receipt are present and their inventories validate.
+Each launch is an explicit user action with a confirmation prompt. The bridge is a development/host integration only. It does not replace the missing DAK process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. Never use a successful host launch as evidence that a project runs inside the DAK kernel session.
 
 Each launch is an explicit user action with a confirmation prompt. This is a development/host integration only; it does not replace the missing Duck process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. A successful host launch is not evidence that a project runs inside the Duck kernel session.
 
-- **Reaper** remains a user-space language/compiler and developer toolchain, not privileged kernel code.
-- **Pytyliki** and **OPlague** provide bounded, read-only host/device evidence; no driver installation or hardware mutation is implied.
-- **VentuSample** remains offline-first user-space audio/DSP.
-- **Kaskad** remains a mathematical research and exact-computation workbench.
-- **SAM** remains a host-side GitHub automation tool under GitHub's permission and branch-protection rules.
-- **Potreby** remains an unprivileged game application launched through the approved app path.
-- **DIND** produces deterministic production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
-- **Noi** remains an offline-first desktop video player; running it requires Python/Tk and compatible FFplay/FFmpeg tools.
-- **Builder-UPT** remains a local build orchestrator; executing project build commands requires review and explicit approval.
-- **Kungen** remains an educational archive; source presence does not certify rank, lineage or training outcomes.
+- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. DAK should call narrow versioned interfaces or consume JSON reports; it must not silently change clocks, voltage, affinity, fan curves or firmware.
+- **Reaper** is the user-space language and toolchain. Its federation status is `native-workbench`: DAK Desktop and the `DAK reaper` CLI can launch Studio or request static checks through a bounded subprocess bridge. It can implement system policy and developer tools, but imported interpreters, plugins and programs never become kernel code.
+- **OPlague** provides read-only device, package and driver evidence. Device matches are candidates, not permission to install a driver.
+- **VentuSample** owns audio generation and offline DSP. Its CMake project supports an optional local Reaper source path; this is recorded as an optional dependency, not a mandatory boot dependency. Real-time audio and device access need a separate service design.
 
-After a successful, inventory-verified export, the tracked upstream files are available inside DAK. This still does not prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.
+Preferred integration order is versioned JSON first, narrow C ABI second, and IPC only after DAK has a process model, capabilities, resource quotas, cancellation and audit. Keep the upstream projects separate; use adapters under DAK rather than copying source files into kernel or Mora directories.
+
+## Reproducibility and safety
+
+Every superproject commit pins exact submodule commits. Update pins intentionally in a reviewed change after upstream tests and license/provenance checks. Do not use branch heads as build inputs.
+
+Before syncing, the tool refuses to proceed if an initialized top-level submodule has local modifications or untracked files. Commit or move local work first. Recursive submodules are included if an upstream project adds any later.
+
+Submodule initialization only downloads source. The federation tool never compiles or runs imported content. All entries have `auto_build=false` and `auto_execute=false`. A cloned repository is not thereby a DAK app, kernel driver, trusted package or bootable OS feature.
+
+Each upstream LICENSE and its notices remain in the original checkout. Pytyliki is MIT; Reaper, OPlague and VentuSample are Apache-2.0. Preserve both the top-level notices and any third-party attribution shipped by each project.
+
+## Optional local VentuSample + Reaper CMake integration
+
+VentuSample can be configured against the pinned Reaper checkout when that optional native integration is needed:
+
+```sh
+cmake -S projects/ventusample -B build/ventusample \
+  -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
+cmake --build build/ventusample --parallel
+```
+
+This is a developer build of those user-space projects; it is not part of DAK's boot chain and is not automatically invoked by the OS build.
+
+## Cross-repository interface graph
+
+`federation/integration-graph.v1.json` is the source of truth for cross-repository artifacts, schema versions, exact pins, licenses, transports and maturity. Validate after recursive checkout:
+
+```sh
+npm run validate:ecosystem
+npm run test:ecosystem
+npm test
+```
+
+The graph distinguishes working Pytyliki ABI v1 and OPlague device-snapshot v1 interop, DAK hardware-inventory v1 read-only audit, a GPU policy adapter that still needs trusted ingest, and the specified-only VentuSample pack-v1 metadata edge.
+
+Do not flatten submodules into the kernel tree. Preserve provenance, pins and licenses. Do not upgrade maturity labels until consumer code, tests and runtime boundaries are verified.

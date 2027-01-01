@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dak-build-tools"
+name = "DAK-build-tools"
 version = "0.2.0"
-description = "Dak image, driver ABI and Windows-compatibility inspection tools."
+description = "DAK image, driver ABI and Windows-compatibility inspection tools."
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
@@ -20,26 +20,10 @@ native-ffi = ["cffi>=1.16"]
 deploy-security = ["cryptography>=41"]
 
 [project.scripts]
-dak-download = "dak.delivery_cli:main"
-dak-moontreach = "dak.moontreach:main"
-dak = "dak.cli:main"
-dak-deploy = "dak.deploy.cli:main"
-# Transitional CLI alias for existing scripts.
-dakos = "dakos.cli:main"
-dak-digital-necropolis = "dak.digital_necropolis.cli:main"
-dak-lco = "dak.life_continuity.cli:main"
-dak-evidence-submit = "dak.ecosystem.client:main"
-
-[tool.setuptools]
-# The DAK/ and dak/ source trees collide on case-insensitive filesystems.
-# Keep the import package in python/dak while preserving existing entry-point names.
-package-dir = {"" = "python", "dakos" = "dakos", "tools" = "tools"}
+DAK = "DAK.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
+include = ["DAK*"]
 
 [tool.setuptools.package-data]
-"dak" = ["download-catalog.v1.json"]
-"dakos.gaming" = ["game-performance-rules.v1.json"]
-"dak.deploy" = ["*.json"]
+"DAK.gaming" = ["game-performance-rules.v1.json"]

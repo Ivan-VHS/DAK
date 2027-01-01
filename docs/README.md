@@ -142,6 +142,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Early mathematics encyclopedia (RU)](EARLY_MATHEMATICS_ENCYCLOPEDIA_RU.md) — family-facing guide from infancy to school entry, including counting, geometry, measurement, patterns, games and safety.
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
+## Project identity and quality policy
+
+- [Project quality policy v1](../DAK/system/project_quality.rpr) — Reaper-native synonym catalogue and policy checks for specialization, respectful interaction, formula error budgets, canonical naming, evidence-backed claims and measured recognition. This remains a reference-policy layer; the current Stage 1 kernel does not enforce it.
+
 ## Native boot and kernel
 
 - [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) — hybrid kernel model, x86_64 boot path, buddy allocator, scheduler/context integration and maturity gates.

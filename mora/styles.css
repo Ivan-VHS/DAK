@@ -305,6 +305,23 @@ input[type="range"] { width:160px; accent-color:#FFE600; cursor:pointer; }
 
 /* DAK palette: warm drapery rhythm, walnut centre and restrained olive glass. */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* DAK palette — final visual pass on the live desktop shell. */
 :root {
   --mora-secondary-accent:#2B2200;
@@ -649,6 +666,7 @@ input[type="range"] { width:160px; accent-color:#FFE600; cursor:pointer; }
 
 @media (max-width:760px) { .commons-grid { grid-template-columns: 1fr; } }
 
+
 /* DAK single palette: black structure, white content and yellow action. */
 :root {
   color-scheme: dark;
@@ -692,6 +710,7 @@ input[type="range"] { width:160px; accent-color:#FFE600; cursor:pointer; }
 input[type="range"] { accent-color: #FFE600; }
 .theme-control { color: #FFE600; }
 .extension-theme-options { display: none; }
+
 
 /* Red Sparrow is scoped to its own Mora app window and uses DAK semantic tokens. */
 .locale-select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--mora-border);border-radius:10px;background:var(--mora-surface);color:var(--mora-text);font:inherit}

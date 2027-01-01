@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product scope for the 22 preinstalled applications. This is a distribution view of the canonical 50-app Duck registry; catalogue presence does not prove native package readiness.",
+  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
   "applications": [
     {
       "id": "dak-system",

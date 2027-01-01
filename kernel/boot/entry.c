@@ -23,21 +23,6 @@
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
-#define DAK_BOOT_AUDIT_RECORDS 32u
-#define DAK_BOOT_AUDIT_SUBSYSTEM 1u
-
-enum {
-    DAK_BOOT_EVENT_JOURNAL_READY = 1u,
-    DAK_BOOT_EVENT_LEDGER_READY = 2u,
-    DAK_BOOT_EVENT_GDT_READY = 3u,
-    DAK_BOOT_EVENT_IDT_READY = 4u,
-    DAK_BOOT_EVENT_INFO_VALIDATED = 5u,
-    DAK_BOOT_EVENT_MEMORY_READY = 6u,
-    DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
-    DAK_BOOT_EVENT_PAGING_READY = 8u,
-    DAK_BOOT_EVENT_STAGE1_READY = 9u,
-    DAK_BOOT_EVENT_FAILURE = 255u
-};
 
 extern unsigned char __kernel_start[];
 extern unsigned char __kernel_end[];
@@ -110,10 +95,9 @@ static volatile struct limine_stack_size_request stack_size_request = {
 __attribute__((used, section(".limine_requests_end"), aligned(8)))
 static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 
-static dak_kernel_system boot_system;
-static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
+static DAK_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
-static dakos_frame_allocator early_frame_allocator;
+static DAK_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
@@ -296,7 +280,7 @@ static void draw_boot_screen(void) {
     struct limine_framebuffer *fb = active_framebuffer;
     draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
     draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
-    draw_text(28u, 29u, "DUCK OS", 4u, 7u, 7u, 7u);
+    draw_text(28u, 29u, "DAK", 4u, 7u, 7u, 7u);
 
     const uint64_t body_y = boot_surface_height > 140u ?
         boot_surface_height / 2u - 70u : 8u;
@@ -343,7 +327,7 @@ static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
     }
 }
 
-static int prepare_boot_info(dakos_boot_info_v1 *info) {
+static int prepare_boot_info(DAK_boot_info_v1 *info) {
     struct limine_memmap_response *map = memory_map_request.response;
     struct limine_executable_address_response *image = executable_address_request.response;
     struct limine_hhdm_response *hhdm = hhdm_request.response;
@@ -425,7 +409,7 @@ static int initialize_early_memory(uint32_t memory_region_count) {
     struct limine_hhdm_response *hhdm = hhdm_request.response;
     if (hhdm == NULL) return 0;
 
-    if (dakos_frame_allocator_init(
+    if (DAK_frame_allocator_init(
             &early_frame_allocator,
             boot_regions,
             memory_region_count,
@@ -434,10 +418,11 @@ static int initialize_early_memory(uint32_t memory_region_count) {
         return 0;
     }
 
-    if (dakos_frame_allocator_allocate(
+    if (DAK_frame_allocator_allocate(
             &early_frame_allocator,
             &first_frame_phys
-        ) != DAK_FRAME_ALLOCATOR_OK) {
+        ) != DAK_FRAME_ALLOCATOR_OK ||
+        !DAK_frame_allocator_accounting_valid(&early_frame_allocator)) {
         return 0;
     }
 
@@ -712,11 +697,6 @@ static void initialize_kernel_integrity_core(void) {
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
-    record_fault_observation(
-        DAK_FAULT_SOURCE_BOOT,
-        DAK_FAULT_DOMAIN_BOOT,
-        UINT64_C(0xd0010001)
-    );
     serial_write("DAK_BOOT_ERROR ");
     serial_write(reason);
     serial_write("\n");
@@ -750,12 +730,6 @@ static const char *exception_name(uint64_t vector) {
 
 void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
     __asm__ volatile ("cli");
-    record_fault_observation(
-        DAK_FAULT_SOURCE_KERNEL,
-        frame != NULL && frame->vector == 14u
-            ? DAK_FAULT_DOMAIN_MEMORY : DAK_FAULT_DOMAIN_PROCESSOR,
-        frame != NULL ? frame->vector : UINT64_MAX
-    );
     serial_write("\nDAK_EXCEPTION ");
     if (frame == NULL) {
         serial_write("frame=null\n");
@@ -824,51 +798,12 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
-    dak_kernel_system_init(&boot_system);
-    if (!boot_mark_subsystem_ready(DAK_KSUB_EARLY_CONSOLE)) {
-        boot_failure("could not register the early serial console");
-    }
-    if (dak_fault_guard_init(
-            &boot_fault_guard, 3u, 1024u, 1u, 64u
-        ) != DAK_FAULT_GUARD_OK) {
-        boot_failure("could not initialize bounded fault pre-emption guard");
-    }
-    boot_fault_guard_ready = 1;
-    const dak_product_identity_v1 *product = dak_product_identity_current();
-    if (!dak_product_identity_validate(product, sizeof(*product))) {
-        boot_failure("invalid DAK product identity");
-    }
-    serial_write("product=");
-    serial_write(product->product_id);
-    serial_write(" kernel bootstrap\n");
-    if (!initialize_boot_security()) {
-        boot_failure("could not initialize boot capability ledger and audit journal");
-    }
-    serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
-    size_t sovereign_layer_count = 0u;
-    (void)dak_system_layer_catalog(&sovereign_layer_count);
-    if (dak_system_layer_validate_catalog() != DAK_SYSTEM_LAYER_OK ||
-        sovereign_layer_count != DAK_SYSTEM_LAYER_COUNT) {
-        boot_failure("Sovereign System Layer catalogue or dependency DAG is invalid");
-    }
-    serial_write("system_layer=sovereign-v1 domains=");
-    serial_decimal((uint64_t)sovereign_layer_count);
-    serial_write(" dependency_dag=verified admission=capability-gated\n");
-    if (dak_net_firewall_system_init() != DAK_NET_FIREWALL_OK) {
-        boot_failure("could not initialize native network firewall policy core");
-    }
-    if (dak_net_firewall_system_control_init(
-            &boot_capabilities, boot_kernel_authority, boot_audit_tick
-        ) != DAK_NET_FIREWALL_CONTROL_OK) {
-        boot_failure("could not authorize native network firewall service");
-    }
-    serial_write("network_firewall=ipv4-policy-core control=capability-ledger nic_datapath=not-bound\n");
-    if (!dakos_x86_gdt_init()) {
+    if (!DAK_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
     record_boot_milestone(DAK_BOOT_EVENT_GDT_READY, "bootstrap GDT and TSS ready");
     serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
-    if (!dakos_x86_interrupts_init()) {
+    if (!DAK_x86_interrupts_init()) {
         boot_failure("could not install CPU exception IDT");
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
@@ -892,20 +827,20 @@ void _start(void) {
         serial_write("\n");
     }
 
-    dakos_boot_info_v1 info;
+    DAK_boot_info_v1 info;
     if (!prepare_boot_info(&info)) {
         boot_failure("could not construct the v1 boot handoff");
     }
 
-    const dakos_boot_info_status validation =
-        dakos_boot_info_validate(
+    const DAK_boot_info_status validation =
+        DAK_boot_info_validate(
             &info,
             boot_regions,
             (size_t)info.memory_region_count
         );
     if (validation != DAK_BOOT_INFO_OK) {
         serial_write("boot-info status=");
-        serial_write(dakos_boot_info_status_name(validation));
+        serial_write(DAK_boot_info_status_name(validation));
         serial_write("\n");
         boot_failure("boot handoff validation rejected firmware state");
     }
@@ -997,20 +932,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    record_boot_milestone(
-        DAK_BOOT_EVENT_STAGE1_READY,
-        "Stage 1 boot handoff ready");
-    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only ring3=launch\n");
-    serial_write("DABI64_BOOTSTRAP image=embedded-elf64 state=loading\n");
-    const dak_user_process_status process_status = dak_user_process_run_smoke(
-        dak_dabi64_smoke_start,
-        (size_t)(dak_dabi64_smoke_end - dak_dabi64_smoke_start),
-        &kernel_page_tables,
-        &early_frame_allocator,
-        hhdm_request.response->offset
-    );
-    serial_write("DAK_USER_PROCESS_RETURN status=");
-    serial_hex((uint64_t)(int64_t)process_status);
-    serial_write("\n");
-    boot_failure("DABI64 Ring 3 bootstrap process failed or returned unexpectedly");
+    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
+    halt_forever();
 }

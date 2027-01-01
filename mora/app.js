@@ -15,34 +15,16 @@ import {
 } from "./core.js";
 
 const DAK_ACCENT = "#FFD700";
-const CURSOR_THEMES = Object.freeze([
-  ["mono-signal","Моно-сигнал"],["citrus-pulse","Цитрус-пульс"],["carbon-glass","Карбоновое стекло"],
-  ["neon-circuit","Неон-схема"],["vapor-wave","Вейв"],["frostline","Ледяная линия"],
-  ["solar-edge","Солнечный край"],["chrome-dot","Хромовая точка"],["pixel-pilot","Пиксельный пилот"],
-  ["soft-outline","Мягкий контур"],["orbit","Орбита"],["kinetic-dash","Кинетический штрих"],
-  ["paper-ink","Бумага и тушь"],["cyber-lime","Кибер-лайм"],["scarlet-vector","Алый вектор"],
-  ["deep-violet","Глубокий фиолет"],["aqua-motion","Аква-движение"],["amber-core","Янтарное ядро"],
-  ["minimal-ghost","Минимал-призрак"],["aurora-grid","Полярная сетка"]
-]);
-const CURSOR_THEME_COLORS = Object.freeze({
-  "mono-signal":"#FFD400","citrus-pulse":"#C8F500","carbon-glass":"#F4F7FA","neon-circuit":"#00E5FF",
-  "vapor-wave":"#FF72C6","frostline":"#9DEBFF","solar-edge":"#FFB000","chrome-dot":"#BFC7D1",
-  "pixel-pilot":"#F7E733","soft-outline":"#F2F2F2","orbit":"#8B9CFF","kinetic-dash":"#FF4D6D",
-  "paper-ink":"#E9DCC3","cyber-lime":"#B6FF3B","scarlet-vector":"#FF445E","deep-violet":"#B58CFF",
-  "aqua-motion":"#41E6CF","amber-core":"#FFBF47","minimal-ghost":"#D8DDE4","aurora-grid":"#73F0C7"
-});
 
 const appDefinitions = {
-  "dak-system": { name: "DAK System", subtitle: "Единый центр управления ОС", color: DAK_ACCENT, glyph: "D" },
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
   kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
-  "media-studio": { name: "DAK Media Studio", subtitle: "Видео · музыка · фото", color: DAK_ACCENT, glyph: "◈" },
   kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
   gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
   unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
-  sestem: { name: "System Atlas", subtitle: "Компоненты, связи и зрелость", color: DAK_ACCENT, glyph: "◉" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
@@ -55,12 +37,11 @@ const appDefinitions = {
   "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
   gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  "dak-system": { name: "DAK System", subtitle: "22 системных раздела · единый центр", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -69,14 +50,7 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "sam-workbench": { name: "SAM", subtitle: "Управление доставкой и GitHub", color: DAK_ACCENT, glyph: "S" },
-  "dind-workbench": { name: "DIND", subtitle: "AI production work orders", color: DAK_ACCENT, glyph: "D" },
-  "potreby-workbench": { name: "Potreby", subtitle: "Игровой проект", color: DAK_ACCENT, glyph: "P" },
-  "kaskad-workbench": { name: "Kaskad", subtitle: "Математика и исследования", color: DAK_ACCENT, glyph: "K" },
-  "kungen-workbench": { name: "Kungen", subtitle: "Учебный архив", color: DAK_ACCENT, glyph: "K" },
-  "noi-workbench": { name: "Noi", subtitle: "Видео и медиа", color: DAK_ACCENT, glyph: "N" },
-  "builder-upt-workbench": { name: "Builder-UPT", subtitle: "Сборка и упаковка", color: DAK_ACCENT, glyph: "B" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
 };
 
 const SUITE_APP_ALIASES = Object.freeze({
@@ -117,8 +91,6 @@ let toastTimeout = null;
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
 let dakSystemRegistry = null;
-
-import { normalizeLocaleTag, resolveLocaleMessages, resolveLocaleDirection } from "./i18n/locale-runtime.v1.js";
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 const LOCALE_TEXT = {
@@ -713,6 +685,14 @@ function localCollectionPanel(appId, kicker, title, description, placeholder, la
 
 function extensionPanelMarkup(appId) {
   switch (appId) {
+    case "sestem":
+      return '<p class="window-kicker">SESTEM · ОБЗОР СИСТЕМЫ</p><h2 class="window-heading">Состояние DAK</h2>' +
+        '<div class="extension-status-grid"><div class="extension-status-card"><strong>DAK Desktop</strong><span>Браузерная оболочка · активна</span></div>' +
+        '<div class="extension-status-card"><strong>Контракты ядра</strong><span>Reaper reference runtime · проверяемая политика</span></div>' +
+        '<div class="extension-status-card"><strong>DAKBridge</strong><span>Инспекция и планы запуска · без выполнения</span></div>' +
+        '<div class="extension-status-card"><strong>Native boot</strong><span>Нативный загрузочный образ ещё не готов</span></div></div>' +
+        '<div class="approval-actions"><button class="action-button" data-app="workspace">Открыть Control</button><button class="subtle-button" data-app="security">Открыть Sentinel</button></div>' +
+        '<p class="window-copy">Панель показывает подтверждённую зрелость компонентов. Она не читает аппаратные датчики и не выдаёт статус оболочки за состояние ядра.</p>';
     case "setupup": {
       let complete = false;
       try { complete = Boolean(localStorage.getItem("DAK.mora.setupup.v1")); } catch {}

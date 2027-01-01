@@ -103,13 +103,11 @@
     {
       "id": "compatibility",
       "current_paths": [
-        "duckos/mora/",
-        "duckos/ui/",
-        "tools/compat/duckos/",
-        "tools/compat/dak/",
-        "tools/",
-        "dak/component_fabric/",
-        "src/component_fabric.c"
+        "DAK/*.py",
+        "DAK/compat/",
+        "DAK/desktop/",
+        "DAK/terminal/",
+        "tools/"
       ],
       "owner": "dak",
       "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",

@@ -96,13 +96,67 @@ test("the Mora desktop remains self-contained, responsive and DAK branded", () =
   assert.ok(!/<link[^>]+href=["']https?:/i.test(html));
   assert.ok(css.includes("@media (max-width:760px)"));
   assert.ok(css.includes("prefers-reduced-motion"));
-  assert.ok(css.includes(".settings-layout"));
-  assert.ok(css.includes("#FFD700"));
-  assert.ok(html.includes('name="theme-color"'));
+  assert.ok(css.includes(".reduce-motion"));
+});
+
+
+const theme = JSON.parse(await readFile(new URL("../mora/theme.json", import.meta.url), "utf8"));
+const manifest = JSON.parse(await readFile(new URL("../mora/manifest.webmanifest", import.meta.url), "utf8"));
+const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
+
+function relativeLuminance(hex) {
+  const channels = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255);
+  const linear = channels.map((value) =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  );
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test("DAK uses one accessible black, white and yellow DAK palette", () => {
+  assert.equal(theme.schema, "mora.theme.v1");
+  assert.equal(theme.defaultPalette, "DAK");
+  assert.deepEqual(Object.keys(theme.palettes), ["DAK"]);
+  const palette = theme.palettes.DAK;
+  assert.equal(palette.page, "#050505");
+  assert.equal(palette.surface, "#101010");
+  assert.equal(palette.text, "#FFFFFF");
+  assert.equal(palette.brand, "#FFD700");
+  assert.equal(palette.danger, "#E35D5B");
+  assert.ok(contrastRatio(palette.text, palette.page) >= 7);
+  assert.ok(contrastRatio(palette.onBrand, palette.brand) >= 4.5);
+  assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
+  assert.equal(manifest.name, "DAK Desktop — Ivan-VHS");
+  assert.equal(manifest.theme_color, "#FFD700");
+  assert.equal(manifest.background_color, "#050505");
+  assert.ok(html.includes('name="theme-color" content="#FFD700"'));
+  assert.ok(html.includes('id="mora-folds"'));
+  assert.ok(html.includes('id="mora-fold-pattern"'));
   assert.ok(html.includes('Единая палитра DAK'));
-  assert.equal(policy.product, "DAK");
-  assert.equal(policy.desktop, "Mora");
-  assert.equal(manifest.name, "Mora — DAK Desktop");
-  assert.equal(manifest.theme_color, "#FFD400");
-  assert.ok(js.includes('document.documentElement.dataset.theme = "dak"'));
+  assert.ok(html.includes('data-app="mora-commons"'));
+  assert.ok(css.includes(':root[data-theme="DAK"]'));
+  assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
+  assert.ok(css.includes("#FFD700"));
+  assert.ok(css.includes(".commons-grid"));
+  const allowedColors = new Set([
+    "#050505", "#101010", "#171717", "#343434", "#2B2200",
+    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD700", "#FFE6A3"
+  ].map((color) => color.toLowerCase()));
+  const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
+  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only DAK palette colors");
+  const inlineColors = [...html.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
+  assert.ok(inlineColors.every((color) => allowedColors.has(color)), "HTML and SVG use only DAK palette colors");
+  assert.ok(js.includes('document.documentElement.dataset.theme = "DAK"'));
+  assert.ok(!js.includes("nextTheme"));
+  assert.ok(!js.includes("data-setup-theme"));
+  assert.ok(!html.includes('data-action="toggle-theme"'));
+  assert.ok(serviceWorker.includes("mora-shell-v9-ecosystem"));
+  assert.ok(serviceWorker.includes("./local-store.js"));
+  assert.ok(serviceWorker.includes("./commons-catalog.js"));
+  assert.ok(serviceWorker.includes("./core.js"));
+  assert.ok(serviceWorker.includes("self.location.origin"));
 });

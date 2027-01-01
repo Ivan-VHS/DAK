@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dakos.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
+from DAK.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
 
 
 class ReaperWorkbenchTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("DAK.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], response)
@@ -81,7 +81,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("DAK.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.typecheck(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(run.call_args.args[0][2:4], ["reaper", "typecheck"])
@@ -92,7 +92,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"syntaxes": [{"name": "brainfuck"}]}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("DAK.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.syntax_registry()
         self.assertEqual(result["result"]["syntaxes"][0]["name"], "brainfuck")
         self.assertEqual(run.call_args.args[0][2:], ["reaper", "syntax", "--list", "--json"])
@@ -105,7 +105,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"valid": True, "execution_performed": False}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("DAK.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check_syntax(source, syntax="python")
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
@@ -122,7 +122,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"block_count": 1, "steps": 2}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("DAK.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.run_syntax(source, polyglot=True, max_steps=500)
         self.assertEqual(result["result"]["block_count"], 1)
         self.assertIn("--polyglot", run.call_args.args[0])
@@ -161,7 +161,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_studio_launch_uses_a_separate_process(self):
         fake_process = object()
-        with patch("dakos.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
+        with patch("DAK.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
             result = self.workbench.open_studio()
         self.assertIs(result, fake_process)
         self.assertEqual(launch.call_args.args[0], ["python-test", "-m", "reaper.desktop"])
@@ -198,7 +198,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_timeout_is_reported_as_an_integration_error(self):
         with patch(
-            "dakos.desktop.reaper.subprocess.run",
+            "DAK.desktop.reaper.subprocess.run",
             side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=1),
         ):
             with self.assertRaisesRegex(ReaperIntegrationError, "time limit"):

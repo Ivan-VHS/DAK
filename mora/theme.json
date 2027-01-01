@@ -4,45 +4,24 @@
   "version": 7,
   "palettes": {
     "DAK": {
-      "page": "#080A0C",
-      "surface": "#11161A",
-      "elevated": "#1B2226",
-      "text": "#F4F6F3",
-      "secondary": "#D8DFDA",
-      "muted": "#A2ABA4",
-      "border": "#414B4D",
-      "accent": "#FFD84D",
-      "accentHover": "#FFE78A",
-      "onAccent": "#080A0C",
-      "selection": "#3D3518",
-      "focus": "#FFE78A",
-      "success": "#A1B98D",
-      "warning": "#E6C66B",
-      "danger": "#C86D60",
-      "info": "#9CB9CB",
-      "brand": "#FFD84D",
-      "brandHover": "#FFE78A",
-      "onBrand": "#080A0C",
-      "secondaryAccent": "#2A2B21",
-      "onSecondaryAccent": "#F4F6F3"
-    },
-    "light": {
-      "page": "#FCFBF7",
-      "surface": "#FFFFFF",
-      "elevated": "#F2F2F0",
-      "text": "#0A0A0A",
-      "secondary": "#2E2E2E",
-      "muted": "#4A4A4A",
-      "border": "#D4D4D4",
-      "accent": "#8F6500",
-      "accentHover": "#705000",
-      "onAccent": "#FFFFFF",
-      "selection": "#FFF9B0",
-      "focus": "#285B87",
-      "success": "#2F6843",
-      "warning": "#8F6500",
-      "danger": "#8F252F",
-      "info": "#285B87"
+      "page": "#050505",
+      "surface": "#101010",
+      "elevated": "#171717",
+      "text": "#FFFFFF",
+      "secondary": "#E5E5E5",
+      "muted": "#A6A6A6",
+      "brand": "#FFD700",
+      "brandHover": "#FFE6A3",
+      "onBrand": "#080808",
+      "secondaryAccent": "#FFD700",
+      "onSecondaryAccent": "#080808",
+      "border": "#343434",
+      "selection": "#2B2200",
+      "danger": "#E35D5B",
+      "onDanger": "#FFFFFF",
+      "focus": "#FFE6A3",
+      "success": "#4DBA83",
+      "info": "#5B9FE6"
     }
   },
   "shape": {
@@ -77,10 +56,5 @@
     "code": "PT Mono",
     "cyrillicFallback": "DejaVu Sans"
   },
-  "defaultPalette": "DAK",
-  "appearance": {
-    "id": "signal-modern",
-    "name": "Signal Modern",
-    "description": "Unified DAK graphite workspace with a warm signal-yellow accent, studio depth and restrained engineering detail."
-  }
+  "defaultPalette": "DAK"
 }

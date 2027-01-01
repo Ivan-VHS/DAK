@@ -48,7 +48,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dak-ci-${{ github.workflow }}-${{ github.ref }}
+  group: DAK-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -92,78 +92,14 @@ jobs:
           submodules: recursive
       - name: Install native build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
-      - name: Configure native targets
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
-      - name: Build native targets
-        run: cmake --build build --parallel 2
-      - name: Run native contract tests
-        run: ctest --test-dir build --output-on-failure
-
-  delivery-center:
-    name: DAK cross-device delivery policy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Test safe release discovery and SHA-256 downloads
-        run: |
-          python -m py_compile dak/delivery.py dak/delivery_cli.py
-          python -m unittest discover -s tests -p "test_delivery.py" -v
-          python -m dak.delivery_cli --help
-          python - <<'PY'
-          from pathlib import Path
-          assert Path("dak/download-catalog.v1.json").read_bytes() == Path("distribution/download-catalog.v1.json").read_bytes()
-          PY
-      - name: Build and test C11 target policy
-        run: |
-          cmake -S native/delivery -B build/dak-delivery -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/dak-delivery --parallel
-          ctest --test-dir build/dak-delivery --output-on-failure
-      - name: Validate browser download centre script
-        run: node --check mobile-dak/downloads.js
-
-  moontreach-mora-center:
-    name: Mora MoonTreach System Intelligence
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Check MoonTreach module syntax
-        run: node --check desktop/moontreach-center.mjs
-      - name: Check Mora application module syntax
-        run: node --check desktop/app.js
-      - name: Test native-host snapshot contract
-        run: node --test tests/moontreach-center.test.mjs
-      - name: Validate host API schema JSON
-        run: python -m json.tool schemas/moontreach-control-center.v1.schema.json > /dev/null
-      - name: Validate System Fabric catalog schema and instance
-        run: |
-          python -m json.tool schemas/dak-system-fabric-catalog.v1.schema.json > /dev/null
-          python -m json.tool desktop/federation-catalog.v1.json > /dev/null
-      - name: Verify Mora entry points
-        run: |
-          grep -F 'import "./moontreach-center.mjs";' desktop/preview-entry.js
-          grep -F 'data-app="System Intelligence Center"' desktop/index.html
-          grep -F 'mount.id = "moontreachMount"' desktop/app.js
-          grep -F 'id="moraSystemPulse"' desktop/index.html
-          grep -F 'mountSystemPulse(pulseMount)' desktop/app.js
-          grep -F 'system-pulse.css' desktop/index.html
-          test -f desktop/system-pulse.css
+          set -euo pipefail
+          if [[ -f CMakeLists.txt ]]; then
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+            cmake --build build --parallel
+            ctest --test-dir build --output-on-failure
+          elif find src include -type f -name '*.c' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cc' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cpp' -print -quit 2>/dev/null | grep -q .; then
+            echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
+            exit 1
+          else
+            echo "::notice::No native C/C++ source tree or build target exists in this DAK repository revision; native compilation is not applicable yet."
+          fi

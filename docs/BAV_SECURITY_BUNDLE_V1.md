@@ -2,7 +2,7 @@
 
 **Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
-**Status:** .bav declarative bundle contract specified; Java 21 user-space Quick and Advanced scanners implemented; detached Ed25519 SHA-256 feed verification implemented; quiet-defense Java decision mirror and Reaper reference contract implemented; .bav bundle activation verifier and privileged OS enforcement remain unimplemented  
+**Status:** Specified; scanner and enforcement are planned  
 **Scope:** Beelzebub AV (BAV) for DAK  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
@@ -10,9 +10,9 @@
 
 ## 1. Purpose and maturity boundary
 
-BAV is the local-first security product for malware inspection, policy decisions, quarantine, recovery and controlled detection-content updates in DAK. The unified Java 21 application includes a limited Quick Scanner and a separate advanced multi-engine scanner with Ed25519-signed SHA-256 feed verification, anti-rollback state, ClamAV INSTREAM and optional YARA-X. Privileged OS enforcement remains unimplemented.
+BAV is the planned local-first security suite for malware inspection, policy decisions, quarantine, recovery and signed detection-content updates in DAK.
 
-This document specifies the .bav package contract and service boundaries. It does not claim a kernel on-access filter, kernel execution blocker, signed bundle verifier, publisher trust store, signature updater or system-wide enforcement broker.
+This document specifies the package contract and service boundaries. It does not claim that DAK currently contains a malware scanner, on-access filesystem filter, kernel execution blocker, quarantine engine, signature updater or cryptographic trust-store implementation.
 
 | Capability | Maturity | Boundary |
 |---|---|---|
@@ -66,7 +66,7 @@ Primary threats include:
 7. A compromised update source or publisher key attempting to distribute malicious or obsolete rules.
 8. An unavailable scanner being misrepresented as a successful clean scan.
 
-The `.bav` declarative bundle trust chain MUST begin with a locally provisioned DAK trust root or a key explicitly approved by the device owner. Separately, the advanced scanner verifies a detached Ed25519 signature over its SHA-256 database and maintains a local monotonic version ledger. It validates the operator-provisioned key/feed, expiry and minimum version, but does not implement `.bav` bundle activation or automatic revocation. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
+The trust chain MUST begin with a locally provisioned DAK trust root or a key explicitly approved by the device owner. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
 
 ### 3.1 Explicit non-goals
 
@@ -95,7 +95,7 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `DAK.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
-DAK includes a bounded Java 21 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
+The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the DAK integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
 
 DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
 

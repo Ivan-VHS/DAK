@@ -12,10 +12,10 @@ DAK treats Reaper as its canonical systems-language and policy implementation wh
 The integration is intentionally a process boundary:
 
 ```text
-DAK Desktop native window / dak CLI
+DAK Desktop native window / DAK CLI
                  |
                  v
-       dak.desktop.reaper
+       DAK.desktop.reaper
        ReaperWorkbench
                  |
        explicit argument vector
@@ -39,7 +39,7 @@ python -m pip install -e .
 dak reaper status
 ```
 
-The DAK package installs the `dak` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
+The DAK package installs the `DAK` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
 
 When the source checkout is outside the standard `projects/reaper` location, set `DAK_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
 
@@ -48,7 +48,7 @@ When the source checkout is outside the standard `projects/reaper` location, set
 Open the native DAK Desktop window:
 
 ```sh
-dak desktop gui
+DAK desktop gui
 ```
 
 The **Reaper** tab offers:
@@ -64,10 +64,10 @@ The panel's source-check operations run on a worker thread, so a large local sou
 ## Command shell
 
 ```sh
-dak reaper status
-dak reaper studio
-dak reaper check ./examples/program.rpr
-dak reaper typecheck ./examples/program.rpr
+DAK reaper status
+DAK reaper studio
+DAK reaper check ./examples/program.rpr
+DAK reaper typecheck ./examples/program.rpr
 ```
 
 - `check` invokes the static parser/type-check path; it does not execute the selected program.
@@ -90,8 +90,8 @@ The DAK native CMake test adds a small C fixture runner linked to `dak_boot_cont
 Run the complete native contract check after initializing the Reaper submodule:
 
 ```sh
-dak reaper --root /path/to/Reaper status
-dak reaper --root /path/to/Reaper check ./program.rpr
+DAK reaper --root /path/to/Reaper status
+DAK reaper --root /path/to/Reaper check ./program.rpr
 ```
 
 Or run the bridge directly after building the conformance harness:
@@ -111,7 +111,7 @@ python tools/check_reaper_boot_contract.py \
 - Check commands have a 30-second timeout and captured output is limited to one million characters per stream.
 - Opening Reaper Studio starts a separate user-space process. Studio's own Run/Debug actions remain explicit user actions.
 - DAK does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
-- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native DAK Desktop panel or the `dak reaper` command.
+- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native DAK Desktop panel or the `DAK reaper` command.
 
 This is a native user-space integration surface, not a claim that the DAK kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 

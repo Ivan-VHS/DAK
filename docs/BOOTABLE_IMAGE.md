@@ -47,12 +47,12 @@ On Linux x86_64 install GCC, binutils, Clang, lld-link, dosfstools, mtools, curl
 
 The script downloads the pinned Limine binary release, checks its SHA-256 before use, compiles the freestanding DAK kernel, IDT gate builder, exception entry stubs and allocator, validates the ELF class/architecture/request section, creates a hybrid BIOS/UEFI ISO and writes a SHA-256 sidecar.
 
-    boot/build-iso.sh --work-dir build/dak-boot --output build/DAK-Stage1-x86_64.iso
+    boot/build-iso.sh --work-dir build/DAK-boot --output build/DAK-Stage1-x86_64.iso
 
 CMake preset integration (CMake 3.21+ on Linux x86-64):
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-    cmake --build build --target dak-boot-iso
+    cmake --build build --target DAK-boot-iso
     ctest --test-dir build --output-on-failure
 
 ## Verify in QEMU
@@ -83,7 +83,7 @@ Upstream references: https://github.com/Limine-Bootloader/limine-protocol/blob/t
 
 ## Verified Stage 1 build
 
-GitHub Actions run [45527148367](https://github.com/Ivan-VHS/Dak/actions/runs/45527148367) passed the host contracts, freestanding ELF/ISO build and QEMU BIOS plus OVMF UEFI tests. Both serial logs contain exactly one `DAK_BOOT_OK stage=1` marker. The ISO is 4,376,576 bytes; SHA-256: `7b5bb3c29c0eeeb13b6e0a4514c15fe7df941969353287dac8d225f741f054f7`.
+GitHub Actions run [45527148367](https://github.com/Ivan-VHS/DAK/actions/runs/45527148367) passed the host contracts, freestanding ELF/ISO build and QEMU BIOS plus OVMF UEFI tests. Both serial logs contain exactly one `DAK_BOOT_OK stage=1` marker. The ISO is 4,376,576 bytes; SHA-256: `7b5bb3c29c0eeeb13b6e0a4514c15fe7df941969353287dac8d225f741f054f7`.
 
 Observed emulator memory:
 - BIOS: 18 map regions, 65,061 allocatable 4 KiB pages, one page allocated and cleared at physical address `0x00100000`.

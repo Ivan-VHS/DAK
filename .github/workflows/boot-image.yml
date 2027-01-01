@@ -41,7 +41,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dak-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
+  group: DAK-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -67,10 +67,9 @@ jobs:
 
       - name: Build pinned BIOS/UEFI ISO
         run: |
-          cmake --build build/host --target duck-os-image --parallel 2
-          test -s build/host/DAK-Stage1-x86_64.iso
-          cp build/host/DAK-Stage1-x86_64.iso build/DAK-Stage1-x86_64.iso
-          cp build/host/DAK-Stage1-x86_64.iso.sha256 build/DAK-Stage1-x86_64.iso.sha256
+          bash boot/build-iso.sh \
+            --work-dir build/DAK-boot \
+            --output build/DAK-Stage1-x86_64.iso
 
       - name: Locate OVMF firmware
         run: |

@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Materialize all eleven pinned Ivan-VHS source repositories as ordinary files in DAK.
-
-Every source is exported from its exact upstream commit into source-portfolio/.
-No gitlinks remain, no upstream .git directory is copied, and no source is
-built or executed. SHA-1 and SHA-256 upstream repositories are both supported.
-"""
+"""Validate and initialize DAK's pinned Ivan-VHS project submodules."""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +14,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-SCHEMA = "dak.repository-federation.v2"
+SCHEMA = "DAK.repository-federation.v1"
 EXPECTED_PROJECTS = {
     "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "ecosystem/Pytyliki"),
     "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "ecosystem/Reaper"),
@@ -104,7 +99,7 @@ def validate_manifest(data: Any) -> list[str]:
     required = {
         "schema": SCHEMA, "version": 1, "owner": "Ivan-VHS",
         "integration_host": "DAK", "checkout_strategy": "git-submodules",
-        "projects_root": "ecosystem",
+        "projects_root": "projects",
     }
     errors = [
         f"{key}: expected {value!r}, got {data.get(key)!r}"
@@ -358,11 +353,9 @@ def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
 def validate_gitlinks(root: Path, projects: Sequence[Mapping[str, Any]]) -> list[str]:
     if _git(root, "rev-parse", "--show-toplevel", check=False).returncode:
         return ["DAK source directory is not a Git working tree"]
-
-    errors: list[str] = []
-    expected = {item["path"]: item for item in projects}
-    for path, project in expected.items():
-        result = _git(root, "ls-tree", "HEAD", path, check=False)
+    errors = []
+    for project in projects:
+        result = _git(root, "ls-tree", "HEAD", project["path"], check=False)
         if result.returncode:
             errors.append(f"cannot inspect pinned Git entry for {path}")
             continue
@@ -464,7 +457,7 @@ def _submodule_states(root: Path, projects: Sequence[Mapping[str, Any]]) -> list
                 f"{repository}: exported {key}={counts[key]}, inventory expects {expected[key]}"
             )
     return {
-        "schema": "DAK.repository-federation-status.v2",
+        "schema": "DAK.repository-federation-status.v1",
         "root": str(root),
         "layers": [
             {"id": "upstream", "path": "ecosystem", "authority": "pinned external source checkouts"},
@@ -605,8 +598,9 @@ def run_action(root: Path, action: str) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("validate", "status", "sync"))
-    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="DAK checkout root")
+    parser.add_argument("--jobs", type=int, default=4, help="parallel submodule jobs for sync (1..16)")
+    parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     args = parser.parse_args(argv)
 
     try:
@@ -628,32 +622,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1 if args.action == "status" and incomplete else 0
     except (FederationError, OSError, ValueError) as error:
         if args.json:
-            print(json.dumps({
-                "schema": "DAK.repository-federation-error.v2",
-                "error": str(error),
-            }, ensure_ascii=False, indent=2), file=sys.stderr)
+            print(json.dumps({"schema": "DAK.repository-federation-error.v1", "error": str(error)},
+                             ensure_ascii=False, indent=2), file=sys.stderr)
         else:
-            print(f"DAK source portfolio: {args.action}")
-            if args.action == "validate":
-                print(f"Registry valid: {len(registry['repositories'])} repositories.")
-            else:
-                for item in result["repositories"]:
-                    counts = item.get("actual_inventory") or {}
-                    print(
-                        f"{item['state']:28} {item['id']:12} "
-                        f"{counts.get('tracked_files', 0):>6} files"
-                    )
-                print(f"Ready: {result['ready']}/{result['total']}")
-        return 1 if args.action == "status" and result["ready"] != result["total"] else 0
-    except (PortfolioError, OSError, ValueError, subprocess.SubprocessError) as error:
-        if args.json:
-            print(json.dumps({
-                "schema": "dak.source-portfolio-error.v5",
-                "validated": False,
-                "error": str(error),
-            }, ensure_ascii=False, indent=2), file=sys.stderr)
-        else:
-            print(f"DAK source portfolio: {error}", file=sys.stderr)
+            print(f"DAK repository federation: {error}", file=sys.stderr)
         return 2
 
 

@@ -4,14 +4,9 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
-# Keep optional menu customization safe under set -u.
-if ! declare -p LOADER_MENU_ARGS >/dev/null 2>&1; then
-    declare -a LOADER_MENU_ARGS=()
-fi
-
-WORK_DIR="/tmp/dak-boot-build"
+WORK_DIR="/tmp/DAK-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/DAK-boot-build"; fi
 OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
 VOLUME_ID="DAK_STAGE1"
@@ -101,25 +96,13 @@ LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 LIMINE_EFI="$(find_one BOOTX64.EFI)"
 
-KERNEL_C_FLAGS=(
-    -std=c11 -O2 -Wall -Wextra -Werror
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
-    -mgeneral-regs-only
-    -I "$ROOT/include"
-    -I "$ROOT/native/reaper/include"
-    -I "$ROOT/foundation"
-    -I "$ROOT/kernel/core"
-    -I "$ROOT/kernel/process"
-    -I "$ROOT/kernel/arch/x86_64"
-    -I "$ROOT/kernel/graphics"
-    -I "$ROOT/kernel/net"
-    -I "$ROOT/kernel/process"
-    -I "$ROOT/dakboot/include"
-    -I "$ROOT/native/reaper/include"
-    -I "$ROOT/third_party/limine-protocol"
-)
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
+    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/DAK-entry.o"
 
 compile_kernel_c() {
     local source="$1"
@@ -211,13 +194,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/dak-entry.o" \
-    "$WORK_DIR/objects/freestanding-string.o" \
-    "$WORK_DIR/objects/process-elf64.o" \
-    "$WORK_DIR/objects/process-dabi64-frame.o" \
-    "$WORK_DIR/objects/user-process.o" \
-    "$WORK_DIR/objects/product-identity.o" \
-    "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/DAK-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/system-layer.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
@@ -255,21 +232,17 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/user-entry.o" \
     "$WORK_DIR/objects/dabi64-smoke-embedded.o" \
     "$WORK_DIR/objects/exceptions.o" \
-    "$WORK_DIR/objects/segments.o" \
-    "$WORK_DIR/objects/dabi64-syscall.o" \
-    "$WORK_DIR/objects/user-entry.o" \
-    "$WORK_DIR/objects/dabi64-smoke-image.o" \
-    -o "$WORK_DIR/dak.elf"
+    -o "$WORK_DIR/DAK.elf"
 
-readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/DAK.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/DAK.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
+cp "$WORK_DIR/DAK.elf" "$iso_root/boot/DAK.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -292,8 +265,8 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/dak"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
+    mkdir -p "$iso_root/DAK"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/DAK/"
 fi
 
 rm -f "$OUTPUT"
@@ -308,5 +281,5 @@ xorriso -as mkisofs \
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
 echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/dak.elf"
+echo "Kernel ELF: $WORK_DIR/DAK.elf"
 cat "$OUTPUT.sha256"

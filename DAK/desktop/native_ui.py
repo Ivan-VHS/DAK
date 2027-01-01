@@ -1,4 +1,4 @@
-"""Tk-based native user-space maintenance window for Duck Desktop."""
+"""Tk-based native user-space maintenance window for DAK Desktop."""
 from __future__ import annotations
 
 import os
@@ -31,9 +31,9 @@ class DesktopWindow:
         self._reaper_queue: queue.Queue[tuple[str, dict[str, Any] | None, str | None]] = queue.Queue()
         self._reaper_busy = False
         self._reaper_studio_process: subprocess.Popen[str] | None = None
-        root.title("Duck Desktop — обслуживание рабочего пространства")
-        root.geometry("1120x760")
-        root.minsize(860, 600)
+        root.title("DAK Desktop — обслуживание рабочего пространства")
+        root.geometry("1040x700")
+        root.minsize(820, 560)
         root.configure(bg=COLORS["background"])
         self._style()
         self._build()
@@ -93,7 +93,7 @@ class DesktopWindow:
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))
         header.pack(fill="x")
-        ttk.Label(header, text="DUCK DESKTOP", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(header, text="DAK DESKTOP", style="Title.TLabel").pack(anchor="w")
         ttk.Label(header, text="Нативное обслуживание рабочего пространства · только пользовательские данные", style="Muted.TLabel").pack(anchor="w", pady=(4, 0))
 
         tabs = ttk.Notebook(self.root)

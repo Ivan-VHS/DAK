@@ -119,9 +119,8 @@ void loadThemeTokens()
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
     if (error.error != QJsonParseError::NoError || !document.isObject()) return;
 
-    const QJsonObject root = document.object();
-    const QJsonObject palette = root.value("palettes").toObject().value("DAK").toObject();
-    if (palette.isEmpty()) return;
+    const QJsonObject palette = document.object()
+        .value("palettes").toObject().value("DAK").toObject();
 
     auto readColor = [&palette](const char* key, QColor& target) {
         const QColor candidate(palette.value(QLatin1String(key)).toString());
@@ -1248,10 +1247,11 @@ private:
         auto* summaryLayout = new QVBoxLayout(summary);
         summaryLayout->setContentsMargins(18, 16, 18, 16);
         summaryLayout->setSpacing(9);
-        summaryLayout->addWidget(localizedLabel("app.workbench.kicker", "ECOSYSTEM WORKBENCH", "eyebrow"));
-        summaryLayout->addWidget(localizedLabel(descriptionKey, description));
-        summaryLayout->addWidget(localizedLabel("app.workbench.boundary",
-            "Launches a separate host OS application from the trusted Duck directory. It is not a kernel process and grants no extra privileges.",
+        summaryLayout->addWidget(label("РАБОЧАЯ СТАНЦИЯ ЭКОСИСТЕМЫ", "eyebrow"));
+        summaryLayout->addWidget(label(description));
+        summaryLayout->addWidget(label(
+            "Запускается отдельное приложение хостовой ОС из доверенного каталога DAK. "
+            "Это не запуск процесса внутри ядра DAK и не выдача системных разрешений.",
             "muted"));
         layout->addWidget(summary);
 
@@ -1294,8 +1294,10 @@ private:
             }
             const auto answer = QMessageBox::question(
                 this,
-                nativeText("app.workbench.confirmTitle", "Launch application"),
-                nativeText("app.workbench.confirmBody", "Open this application as a separate host OS process from the trusted Duck directory? It will not run as a kernel process or receive extra privileges."),
+                "Запуск " + plan.displayName,
+                "Открыть " + plan.displayName + " отдельным процессом хостовой ОС?\n\n"
+                "Программа запускается из проверенного каталога DAK. "
+                "Она не становится процессом ядра DAK и не получает дополнительных привилегий.",
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (answer != QMessageBox::Yes) return;

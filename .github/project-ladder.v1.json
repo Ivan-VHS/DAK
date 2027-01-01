@@ -1,8 +1,9 @@
 {
   "schema": "ivan-vhs.project-ladder.v1",
   "version": 1,
-  "project": "Duck",
+  "project": "DAK",
   "repository": "Ivan-VHS/DAK",
+  "current_rung": 3,
   "current_name": "Evolution",
   "assessment": "provisional",
   "assessment_date": "2026-12-19",
