@@ -43,6 +43,7 @@ jobs:
       - name: Add package tools and license-aware install metadata
         run: |
           mkdir -p build/unified-15-language-foundry/tools
+          base64 -d tools/typography/build_multilingual_foundry.py.gz.b64 | gzip -dc > build/unified-15-language-foundry/tools/build_multilingual_foundry.py
           cp tools/typography/install_fonts.py build/unified-15-language-foundry/tools/
           cp tools/typography/requirements.txt build/unified-15-language-foundry/tools/
           cp tools/typography/font-source-packages.txt build/unified-15-language-foundry/tools/
