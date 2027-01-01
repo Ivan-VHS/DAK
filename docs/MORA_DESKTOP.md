@@ -89,9 +89,9 @@ If projects are stored in other directories, configure repositories in the local
 
 ## 6. Visual and theme integration
 
-ecosystem/mora/DESIGN_SYSTEM.md and mora/theme.json define the canonical MORA Light/Dark palettes, semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The seven embedded web modules receive the current theme from the parent shell. The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes.
+ecosystem/mora/DESIGN_SYSTEM.md and mora/theme.json define the canonical semantic palettes, typography, spacing, radii, interaction targets, motion and reduced-motion values. The web shell shares the MORA Light/Dark palettes. The Qt 6 native target `dak_mora_native` additionally exposes six native visual profiles: Noir, Light, Studio, Dev, Gaming and Retro. The profile registry lives in `mora/theme.json`; the native selector updates the desktop, backdrop and open Mora windows, and persists the selected profile through QSettings. See [Mora native visual profiles](MORA_NATIVE_VISUAL_PROFILES.md).
 
-The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes. Already-running external native processes are not remotely repainted. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
+The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes. Already running external native processes are not remotely repainted. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
 
 ## 7. Security boundaries
 

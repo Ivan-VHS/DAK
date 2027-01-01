@@ -52,11 +52,6 @@
 #include <QTextBrowser>
 #include <QWidget>
 #include <QPushButton>
-#include <QMenu>
-#include <QAction>
-#include <QSystemTrayIcon>
-#include "settings_center.h"
-#include "reaper_policy.h"
 
 #include <algorithm>
 #include <cmath>
@@ -133,9 +128,129 @@ QColor kBrandHover("#FFE6A3");
 QColor kBorder("#343434");
 QColor kSelection("#2B2200");
 
+struct DesktopVisualProfile {
+    QString id;
+    QString label;
+    QString description;
+    QColor page, surface, raised, text, secondary, muted, brand, brandHover, border, selection;
+    QString fontFamily;
+    QString backdrop;
+    int windowRadius = 16;
+    int controlRadius = 10;
+    int controlPadding = 9;
+    int fontSize = 10;
+};
+
+QString kActiveVisualProfile = QStringLiteral("noir");
+QList<DesktopVisualProfile> kDesktopVisualProfiles;
+bool kVisualProfileRegistryLoaded = false;
+
+QList<DesktopVisualProfile> builtInDesktopVisualProfiles()
+{
+    return {
+        {QStringLiteral("noir"), QStringLiteral("NOIR · По умолчанию"),
+         QStringLiteral("Графит, белый и сигнальный жёлтый."),
+         QColor("#050505"), QColor("#141414"), QColor("#1F1F1F"), QColor("#FFFFFF"),
+         QColor("#E4E4E4"), QColor("#B8B8B8"), QColor("#FFD600"), QColor("#FFE66E"),
+         QColor("#626262"), QColor("#514400"), QStringLiteral("Segoe UI"), QStringLiteral("noir"),
+         16, 10, 9, 10},
+        {QStringLiteral("light"), QStringLiteral("LIGHT · Светлый"),
+         QStringLiteral("Чистая светлая рабочая среда с жёлтым акцентом."),
+         QColor("#F3F2ED"), QColor("#FFFFFF"), QColor("#E8E6DE"), QColor("#171717"),
+         QColor("#3B3B3B"), QColor("#626262"), QColor("#D6B500"), QColor("#F0D347"),
+         QColor("#8D8A80"), QColor("#FFF1A8"), QStringLiteral("Lato"), QStringLiteral("light"),
+         18, 12, 10, 10},
+        {QStringLiteral("studio"), QStringLiteral("STUDIO · Творчество"),
+         QStringLiteral("Глубокие поверхности для медиа и визуальных задач."),
+         QColor("#080808"), QColor("#151515"), QColor("#242424"), QColor("#FFFFFF"),
+         QColor("#E8E8E8"), QColor("#B0B0B0"), QColor("#FFD600"), QColor("#FFE66E"),
+         QColor("#646464"), QColor("#4A3D00"), QStringLiteral("Lato"), QStringLiteral("wave"),
+         14, 8, 8, 10},
+        {QStringLiteral("dev"), QStringLiteral("DEV · Разработка"),
+         QStringLiteral("Плотная сетка, моноширинная типографика и точные панели."),
+         QColor("#090B0A"), QColor("#111513"), QColor("#202722"), QColor("#F0F4F1"),
+         QColor("#D1DAD3"), QColor("#A0AAA3"), QColor("#E8CB4A"), QColor("#F4DE7B"),
+         QColor("#687369"), QColor("#2E3C1B"), QStringLiteral("DejaVu Sans Mono"), QStringLiteral("grid"),
+         8, 4, 6, 9},
+        {QStringLiteral("gaming"), QStringLiteral("GAMING · Игры"),
+         QStringLiteral("Крупные контролы и выразительные игровые поверхности."),
+         QColor("#070707"), QColor("#111111"), QColor("#201C0A"), QColor("#FFFFFF"),
+         QColor("#EFEFEF"), QColor("#BDBDBD"), QColor("#FFD600"), QColor("#FFEA66"),
+         QColor("#626262"), QColor("#453600"), QStringLiteral("Segoe UI"), QStringLiteral("slash"),
+         19, 14, 11, 10},
+        {QStringLiteral("retro"), QStringLiteral("RETRO · Классика"),
+         QStringLiteral("Монохромная терминальная эстетика и мягкие scanlines."),
+         QColor("#090905"), QColor("#151305"), QColor("#28210B"), QColor("#F5EAB8"),
+         QColor("#E0D293"), QColor("#BBAE76"), QColor("#FFD84D"), QColor("#FFE98A"),
+         QColor("#786A37"), QColor("#43370E"), QStringLiteral("Courier New"), QStringLiteral("scanline"),
+         3, 2, 5, 9}
+    };
+}
+
+const DesktopVisualProfile* findDesktopVisualProfile(const QString& id)
+{
+    const auto it = std::find_if(kDesktopVisualProfiles.cbegin(), kDesktopVisualProfiles.cend(),
+        [&id](const DesktopVisualProfile& profile) { return profile.id == id; });
+    return it == kDesktopVisualProfiles.cend() ? nullptr : &(*it);
+}
+
+void applyVisualProfileTokens(const QString& id)
+{
+    const DesktopVisualProfile* profile = findDesktopVisualProfile(id);
+    if (!profile) return;
+    kActiveVisualProfile = profile->id;
+    kPage = profile->page; kSurface = profile->surface; kRaised = profile->raised;
+    kText = profile->text; kSecondary = profile->secondary; kMuted = profile->muted;
+    kBrand = profile->brand; kBrandHover = profile->brandHover;
+    kBorder = profile->border; kSelection = profile->selection;
+}
+
+QString visualProfileOverrides(const DesktopVisualProfile& profile)
+{
+    QString overrides = QStringLiteral(
+        "\nQWidget { font-family: \"%1\"; font-size: %2pt; }\n"
+        "QFrame#panel { border-radius: %3px; }\n"
+        "QFrame#softPanel { border-radius: %4px; }\n"
+        "QPushButton { border-radius: %5px; padding: %6px %7px; }\n"
+        "QLineEdit, QComboBox { border-radius: %8px; padding: %6px %7px; }\n"
+    ).arg(profile.fontFamily).arg(profile.fontSize).arg(profile.windowRadius)
+     .arg(std::max(3, profile.windowRadius - 2)).arg(profile.controlRadius)
+     .arg(profile.controlPadding).arg(profile.controlPadding + 3).arg(profile.controlRadius);
+
+    if (profile.id == QStringLiteral("light")) {
+        overrides += QStringLiteral(
+            "QLabel[role=\"eyebrow\"] { color: #6D5600; }\n"
+            "QHeaderView::section { color: #6D5600; }\n"
+            "QPushButton:hover { border-color: #6D5600; }\n"
+            "QPushButton:focus, QLineEdit:focus, QComboBox:focus { border: 2px solid #6D5600; }\n"
+            "QFrame#panel, QFrame#softPanel, QLineEdit, QComboBox { border-color: #8D8A80; }\n"
+        );
+    }
+    return overrides;
+}
+
+QString appWindowStyleSheet()
+{
+    return QString::fromUtf8(R"(
+        QMainWindow { background: #050505; color: #FFFFFF; }
+        QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
+        QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
+        QLabel[role="muted"] { color: #A6A6A6; }
+        QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+        QPushButton { color: #FFFFFF; background: #171717; border: 1px solid #343434; border-radius: 10px; padding: 9px 14px; }
+        QPushButton:hover { border-color: #FFD700; background: #2B2200; }
+        QPushButton:focus { border: 2px solid #FFE6A3; }
+        QPlainTextEdit, QTreeWidget { background: #101010; color: #FFFFFF; border: 1px solid #343434; border-radius: 10px; padding: 8px; selection-background-color: #2B2200; }
+        QHeaderView::section { background: #171717; color: #FFD700; border: 0; padding: 7px; }
+    )");
+}
+
+
 void loadThemeTokens()
 {
-    QFile file(resolveMoraAsset(QStringLiteral("theme.json"), QString::fromUtf8(DAK_DESKTOP_THEME_PATH)));
+    kDesktopVisualProfiles = builtInDesktopVisualProfiles();
+    kVisualProfileRegistryLoaded = false;
+    QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
     if (!file.open(QIODevice::ReadOnly)) return;
 
     QJsonParseError error{};
@@ -159,6 +274,49 @@ void loadThemeTokens()
     readColor("brandHover", kBrandHover);
     readColor("border", kBorder);
     readColor("selection", kSelection);
+
+    const QJsonArray profileEntries = document.object().value("visualProfiles").toArray();
+    QList<DesktopVisualProfile> parsedProfiles;
+    for (const QJsonValue& value : profileEntries) {
+        if (!value.isObject()) continue;
+        const QJsonObject object = value.toObject();
+        const QJsonObject colors = object.value("palette").toObject();
+        DesktopVisualProfile profile;
+        profile.id = object.value("id").toString();
+        profile.label = object.value("label").toString();
+        profile.description = object.value("description").toString();
+        profile.page = QColor(colors.value("page").toString());
+        profile.surface = QColor(colors.value("surface").toString());
+        profile.raised = QColor(colors.value("raised").toString());
+        profile.text = QColor(colors.value("text").toString());
+        profile.secondary = QColor(colors.value("secondary").toString());
+        profile.muted = QColor(colors.value("muted").toString());
+        profile.brand = QColor(colors.value("brand").toString());
+        profile.brandHover = QColor(colors.value("brandHover").toString());
+        profile.border = QColor(colors.value("border").toString());
+        profile.selection = QColor(colors.value("selection").toString());
+        profile.fontFamily = object.value("fontFamily").toString(QStringLiteral("Segoe UI"));
+        profile.backdrop = object.value("backdrop").toString(QStringLiteral("noir"));
+        profile.windowRadius = object.value("windowRadius").toInt(16);
+        profile.controlRadius = object.value("controlRadius").toInt(10);
+        profile.controlPadding = object.value("controlPadding").toInt(9);
+        profile.fontSize = object.value("fontSize").toInt(10);
+        const bool validColors = profile.page.isValid() && profile.surface.isValid()
+            && profile.raised.isValid() && profile.text.isValid()
+            && profile.secondary.isValid() && profile.muted.isValid()
+            && profile.brand.isValid() && profile.brandHover.isValid()
+            && profile.border.isValid() && profile.selection.isValid();
+        if (profile.id.isEmpty() || profile.label.isEmpty() || !validColors) continue;
+        if (profile.windowRadius < 0 || profile.windowRadius > 32
+            || profile.controlRadius < 0 || profile.controlRadius > 24
+            || profile.controlPadding < 0 || profile.controlPadding > 24
+            || profile.fontSize < 8 || profile.fontSize > 18) continue;
+        parsedProfiles.push_back(profile);
+    }
+    if (parsedProfiles.size() == 6) {
+        kDesktopVisualProfiles = parsedProfiles;
+        kVisualProfileRegistryLoaded = true;
+    }
 }
 
 QString applyThemeTokens(QString style)
@@ -521,12 +679,57 @@ protected:
         painter.setRenderHint(QPainter::Antialiasing, true);
         painter.fillRect(rect(), kPage);
 
+        const DesktopVisualProfile* activeProfile = findDesktopVisualProfile(kActiveVisualProfile);
+        const QString backdropMode = activeProfile ? activeProfile->backdrop : kActiveVisualProfile;
+        const bool lightProfile = kActiveVisualProfile == QStringLiteral("light");
+        QColor glowCenter = lightProfile ? QColor("#FFFFFF") : kRaised;
+        QColor glowMiddle = lightProfile ? QColor("#E8E6DE") : kSurface;
+        glowCenter.setAlpha(lightProfile ? 170 : 120);
+        glowMiddle.setAlpha(lightProfile ? 100 : 95);
         QRadialGradient glow(QPointF(width() * 0.51, height() * 0.38),
                              std::max(width(), height()) * 0.78);
-        glow.setColorAt(0.0, QColor("#242018"));
-        glow.setColorAt(0.46, QColor("#11100E"));
+        glow.setColorAt(0.0, glowCenter);
+        glow.setColorAt(0.46, glowMiddle);
         glow.setColorAt(1.0, kPage);
         painter.fillRect(rect(), glow);
+
+        if (backdropMode == QStringLiteral("grid")) {
+            QPen gridPen(QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 18), 1);
+            painter.setPen(gridPen);
+            for (int x = 0; x < width(); x += 36) painter.drawLine(x, 0, x, height());
+            for (int y = 0; y < height(); y += 36) painter.drawLine(0, y, width(), y);
+        } else if (backdropMode == QStringLiteral("scanline")) {
+            QPen scanPen(QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 13), 1);
+            painter.setPen(scanPen);
+            for (int y = 2; y < height(); y += 5) painter.drawLine(0, y, width(), y);
+        } else if (backdropMode == QStringLiteral("slash")) {
+            QPainterPath slash;
+            slash.moveTo(width() * 0.72, 0);
+            slash.lineTo(width() * 0.80, 0);
+            slash.lineTo(width() * 0.45, height());
+            slash.lineTo(width() * 0.37, height());
+            slash.closeSubpath();
+            painter.fillPath(slash, QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 20));
+            QPainterPath secondSlash;
+            secondSlash.moveTo(width() * 0.88, 0);
+            secondSlash.lineTo(width() * 0.92, 0);
+            secondSlash.lineTo(width() * 0.64, height());
+            secondSlash.lineTo(width() * 0.60, height());
+            secondSlash.closeSubpath();
+            painter.fillPath(secondSlash, QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 12));
+        } else if (backdropMode == QStringLiteral("wave")) {
+            QPainterPath waveform;
+            for (int x = 0; x < width(); x += 4) {
+                const qreal phase = static_cast<qreal>(x) / std::max(1, width());
+                const qreal y = height() * 0.72
+                    + std::sin(phase * 30.0) * height() * 0.035
+                    + std::sin(phase * 79.0) * height() * 0.012;
+                if (x == 0) waveform.moveTo(x, y);
+                else waveform.lineTo(x, y);
+            }
+            painter.setPen(QPen(QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 24), 1.2));
+            painter.drawPath(waveform);
+        }
 
         const int foldCount = 15;
         for (int i = 0; i < foldCount; ++i) {
@@ -541,10 +744,12 @@ protected:
             painter.setPen(pen);
             painter.drawPath(path);
         }
-        QLinearGradient lower(0, height() * 0.72, 0, height());
-        lower.setColorAt(0.0, QColor(0, 0, 0, 0));
-        lower.setColorAt(1.0, QColor(0, 0, 0, 105));
-        painter.fillRect(rect(), lower);
+        if (!lightProfile) {
+            QLinearGradient lower(0, height() * 0.72, 0, height());
+            lower.setColorAt(0.0, QColor(0, 0, 0, 0));
+            lower.setColorAt(1.0, QColor(0, 0, 0, 105));
+            painter.fillRect(rect(), lower);
+        }
     }
 };
 
@@ -561,8 +766,8 @@ protected:
     {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.fillRect(rect(), QColor("#101010"));
-        painter.setPen(QPen(QColor("#303030"), 1));
+        painter.fillRect(rect(), kSurface);
+        painter.setPen(QPen(kBorder, 1));
         for (int i = 1; i < 4; ++i) {
             const int y = height() * i / 4;
             painter.drawLine(0, y, width(), y);
@@ -597,18 +802,9 @@ public:
         setWindowTitle(app_.name + " — DAK Desktop");
         setMinimumSize(480, 340);
         resize(720, 470);
-        setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QMainWindow { background: #050505; color: #FFFFFF; }
-            QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
-            QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
-            QLabel[role="muted"] { color: #A6A6A6; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QPushButton { color: #FFFFFF; background: #171717; border: 1px solid #343434; border-radius: 10px; padding: 9px 14px; }
-            QPushButton:hover { border-color: #FFD700; background: #2B281A; }
-            QPushButton:focus { border: 2px solid #FFE6A3; }
-            QPlainTextEdit, QTreeWidget { background: #101010; color: #FFFFFF; border: 1px solid #343434; border-radius: 10px; padding: 8px; selection-background-color: #2B2200; }
-            QHeaderView::section { background: #171717; color: #FFD700; border: 0; padding: 7px; }
-        )")));
+        const DesktopVisualProfile* profile = findDesktopVisualProfile(kActiveVisualProfile);
+        const QString profileStyle = profile ? visualProfileOverrides(*profile) : QString{};
+        setStyleSheet(applyThemeTokens(appWindowStyleSheet() + profileStyle));
         buildContent();
     }
 
@@ -884,12 +1080,14 @@ public:
         setWindowIcon(style()->standardIcon(QStyle::SP_ComputerIcon));
         setMinimumSize(1120, 720);
         resize(1440, 900);
+        QSettings settings("Ivan-VHS", "DAK Desktop");
+        activeProfile_ = settings.value("shell/visual-profile", QStringLiteral("noir")).toString();
+        if (!findDesktopVisualProfile(activeProfile_)) activeProfile_ = QStringLiteral("noir");
+        applyVisualProfileTokens(activeProfile_);
         loadCatalogue();
         buildInterface();
-        setupSystemTray();
-        statusBar()->showMessage("Нативное окно Qt · управление окнами выполняет Windows/Linux", 6000);
+        applyVisualProfile(activeProfile_, false);
 
-        QSettings settings("Ivan-VHS", "DAK Desktop");
         const QByteArray geometry = settings.value("shell/geometry").toByteArray();
         if (!geometry.isEmpty()) restoreGeometry(geometry);
 
@@ -915,6 +1113,21 @@ public:
         if (!pageStack_ || !homePage_ || !appsPage_ || !workspacePage_) {
             return fail("A required desktop page was not created.");
         }
+        if (!profileSelector_ || kDesktopVisualProfiles.size() != 6 || !kVisualProfileRegistryLoaded) {
+            return fail("The six native Mora visual profiles were not loaded.");
+        }
+        const QString originalProfile = activeProfile_;
+        for (const DesktopVisualProfile& profile : kDesktopVisualProfiles) {
+            const int index = profileSelector_->findData(profile.id);
+            if (index < 0) return fail("A native Mora visual profile is missing from the selector.");
+            profileSelector_->setCurrentIndex(index);
+            QApplication::processEvents();
+            if (activeProfile_ != profile.id) return fail("A native Mora visual profile could not be applied.");
+        }
+        const int restoreIndex = profileSelector_->findData(originalProfile);
+        if (restoreIndex >= 0) profileSelector_->setCurrentIndex(restoreIndex);
+        QApplication::processEvents();
+
         const QStringList workbenches{
             "reaper-workbench", "pytyliki-workbench",
             "oplague-workbench", "ventusample-workbench"
@@ -970,39 +1183,37 @@ private:
     QLabel* dateLabel_ = nullptr;
     QLabel* timeLabel_ = nullptr;
     QButtonGroup* navigationGroup_ = nullptr;
-    ReaperPolicyBridge policy_;
-    QSystemTrayIcon* trayIcon_ = nullptr;
+    QComboBox* profileSelector_ = nullptr;
+    QString baseStyleSheet_;
+    QString activeProfile_ = QStringLiteral("noir");
 
-    void setupSystemTray()
+    bool applyVisualProfile(const QString& id, bool persist)
     {
-        if (!QSystemTrayIcon::isSystemTrayAvailable()) return;
-
-        trayIcon_ = new QSystemTrayIcon(
-            style()->standardIcon(QStyle::SP_ComputerIcon), this);
-        trayIcon_->setToolTip(QStringLiteral("Mora — Duck desktop"));
-
-        auto* menu = new QMenu(this);
-        QAction* restoreAction = menu->addAction(QStringLiteral("Открыть Mora"));
-        menu->addSeparator();
-        QAction* quitAction = menu->addAction(QStringLiteral("Завершить Mora"));
-        trayIcon_->setContextMenu(menu);
-
-        QObject::connect(restoreAction, &QAction::triggered, this, [this]() {
-            showNormal();
-            raise();
-            activateWindow();
-        });
-        QObject::connect(quitAction, &QAction::triggered, this, &QWidget::close);
-        QObject::connect(trayIcon_, &QSystemTrayIcon::activated, this,
-            [this](QSystemTrayIcon::ActivationReason reason) {
-                if (reason == QSystemTrayIcon::Trigger
-                    || reason == QSystemTrayIcon::DoubleClick) {
-                    showNormal();
-                    raise();
-                    activateWindow();
-                }
-            });
-        trayIcon_->show();
+        const DesktopVisualProfile* profile = findDesktopVisualProfile(id);
+        if (!profile) return false;
+        activeProfile_ = profile->id;
+        applyVisualProfileTokens(activeProfile_);
+        if (!baseStyleSheet_.isEmpty()) {
+            setStyleSheet(applyThemeTokens(baseStyleSheet_ + visualProfileOverrides(*profile)));
+        }
+        for (auto it = windows_.begin(); it != windows_.end(); ++it) {
+            if (it.value().isNull()) continue;
+            it.value()->setStyleSheet(applyThemeTokens(
+                appWindowStyleSheet() + visualProfileOverrides(*profile)));
+        }
+        if (auto* backdrop = findChild<QWidget*>(QStringLiteral("mora-backdrop"))) backdrop->update();
+        if (profileSelector_) {
+            const int index = profileSelector_->findData(activeProfile_);
+            if (index >= 0 && profileSelector_->currentIndex() != index) {
+                profileSelector_->setCurrentIndex(index);
+            }
+        }
+        if (persist) {
+            QSettings settings("Ivan-VHS", "DAK Desktop");
+            settings.setValue("shell/visual-profile", activeProfile_);
+            settings.sync();
+        }
+        return true;
     }
 
     void loadCatalogue()
@@ -1045,27 +1256,28 @@ private:
 
     void buildInterface()
     {
-        setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
+        baseStyleSheet_ = QString::fromUtf8(R"(
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
             QLabel[role="muted"] { color: #A6A6A6; }
             QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
             QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
             QLabel[role="subtitle"] { color: #E5E5E5; }
-            QFrame#panel { background: rgba(21,21,21,238); border: 1px solid #343434; border-radius: 16px; }
-            QFrame#softPanel { background: rgba(36,36,36,218); border: 1px solid #343434; border-radius: 14px; }
+            QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
+            QFrame#softPanel { background: #171717; border: 1px solid #343434; border-radius: 14px; }
             QPushButton { color: #FFFFFF; background: #101010; border: 1px solid #343434; border-radius: 10px; padding: 9px 12px; text-align: left; }
-            QPushButton:hover { border-color: #FFD700; background: #222016; }
+            QPushButton:hover { border-color: #FFD700; background: #2B2200; }
             QPushButton:focus { border: 2px solid #FFE6A3; }
-            QPushButton:checked { color: #050505; background: #FFD700; border-color: #FFD700; }
+            QPushButton:checked { color: #080808; background: #FFD700; border-color: #FFD700; }
             QPushButton:disabled { color: #777777; background: #171717; border-color: #303030; }
-            QPushButton#appTile { background: rgba(21,21,21,235); border-radius: 14px; min-height: 78px; }
-            QPushButton#appTile:hover { background: #242118; border-color: #FFD700; }
+            QPushButton#appTile { background: #101010; border-radius: 14px; min-height: 78px; }
+            QPushButton#appTile:hover { background: #2B2200; border-color: #FFD700; }
             QLineEdit, QComboBox { color: #FFFFFF; background: #101010; border: 1px solid #343434; border-radius: 10px; padding: 9px 12px; min-height: 24px; }
             QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
             QScrollArea { border: 0; background: transparent; }
-        )")));
-
+        )");
+        setStyleSheet(applyThemeTokens(baseStyleSheet_));
         auto* background = new Backdrop;
+        background->setObjectName(QStringLiteral("mora-backdrop"));
         auto* outer = new QVBoxLayout(background);
         outer->setContentsMargins(0, 0, 0, 0);
         outer->setSpacing(0);
@@ -1120,6 +1332,25 @@ private:
         layout->addWidget(label("Рабочее пространство", "muted"));
         layout->addStretch(1);
         layout->addWidget(label("DAK", "muted"));
+
+        profileSelector_ = new QComboBox;
+        profileSelector_->setObjectName("mora-profile-selector");
+        profileSelector_->setAccessibleName("Профиль интерфейса Mora");
+        profileSelector_->setToolTip("Выберите визуальный профиль рабочего стола");
+        for (const DesktopVisualProfile& profile : kDesktopVisualProfiles) {
+            profileSelector_->addItem(profile.label, profile.id);
+            profileSelector_->setItemData(profileSelector_->count() - 1,
+                profile.description, Qt::ToolTipRole);
+        }
+        const int activeIndex = profileSelector_->findData(activeProfile_);
+        if (activeIndex >= 0) profileSelector_->setCurrentIndex(activeIndex);
+        profileSelector_->setMaximumWidth(190);
+        layout->addWidget(profileSelector_);
+        QObject::connect(profileSelector_, &QComboBox::currentIndexChanged, this,
+            [this](int index) {
+                if (!profileSelector_ || index < 0) return;
+                applyVisualProfile(profileSelector_->itemData(index).toString(), true);
+            });
 
         globalSearch_ = new QLineEdit;
         globalSearch_->setObjectName("global-search");
@@ -1544,9 +1775,8 @@ int main(int argc, char* argv[])
     }
     loadThemeTokens();
 
-    const bool selfTest = application.arguments().contains("--self-test");
     DAKDesktopWindow window;
-    if (selfTest) {
+    if (application.arguments().contains(QStringLiteral("--self-test"))) {
         QString failure;
         if (!window.runSelfTest(&failure)) {
             qCritical("DAK native desktop smoke test failed: %s", qPrintable(failure));
@@ -1557,73 +1787,6 @@ int main(int argc, char* argv[])
     }
     loadThemeTokens();
 
-    bool hasSettingsCenter = false;
-    for (const QJsonValue &value : apps) {
-        if (value.toObject().value(QStringLiteral("id")).toString() == QStringLiteral("settings")) {
-            hasSettingsCenter = true;
-            break;
-        }
-    }
-
-    if (application.arguments().contains(QStringLiteral("--self-test"))) {
-        return !apps.isEmpty() && hasSettingsCenter ? 0 : 3;
-    }
-
-    QMainWindow window;
-    window.setWindowTitle(QStringLiteral("Mora · DAK"));
-    window.resize(1080, 720);
-
-    auto *central = new QWidget(&window);
-    auto *layout = new QVBoxLayout(central);
-    auto *title = new QLabel(QStringLiteral("Mora"), central);
-    QFont titleFont = title->font();
-    titleFont.setPointSize(24);
-    titleFont.setBold(true);
-    title->setFont(titleFont);
-
-    auto *search = new QLineEdit(central);
-    search->setPlaceholderText(QStringLiteral("Search applications"));
-    auto *list = new QListWidget(central);
-    for (const QJsonValue &value : apps) {
-        const QJsonObject app = value.toObject();
-        auto *item = new QListWidgetItem(
-            QStringLiteral("%1  ·  %2")
-                .arg(app.value(QStringLiteral("name")).toString(),
-                     app.value(QStringLiteral("category")).toString()),
-            list
-        );
-        item->setData(Qt::UserRole, app.value(QStringLiteral("id")).toString());
-        item->setToolTip(app.value(QStringLiteral("panel")).toString());
-    }
-
-    QObject::connect(search, &QLineEdit::textChanged, list, [list](const QString &query) {
-        for (int index = 0; index < list->count(); ++index) {
-            QListWidgetItem *item = list->item(index);
-            item->setHidden(!item->text().contains(query, Qt::CaseInsensitive));
-        }
-    });
-
-    auto *openButton = new QPushButton(QStringLiteral("Открыть выбранное"), central);
-    const auto openSelected = [&window, list]() {
-        QListWidgetItem *item = list->currentItem();
-        if (item == nullptr) return;
-        if (item->data(Qt::UserRole).toString() == QStringLiteral("settings")) {
-            SettingsCenterDialog dialog(&window);
-            dialog.exec();
-            return;
-        }
-        QMessageBox::information(&window, QStringLiteral("Mora"),
-            QStringLiteral("Для этого приложения ещё не подключена native launch surface."));
-    };
-    QObject::connect(openButton, &QPushButton::clicked, &window, openSelected);
-    QObject::connect(list, &QListWidget::itemActivated, &window,
-        [&openSelected](QListWidgetItem *) { openSelected(); });
-
-    layout->addWidget(title);
-    layout->addWidget(search);
-    layout->addWidget(list, 1);
-    layout->addWidget(openButton);
-    window.setCentralWidget(central);
     window.show();
     return application.exec();
 }
