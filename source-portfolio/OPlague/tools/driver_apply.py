@@ -45,7 +45,7 @@ def _reject_symlink_chain(path: Path) -> None:
     for part in absolute.parts[1:]:
         current = current / part
         if current.is_symlink():
-            raise DriverApplyError(f"symbolic link paths are not accepted: {current}")
+            raise DriverApplyError(f"symbolic links are not accepted: {current}")
 
 
 def _resolve_file(value: str | os.PathLike[str], label: str) -> Path:
@@ -146,6 +146,7 @@ def apply_driver_plan(
     if plan.get("status") != "ready-for-review":
         raise DriverApplyError("only ready-for-review plans can be applied")
     if (plan.get("will_modify_system") is not False
+            or plan.get("execution_supported") is not True
             or plan.get("execution_performed") is not False
             or plan.get("execution_mode") != "explicit-approval-only"):
         raise DriverApplyError("plan is not eligible for explicit-approval execution")
@@ -163,8 +164,6 @@ def apply_driver_plan(
         raise DriverApplyError("the plan must contain passed audit and trusted-signature evidence")
     if match.get("matched") is not True or match.get("match_type") != "hardware-id":
         raise DriverApplyError("only an exact Hardware ID match is eligible for installation")
-    if plan.get("execution_supported") is not True:
-        raise DriverApplyError("plan is not bound to an exact INF SHA-256 and trusted execution evidence")
     if plan.get("blockers") != [] or plan.get("warnings") != []:
         raise DriverApplyError("plans with blockers or review warnings cannot be applied")
 

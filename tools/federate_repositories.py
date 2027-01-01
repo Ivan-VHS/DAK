@@ -105,7 +105,6 @@ def validate_manifest(data: Any) -> list[str]:
         if not isinstance(item, dict):
             errors.append("every repository entry must be an object")
             continue
-
         project_id = item.get("id")
         if not isinstance(project_id, str) or project_id not in EXPECTED:
             errors.append(f"unexpected repository id: {project_id!r}")

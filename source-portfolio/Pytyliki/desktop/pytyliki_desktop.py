@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import ctypes
 
 
 def _enable_windows_per_monitor_v2() -> None:
@@ -140,9 +141,6 @@ def format_report_summary(payload: object | None) -> str:
 
 
 _UI_PREFERENCES_VERSION = 1
-MIN_REPEAT = 1
-DEFAULT_REPEAT = 3
-MAX_REPEAT = 10
 
 
 def _ui_preferences_path() -> Path:
@@ -154,7 +152,7 @@ def _ui_preferences_path() -> Path:
 
 
 def _load_ui_preferences() -> dict[str, object]:
-    defaults: dict[str, object] = {"version": _UI_PREFERENCES_VERSION, "theme": "dark", "font_size": 10, "repeat_count": DEFAULT_REPEAT}
+    defaults: dict[str, object] = {"version": _UI_PREFERENCES_VERSION, "theme": "dark", "font_size": 10, "repeat_count": 3}
     try:
         data = json.loads(_ui_preferences_path().read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("version") != _UI_PREFERENCES_VERSION:
@@ -166,7 +164,7 @@ def _load_ui_preferences() -> dict[str, object]:
             defaults["theme"] = theme
         if isinstance(font_size, int) and not isinstance(font_size, bool) and 9 <= font_size <= 16:
             defaults["font_size"] = font_size
-        if isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and MIN_REPEAT <= repeat_count <= MAX_REPEAT:
+        if isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and 1 <= repeat_count <= 20:
             defaults["repeat_count"] = repeat_count
     except (OSError, json.JSONDecodeError, TypeError, ValueError):
         pass
@@ -228,7 +226,6 @@ class PytylikiWorkbench(tk.Tk):
             # Keep the 16:9 launch geometry when the window manager lacks aspect hints.
             pass
         self._ui_preferences = _load_ui_preferences()
-        self.repeat_count = int(self._ui_preferences.get("repeat_count", DEFAULT_REPEAT))
         self._font_size = int(self._ui_preferences.get("font_size", 10))
         self._apply_ivhs_theme()
         self._cli = find_cli()
@@ -845,8 +842,8 @@ class PytylikiWorkbench(tk.Tk):
             "Количество повторов для каждого замера (1–20):",
             parent=self,
             initialvalue=self.repeat_count,
-            minvalue=MIN_REPEAT,
-            maxvalue=MAX_REPEAT,
+            minvalue=1,
+            maxvalue=20,
         )
         if value is None:
             return
@@ -1020,7 +1017,7 @@ class PytylikiWorkbench(tk.Tk):
         self._run_host("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run_host("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
+        self._run_host("Bounded measurement suite", ["--suite", "--repeat", "3", "--json"], 180)
 
     def _run_host(self, label: str, args: list[str], timeout: int) -> None:
         if self._busy:

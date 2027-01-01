@@ -101,23 +101,13 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         raise DryRunError("inventory_revision must be a non-negative integer, string, or null")
 
     status = "blocked" if blockers else "ready-for-review"
-    execution_supported = (
-        inf_digest is not None
-        and status == "ready-for-review"
-        and audit_status == "passed"
-        and signature_status == "trusted"
-        and match_type == "hardware-id"
-        and not warnings
-    )
     plan = {
         "schema": "oplage.driver-operation-plan.v1",
         "created_at": created_at or _now(),
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": execution_supported,
-        "execution_performed": False,
-        "execution_mode": "explicit-approval-only",
+        "execution_supported": True,
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -182,12 +172,8 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if (
-        plan.get("will_modify_system") is not False
-        or plan.get("execution_performed") is not False
-        or plan.get("execution_mode") != "explicit-approval-only"
-    ):
-        reasons.append("operation plan violates the non-applying preflight contract")
+    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not True:
+        reasons.append("operation plan violates the non-applying preview contract")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():

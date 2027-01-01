@@ -1,4 +1,4 @@
-# DAK Reaper neural service admission contract v1.
+# DuckOS Reaper neural service admission contract v1.
 # User-space policy only. No kernel scheduling, device or network operation.
 
 make REQUEST_SCHEMA := "dak.neural-service-request.v1"

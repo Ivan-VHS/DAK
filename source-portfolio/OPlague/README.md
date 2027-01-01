@@ -5,10 +5,6 @@
 
 <p align="center"><img src="docs/uiux/oplague-ecosystem-workbench-preview.svg" alt="OPlague Workbench concept preview" width="100%"></p>
 
-## Project Atlas
-
-[Open the interactive project map](https://cdn.jsdelivr.net/gh/Ivan-VHS/OPlague@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
-
 ## Overview
 
 OPlague helps inspect Windows devices, driver packages, and related evidence in one workbench. It separates read-only discovery from narrowly scoped, user-confirmed system changes.
@@ -30,10 +26,4 @@ make check
 
 Inventory is read-only by default. Supported device or Driver Store changes require an elevated Windows session, a selected target, explicit confirmation, and verification. A metadata match is not a compatibility certification.
 
-**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
-
-## Reaper driver-evidence integration
-
-[reaper-ops/driver_evidence.rpr](reaper-ops/driver_evidence.rpr) · [Integration contract](reaper-ops/README.md)
-
-Audits supplied package signature, catalog, hardware-ID and OS-build evidence without changing drivers.
+**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE)

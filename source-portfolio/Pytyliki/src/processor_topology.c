@@ -605,8 +605,7 @@ pl_topology_status pl_processor_topology_collect(
     set_unknown_topology(out);
     if (cpu_profile == NULL) cpu_profile = &local_cpu;
     if (pl_processor_scan(cpu_profile) != 0) return PL_TOPOLOGY_IO_ERROR;
-    if (pl_processor_arm_scan(&arm) != 0) return PL_TOPOLOGY_IO_ERROR;
-    copy_cpu_profile(out, cpu_profile, &arm);
+    copy_cpu_profile(out, cpu_profile);
     out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     if (out->generation == 0u)
         out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);

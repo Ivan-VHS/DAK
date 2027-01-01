@@ -4,11 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "DAK/ui/**"
-      - "DAK/graphics/**"
-      - "mora/native/**"
-      - "mora/theme.json"
-      - "tests/**"
+      - "src/win_gui.c"
+      - "src/ui_ux_policy.h"
+      - "src/mora_theme.h"
+      - "tests/test_ui_ux_40026.c"
       - "gui-neuro-profile.v1.json"
       - "docs/GUI_NEURO_AUTOIMPROVEMENT.md"
       - "tools/validate_gui_neuro_profile.mjs"

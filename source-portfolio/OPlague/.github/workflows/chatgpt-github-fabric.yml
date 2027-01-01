@@ -245,9 +245,7 @@ jobs:
                   payload="$(jq -nc --arg message "$title" --arg content "$content_b64" --arg branch "$branch" '{message:$message,content:$content,branch:$branch}')"
                 fi
                 response="$(github_api PUT "contents/$path" "$payload")"
-                written_blob_sha="$(jq -r '.content.sha // empty' <<< "$response")"
-                written_commit_sha="$(jq -r '.commit.sha // empty' <<< "$response")"
-                jq -nc --arg path "$path" --arg branch "$branch" --arg sha "$written_blob_sha" --arg commit "$written_commit_sha" '{written:true,path:$path,branch:$branch,blob_sha:$sha,commit_sha:$commit}'
+                jq -nc --arg path "$path" --arg branch "$branch" --arg sha "$(jq -r '.content.sha // ""' <<< "$response")" --arg commit "$(jq -r '.commit.sha // ""' <<< "$response")" '{written:true,path:$path,branch:$branch,blob_sha:$sha,commit_sha:$commit}'
                 ;;
               open_pull_request)
                 branch="$(jq -r '.branch' <<< "$args")"
@@ -256,26 +254,19 @@ jobs:
                 valid_station_branch "$branch" || { jq -nc '{error:"PR source must be this run ai/oplage feature branch."}'; return; }
                 payload="$(jq -nc --arg title "$title" --arg body "$body" --arg head "$branch" '{title:$title,body:$body,head:$head,base:"main",maintainer_can_modify:true}')"
                 response="$(github_api POST "pulls" "$payload")"
-                created_pr_url="$(jq -r '.html_url // empty' <<< "$response")"
-                created_pr_number="$(jq -r '.number // empty' <<< "$response")"
-                jq -nc --arg url "$created_pr_url" --arg number "$created_pr_number" '{created:true,url:$url,number:$number,base:"main"}'
+                jq -nc --arg url "$(jq -r '.html_url // ""' <<< "$response")" --arg number "$(jq -r '.number // ""' <<< "$response")" '{created:true,url:$url,number:$number,base:"main"}'
                 ;;
               create_issue)
                 title="$(jq -r '.title' <<< "$args")"
                 body="$(jq -r '.body' <<< "$args")"
                 payload="$(jq -nc --arg title "$title" --arg body "$body" '{title:$title,body:$body}')"
                 response="$(github_api POST "issues" "$payload")"
-                created_issue_url="$(jq -r '.html_url // empty' <<< "$response")"
-                created_issue_number="$(jq -r '.number // empty' <<< "$response")"
-                jq -nc --arg url "$created_issue_url" --arg number "$created_issue_number" '{created:true,url:$url,number:$number}'
+                jq -nc --arg url "$(jq -r '.html_url // ""' <<< "$response")" --arg number "$(jq -r '.number // ""' <<< "$response")" '{created:true,url:$url,number:$number}'
                 ;;
               rerun_failed_workflow)
                 run_id="$(jq -r '.run_id' <<< "$args")"
-                run_endpoint="actions/runs/$run_id"
-                response="$(github_api GET "$run_endpoint")"
-                run_conclusion="$(jq -r '.conclusion // empty' <<< "$response")"
-                run_repository="$(jq -r '.head_repository.full_name // empty' <<< "$response")"
-                if [[ "$run_conclusion" != "failure" || "$run_repository" != "$REPOSITORY" ]]; then
+                response="$(github_api GET "actions/runs/$run_id")"
+                if [[ "$(jq -r '.conclusion // ""' <<< "$response")" != "failure" || "$(jq -r '.head_repository.full_name // ""' <<< "$response")" != "$REPOSITORY" ]]; then
                   jq -nc '{error:"Only failed workflow runs in this repository can be rerun."}'
                   return
                 fi

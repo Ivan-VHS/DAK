@@ -71,10 +71,6 @@ int pl_partition_plan_create(uint64_t item_count, uint64_t partition_count,
 
 int pl_partition_plan_range(const pl_partition_plan *plan, uint64_t index,
                             uint64_t *offset, uint64_t *count) {
-    uint64_t base_offset;
-    uint64_t extra_offset;
-    uint64_t computed_offset;
-    uint64_t computed_count;
     if (offset == NULL || count == NULL ||
         !partition_plan_valid(plan) || index >= plan->partition_count) {
         return -1;

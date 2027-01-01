@@ -9,11 +9,12 @@ description = "Exact reference implementation of the Vyunenko K3 cascade system"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
-authors = [{ name = "Ivan-VHS" }]
-keywords = ["K3", "positional-system", "radix-1000", "number-theory"]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
+
+authors = [{ name = "Ivan-VHS" }]
+keywords = ["K3", "positional-system", "radix-1000", "number-theory"]
 
 [tool.setuptools]
 package-dir = { "" = "src" }

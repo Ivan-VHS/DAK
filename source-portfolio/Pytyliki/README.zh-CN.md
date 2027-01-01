@@ -7,10 +7,6 @@
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
-## 项目地图
-
-[打开交互式项目地图](https://cdn.jsdelivr.net/gh/Ivan-VHS/Pytyliki@main/PROJECT_ATLAS.html) · [机器可读清单](project-atlas/atlas.json) · [地图构建与验证](tools/project_atlas.py)
-
 ## 项目简介
 
 Pytyliki 将原生 C11 核心、主机检测工具、受限基准测试任务和 Windows 桌面工作台整合在一起。其 Embedded C 工作区可连接外部安装的工具链。
@@ -36,4 +32,4 @@ ctest --test-dir build -C Release --output-on-failure
 
 Pytyliki Core 前端目前是范围受限的引导式解析器和类型检查器，尚不是原生编译器或运行时。Embedded MMIO/DMA 示例仅用于测试，不包含真实硬件编程器或驱动。测量结果只适用于实际测试的主机和运行条件。
 
-**了解更多：**[架构](docs/ARCHITECTURE.md) · [功能边界](docs/FEATURES.md) · [Workbench 指南](docs/EMBEDDED_WORKBENCH_V1.md) · [发布版本](https://github.com/Ivan-VHS/Pytyliki/releases) · [许可证](LICENSE) · [贡献指南](CONTRIBUTING.md)
+**了解更多：**[架构](docs/ARCHITECTURE.md) · [功能边界](docs/FEATURES.md) · [Workbench 指南](docs/EMBEDDED_WORKBENCH_V1.md) · [发布版本](https://github.com/Ivan-VHS/Pytyliki/releases) · [许可证](LICENSE)

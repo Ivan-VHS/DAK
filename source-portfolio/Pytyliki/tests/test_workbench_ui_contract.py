@@ -1,4 +1,4 @@
-"""Static contract checks for the shipped Pytyliki desktop Workbench."""
+"""Static contract checks for the Pytyliki desktop Workbench UI."""
 from __future__ import annotations
 
 import ast
@@ -29,10 +29,16 @@ class WorkbenchUiContractTests(unittest.TestCase):
         for node in cls.tree.body:
             if isinstance(node, ast.Assign):
                 for target in node.targets:
-                    if isinstance(target, ast.Name) and target.id in {
-                        "DEFAULT_REPEAT", "MIN_REPEAT", "MAX_REPEAT"
-                    }:
+                    if isinstance(target, ast.Name) and target.id in {"DEFAULT_REPEAT", "MIN_REPEAT", "MAX_REPEAT", "PAGE_META"}:
                         cls.constants[target.id] = ast.literal_eval(node.value)
+
+    def test_seven_work_areas_are_defined(self) -> None:
+        self.assertEqual(
+            list(self.constants["PAGE_META"]),
+            ["overview", "processor", "measurements", "reports", "console", "capabilities", "settings"],
+        )
+        for page in self.constants["PAGE_META"]:
+            self.assertIn(f'"{page}": self._build_', self.source)
 
     def test_repeat_range_matches_native_cli(self) -> None:
         self.assertEqual(self.constants["MIN_REPEAT"], 1)
@@ -42,36 +48,21 @@ class WorkbenchUiContractTests(unittest.TestCase):
         self.assertIsNotNone(match)
         self.assertEqual(int(match.group(1)), self.constants["MAX_REPEAT"])
 
-    def test_supported_workbench_actions_remain_available(self) -> None:
+    def test_supported_actions_remain_available(self) -> None:
         required = {
-            "create_project", "open_project", "configure_toolchain", "start_build",
-            "cancel_build", "inspect_profile", "run_suite", "configure_measurements",
-            "open_report", "save_report", "copy_report", "copy_selection",
-            "select_all", "_poll_results", "_show_about",
+            "inspect_profile", "run_suite", "open_report", "save_report",
+            "clear_output", "configure_measurements", "copy_selection",
+            "select_all", "copy_report", "_show_about", "_poll_results",
         }
         self.assertTrue(required.issubset(self.methods), sorted(required - self.methods))
 
-    def test_measurement_suite_uses_the_saved_repeat_count(self) -> None:
-        self.assertIn(
-            '["--suite", "--repeat", str(self.repeat_count), "--json"]',
-            self.source,
-        )
-        self.assertIn('self.repeat_count = int(self._ui_preferences.get("repeat_count", DEFAULT_REPEAT))',
-                      self.source)
-
-    def test_measurement_preferences_stay_inside_the_native_limit(self) -> None:
-        self.assertIn("MIN_REPEAT <= repeat_count <= MAX_REPEAT", self.source)
-        self.assertIn("minvalue=MIN_REPEAT", self.source)
-        self.assertIn("maxvalue=MAX_REPEAT", self.source)
-
-    def test_native_cli_commands_remain_argument_vectors(self) -> None:
+    def test_native_cli_arguments_are_preserved(self) -> None:
         self.assertIn('["--profile", "--json"]', self.source)
+        self.assertIn('["--suite", "--repeat", str(repeat), "--json"]', self.source)
         self.assertIn("shell=False", self.source)
 
-    def test_host_status_reports_the_real_exit_code(self) -> None:
-        self.assertIn("code == 0", self.source)
-        self.assertIn("f'exit {code}'", self.source)
-        self.assertNotIn("ttk.Progressbar", self.source)
+    def test_no_fake_progress_percentage_is_introduced(self) -> None:
+        self.assertIn("не подменяет его выдуманным прогрессом", self.source)
 
 
 if __name__ == "__main__":

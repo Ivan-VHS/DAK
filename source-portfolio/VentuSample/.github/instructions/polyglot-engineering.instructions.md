@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.cs,**/*.css,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.kt,**/*.kts,**/*.lua,**/*.mjs,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.swift,**/*.qss"
+applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.css,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.lua,**/*.mjs,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.swift,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -80,14 +80,6 @@ State ABI/register clobbers and CPU feature requirements; provide scalar fallbac
 **Canonical owner:** Workbench and documentation surfaces.
 
 Support keyboard-only workflows, focus visibility, reduced motion and explicit empty/error states.
-
-### C# / .NET (.cs)
-
-Existing .NET music-engine, InstrumentForge and adapter sources have an explicit bounded owner. Preserve their current runtime/API boundaries and regression coverage. Do not introduce new canonical DSP or product-policy implementations in C# until a versioned cross-runtime contract and verified output-parity gate are approved.
-
-### Kotlin and Gradle Kotlin DSL (.kt, .kts)
-
-Kotlin owns the existing Android application shell and bounded mobile renderer adapters; Gradle Kotlin DSL owns Android build configuration. Keep offline rendering and user-visible output contracts deterministic. Do not claim device-level rendering, real-time audio or native performance parity from source presence alone; require emulator/device evidence and bounded-render tests where applicable.
 
 ### Qt Style Sheets (.qss)
 

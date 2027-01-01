@@ -150,45 +150,6 @@
         "boundary",
         "deterministic_replay"
       ]
-    },
-    {
-      "name": "C# / .NET",
-      "extensions": [
-        "cs"
-      ],
-      "owner": "Existing .NET engine and InstrumentForge adapters; frozen pending explicit cross-runtime parity evidence",
-      "required_evidence": [
-        "positive",
-        "negative",
-        "boundary",
-        "deterministic_replay"
-      ]
-    },
-    {
-      "name": "Kotlin",
-      "extensions": [
-        "kt"
-      ],
-      "owner": "Android application shell and bounded mobile renderer adapters",
-      "required_evidence": [
-        "positive",
-        "negative",
-        "boundary",
-        "deterministic_replay"
-      ]
-    },
-    {
-      "name": "Gradle Kotlin DSL",
-      "extensions": [
-        "kts"
-      ],
-      "owner": "Android build and dependency configuration",
-      "required_evidence": [
-        "positive",
-        "negative",
-        "boundary",
-        "deterministic_replay"
-      ]
     }
   ]
 }

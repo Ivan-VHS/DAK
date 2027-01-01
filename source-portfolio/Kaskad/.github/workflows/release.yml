@@ -81,8 +81,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "$GITHUB_SHA")"
-          export SOURCE_DATE_EPOCH
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "$GITHUB_SHA")"
           python -m build --sdist --wheel --outdir dist
 
       - name: Validate distribution metadata

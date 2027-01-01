@@ -20,14 +20,6 @@ EXCLUDED_PARTS = {
     ".git", ".venv", "venv", "node_modules", "vendor", "third_party",
     "third-party", "build", "dist", "target", "__pycache__",
 }
-# These provider files are protocol adapters and their regression fixtures;
-# retain upstream API names without treating them as public first-party branding.
-PROVIDER_INTEGRATION_FILES = frozenset({
-    ".github/workflows/chatgpt-github-assistant.yml",
-    ".github/workflows/chatgpt-github-fabric.yml",
-    "tests/chatgpt_github_fabric.rpr",
-    "integrations/chatgpt_github_fabric.rpr",
-})
 
 
 def public_surfaces() -> list[Path]:
@@ -77,8 +69,6 @@ def verify() -> list[str]:
     for path in public_surfaces():
         # The verifier contains deliberately split detection tokens; never scan itself.
         if path.resolve() == Path(__file__).resolve():
-            continue
-        if path.relative_to(ROOT).as_posix() in PROVIDER_INTEGRATION_FILES:
             continue
         if path.name.upper().startswith(("LICENSE", "NOTICE", "COPYING", "COPYRIGHT", "PATENTS")):
             continue

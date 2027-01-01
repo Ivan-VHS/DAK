@@ -9,7 +9,7 @@
   },
   "workflows": {
     ".github/workflows/ci.yml": {
-      "max_jobs": 5,
+      "max_jobs": 4,
       "max_job_timeout_minutes": 40,
       "max_parallel_matrix": 3
     },

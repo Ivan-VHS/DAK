@@ -59,9 +59,7 @@ review_state() {
       elif $require_human == "true" and any($latest[]; .login != $author and .type != "Bot" and ((.login | endswith("[bot]")) | not) and .state == "APPROVED" and .commit_id == $sha) then "approved"
       elif $require_copilot == "true" and any($latest[]; .login == "copilot-pull-request-reviewer[bot]" and .state == "APPROVED" and .commit_id == $sha) then "approved"
       elif $require_policy == "true" then "policy-approved"
-      elif $require_copilot == "true" then "missing-current-head-copilot-approval"
-       elif $require_human == "true" then "missing-current-head-human-approval"
-       else "missing-current-head-review-approval" end
+      else "missing-current-head-review-approval" end
   ' <<< "$reviews_json"
 }
 get_unresolved_review_threads() {

@@ -145,8 +145,6 @@ static void rg_count_state(rg_counts *counts, const char *state)
     else if (strcmp(state, "REJECTED") == 0) ++counts->rejected;
     else if (strcmp(state, "DEPRECATED") == 0) ++counts->deprecated;
 }
-static int rg_paths_same_file(const char *left, const char *right);
-
 static int rg_self_test(void)
 {
     rg_counts counts = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};

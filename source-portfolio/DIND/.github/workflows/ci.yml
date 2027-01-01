@@ -16,23 +16,12 @@ jobs:
     steps:
       - name: Configure SHA-256 Git object format
         run: git config --global init.defaultObjectFormat sha256
-      - name: Checkout DIND branch
+      - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          # Resolve the branch name first: checkout@v4 treats a 64-character
-          # SHA-256 object ID as a ref name on this repository.
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
-      - name: Verify the exact requested DIND commit
-        env:
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "$EXPECTED_HEAD_SHA" || {
-            echo "::error::Checked out $actual, expected $EXPECTED_HEAD_SHA"
-            exit 1
-          }
+          # PR merge refs may not exist while GitHub recomputes mergeability.
+          # Validate the exact PR head instead of checking out a stale merge SHA.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -50,32 +39,17 @@ jobs:
     name: Reaper source and delivery profile checks
     runs-on: ubuntu-latest
     steps:
-      - name: Configure DIND SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Checkout DIND branch
+      - name: Checkout DIND PR head
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: DIND
           persist-credentials: false
-      - name: Verify the exact DIND commit
-        working-directory: DIND
-        env:
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "$EXPECTED_HEAD_SHA" || {
-            echo "::error::Checked out $actual, expected $EXPECTED_HEAD_SHA"
-            exit 1
-          }
-      - name: Restore SHA-1 default for the pinned Reaper dependency
-        run: git config --global --unset init.defaultObjectFormat
       - name: Checkout pinned Reaper runtime
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: a0376c91e5cb5921b0907c873aea4b75fa5f9358
+          ref: 69496e8c7ef128cb3e95fd72a737522ac6038228
           path: .reaper-runtime
           persist-credentials: false
       - name: Set up Python

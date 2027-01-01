@@ -6,112 +6,82 @@
     {
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
-      "commit": "2ccf82b33a2abb8b35ec06e336a475d329f2daef",
+      "commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
       "object_format": "sha1",
       "path": "source-portfolio/Pytyliki",
-      "tracked_files": 1797,
-      "tracked_bytes": 12414553,
-      "hidden_files": 245
+      "tracked_files": 1783,
+      "tracked_bytes": 12312586,
+      "hidden_files": 243
     },
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
-      "commit": "22d1623612835b085c3b74205c41a65782b07583",
+      "commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
       "object_format": "sha1",
       "path": "source-portfolio/Reaper",
-      "tracked_files": 5161,
-      "tracked_bytes": 38674341,
-      "hidden_files": 367
+      "tracked_files": 5145,
+      "tracked_bytes": 38538963,
+      "hidden_files": 365
     },
     {
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
-      "commit": "1fc77aa3c05116147feb1d925ceb961bdec00b6f",
+      "commit": "b7b541043422561f28795ad549c52fce116c73c8",
       "object_format": "sha1",
       "path": "source-portfolio/OPlague",
-      "tracked_files": 1284,
-      "tracked_bytes": 8860900,
-      "hidden_files": 233
+      "tracked_files": 1270,
+      "tracked_bytes": 8760383,
+      "hidden_files": 231
     },
     {
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
-      "commit": "6a1a0531af900f37f1787086f874dcc926a3f7fd",
+      "commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
       "object_format": "sha1",
       "path": "source-portfolio/VentuSample",
-      "tracked_files": 1417,
-      "tracked_bytes": 9254943,
-      "hidden_files": 222
+      "tracked_files": 1403,
+      "tracked_bytes": 9151945,
+      "hidden_files": 220
     },
     {
       "id": "kaskad",
       "repository": "Ivan-VHS/Kaskad",
-      "commit": "48550e4e34b66e871451a93b4c3f5d38f8ddf016",
+      "commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
       "object_format": "sha1",
       "path": "source-portfolio/Kaskad",
-      "tracked_files": 1044,
-      "tracked_bytes": 13841262,
-      "hidden_files": 156
+      "tracked_files": 1030,
+      "tracked_bytes": 13916390,
+      "hidden_files": 154
     },
     {
       "id": "sam",
       "repository": "Ivan-VHS/SAM",
-      "commit": "ca2919a572141f6c665bb53059a0a0935ab89ebe99d0c6b1832afb34f72c6b07",
+      "commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "object_format": "sha256",
       "path": "source-portfolio/SAM",
-      "tracked_files": 619,
-      "tracked_bytes": 3641998,
-      "hidden_files": 95
+      "tracked_files": 605,
+      "tracked_bytes": 3535365,
+      "hidden_files": 93
     },
     {
       "id": "potreby",
       "repository": "Ivan-VHS/Potreby",
-      "commit": "ab871ba8d65068cd5e10aaa189e4a650024370331903630401e3a3ca85c2ef18",
+      "commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
       "object_format": "sha256",
       "path": "source-portfolio/Potreby",
-      "tracked_files": 530,
-      "tracked_bytes": 121106428,
-      "hidden_files": 32
+      "tracked_files": 515,
+      "tracked_bytes": 121000982,
+      "hidden_files": 30
     },
     {
       "id": "dind",
       "repository": "Ivan-VHS/DIND",
-      "commit": "6a463f7ecb15940dc80d216e9d5ef5dbd17e8fc6c3fca1f9356c12904d3bb82c",
+      "commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
       "object_format": "sha256",
       "path": "source-portfolio/DIND",
-      "tracked_files": 220,
-      "tracked_bytes": 802176,
-      "hidden_files": 7
-    },
-    {
-      "id": "kungen",
-      "repository": "Ivan-VHS/Kungen",
-      "commit": "10e2f184a3ade47fae2bfcf97016ba49011075b701a318a5918e372923a83c3e",
-      "object_format": "sha256",
-      "path": "source-portfolio/Kungen",
-      "tracked_files": 621,
-      "tracked_bytes": 4768983,
-      "hidden_files": 83
-    },
-    {
-      "id": "noi",
-      "repository": "Ivan-VHS/Noi",
-      "commit": "5059801e998374743031f349ae04a7a54bd1897d35951f3aedfa23103fc3bdee",
-      "object_format": "sha256",
-      "path": "source-portfolio/Noi",
-      "tracked_files": 168,
-      "tracked_bytes": 53784801,
-      "hidden_files": 2
-    },
-    {
-      "id": "builder-upt",
-      "repository": "Ivan-VHS/Builder-UPT",
-      "commit": "0a7cdf78258be0682726cd1ac04dd2b86e76a627bd34b5451b09d210a090d972",
-      "object_format": "sha256",
-      "path": "source-portfolio/Builder-UPT",
-      "tracked_files": 43,
-      "tracked_bytes": 101545,
-      "hidden_files": 0
+      "tracked_files": 205,
+      "tracked_bytes": 692774,
+      "hidden_files": 5
     }
   ],
   "verification": {

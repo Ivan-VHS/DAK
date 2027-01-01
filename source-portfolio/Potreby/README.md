@@ -5,10 +5,6 @@
 
 <p align="center"><img src="in_game_character_archive.png" alt="Potreby in-game character archive preview" width="100%"></p>
 
-## Project Atlas
-
-[Open the interactive project map](https://cdn.jsdelivr.net/gh/Ivan-VHS/Potreby@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
-
 ## Overview
 
 Potreby is a C++20/X11 fighting-game project targeting Linux x86_64. The active product is the native game in 02-Current-Source/v0.4.0; historical prototypes and integration material remain separate.
@@ -35,10 +31,4 @@ python tools/validate_data.py
 
 The transparent 15-cell combat-pose atlas maps to the 15 added fighters; the original 14 use their portrait atlas and vector fallback. The Atlas Library exposes art sources and motion-clip contracts, but not every animation clip is authored. The image above is an archive preview, not a claim of complete animation coverage.
 
-**Explore:** [Sprite animation contract](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [Fighter roster](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) · [Releases](https://github.com/Ivan-VHS/Potreby/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
-
-## Reaper motion-asset audit
-
-[reaper-ops/motion_asset_audit.rpr](reaper-ops/motion_asset_audit.rpr) · [Integration contract](reaper-ops/README.md)
-
-Validates stable fighter slots, motion clip declarations and the documented Linux/X11 build profile.
+**Explore:** [Sprite animation contract](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [Fighter roster](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) · [Releases](https://github.com/Ivan-VHS/Potreby/releases) · [License](LICENSE)

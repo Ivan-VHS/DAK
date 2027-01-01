@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
-          ref: a0376c91e5cb5921b0907c873aea4b75fa5f9358
+          ref: 18b8842ba64c38d5d6dc529ddf3ca9b9a297a76f
           path: _deps/Reaper
       - name: Configure linked C11 + C17 build
         run: cmake -S . -B build -DREAPER_SOURCE_DIR="$GITHUB_WORKSPACE/_deps/Reaper" -DCMAKE_BUILD_TYPE=Release

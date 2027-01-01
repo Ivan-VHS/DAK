@@ -7,10 +7,6 @@
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
-## Мапа проєкту
-
-[Відкрити інтерактивну мапу проєкту](https://cdn.jsdelivr.net/gh/Ivan-VHS/Pytyliki@main/PROJECT_ATLAS.html) · [Машиночитаний маніфест](project-atlas/atlas.json) · [Збірка та перевірка мапи](tools/project_atlas.py)
-
 ## Про проєкт
 
 Pytyliki поєднує нативне ядро на C11, інструменти діагностики хоста, обмежені бенчмарки та настільну Workbench для Windows. Робоче середовище Embedded C підключає зовнішні toolchain-комплекти.
@@ -36,4 +32,4 @@ ctest --test-dir build -C Release --output-on-failure
 
 Фронтенд Pytyliki Core — обмежений bootstrap-парсер і перевірка типів, а не готові нативні компілятор і runtime. Приклади Embedded MMIO/DMA є тестовими моделями; фізичного програматора та драйвера немає. Результати вимірювань стосуються лише перевіреного хоста й конкретного запуску.
 
-**Докладніше:** [Архітектура](docs/ARCHITECTURE.md) · [Межі можливостей](docs/FEATURES.md) · [Посібник Workbench](docs/EMBEDDED_WORKBENCH_V1.md) · [Релізи](https://github.com/Ivan-VHS/Pytyliki/releases) · [Ліцензія](LICENSE) · [Ліцензування та співпраця](LICENSING_AND_COLLABORATION.md)
+**Докладніше:** [Архітектура](docs/ARCHITECTURE.md) · [Межі можливостей](docs/FEATURES.md) · [Посібник Workbench](docs/EMBEDDED_WORKBENCH_V1.md) · [Релізи](https://github.com/Ivan-VHS/Pytyliki/releases) · [Ліцензія](LICENSE)

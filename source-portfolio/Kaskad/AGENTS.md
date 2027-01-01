@@ -151,7 +151,3 @@ The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/Ve
 ### Required completion note
 
 Report: outcome and design choice; changed files/repositories; exact checks and results; contract/integration effects; Git/PR/CI/release state; remaining risks or external blockers. Keep it concise, factual and evidence-linked.
-
-## Continuity doctrine (mandatory)
-
-The [Continuity Doctrine v1](docs/CONTINUITY_DOCTRINE_V1.md) is normative for this repository. **C001–C100 are mandatory**. Keep each control's status tied to traceable evidence; planned means planned, and partial or implemented requires an assigned executable verification with a passing result.

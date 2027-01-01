@@ -60,7 +60,7 @@ const char* environment_value(const char* name) noexcept
     return value != nullptr && value[0] != '\0' ? value : nullptr;
 }
 
-bool is_regular_file_path(const std::filesystem::path& path) noexcept
+bool is_regular_file(const std::filesystem::path& path) noexcept
 {
     std::error_code error;
     return std::filesystem::is_regular_file(path, error) && !error;
@@ -99,7 +99,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
     const std::filesystem::path relative{std::string(filename)};
     if (const char* override_directory = environment_value("POTREBY_MUSIC_DIR")) {
         const auto candidate = std::filesystem::path(override_directory) / relative;
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -107,7 +107,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
 #ifdef POTREBY_AUDIO_ASSET_DIR
     {
         const auto candidate = std::filesystem::path(POTREBY_AUDIO_ASSET_DIR) / relative;
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -116,7 +116,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
 #ifdef POTREBY_INSTALL_AUDIO_DIR
     {
         const auto candidate = std::filesystem::path(POTREBY_INSTALL_AUDIO_DIR) / relative;
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -125,14 +125,14 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
     if (const char* xdg_data_home = environment_value("XDG_DATA_HOME")) {
         const auto candidate = std::filesystem::path(xdg_data_home) /
                                "potreby" / "audio" / relative;
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
     if (const char* home = environment_value("HOME")) {
         const auto candidate = std::filesystem::path(home) /
                                ".local" / "share" / "potreby" / "audio" / relative;
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -144,7 +144,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
         std::filesystem::path("/usr/share/potreby/audio") / relative,
     };
     for (const auto& candidate : candidates) {
-        if (is_regular_file_path(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }

@@ -17,7 +17,7 @@ class CockosReaScriptTests(unittest.TestCase):
             self.assertNotIn("io.popen", source)
 
     def test_track_rename_is_one_undoable_operation(self):
-        source = (SCRIPTS / "kora" / "Kora_Prefix_Selected_Tracks.lua").read_text(encoding="utf-8")
+        source = (SCRIPTS / "Kora_Prefix_Selected_Tracks.lua").read_text(encoding="utf-8")
         self.assertIn("Undo_BeginBlock", source)
         self.assertIn("Undo_EndBlock", source)
 

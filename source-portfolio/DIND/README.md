@@ -2,14 +2,6 @@
 
 Reaper-native production control plane for AI anime, animation, cartoons and films.
 
-## Project Atlas
-
-[Open the interactive project map](https://cdn.jsdelivr.net/gh/Ivan-VHS/DIND@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
-
-## Project Atlas
-
-[Open the interactive project map](PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
-
 ## Source layout
 
 - `dind_studio.rpr` — stable public entry point.
@@ -130,13 +122,3 @@ See [Short Anime Host Adapter](docs/SHORT_ANIME_HOST_ADAPTER.md) for setup and c
 
 
 A Windows self-hosted GPU runner is supported by `.github/workflows/render-short-anime-windows.yml` (ComfyUI + FFmpeg + VentuSample WAV). See the setup guide for Windows paths and runner labels.
-
-## Licensing and collaboration
-
-See [LICENSING_AND_COLLABORATION.md](LICENSING_AND_COLLABORATION.md) for the project's licensing status, distribution models, partnership options, and contribution guidance.
-
-## Reaper delivery-integrity integration
-
-[reaper-ops/delivery_integrity.rpr](reaper-ops/delivery_integrity.rpr) · [Integration contract](reaper-ops/README.md)
-
-Checks timeline handoffs and host artifact receipts; audio DSP remains delegated to VentuSample.

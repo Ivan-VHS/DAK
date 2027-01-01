@@ -928,10 +928,10 @@ void drawFight(){
    text(54,130,std::string(f.name),{255,230,0},24);
    text(54,157,std::string(f.alias),{238,240,244},12);
 
-   const bool referenceDrawn=hasReferencePose&&combatSpriteAtlas.drawScaled(
-     w,gc,poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
-     86,330,76,76,!atlasFaceRight);
-   if(referenceDrawn){
+   if(hasReferencePose){
+    combatSpriteAtlas.drawScaled(w,gc,
+      poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
+      86,330,76,76,!atlasFaceRight);
     text(54,319,"REFERENCE",{150,158,169},9);
    }else{
     drawPortrait(56,330,atlasFighter);
@@ -969,19 +969,6 @@ void drawFight(){
         {255,230,0},10);
    center(690,"FACING MIRRORS THE LOCAL RIG; LEFT/RIGHT LIMB IDENTITY IS PRESERVED.",
           {245,246,248},10);
-  }
-  void drawMusicStatus(){
-   if(screen==Screen::Fight||screen==Screen::Plan)return;
-   const int x=std::max(8,W-250);
-   const int y=12;
-   panel(x,y,234,38);
-   const bool enabled=musicPlayer.enabled();
-   text(x+10,y+15,enabled?"MUSIC ENABLED":"MUSIC MUTED",
-        enabled?ui::signalYellow:Color{160,168,178},9);
-   std::string track(musicPlayer.track_title());
-   if(track.empty())track="AUTOMATIC SELECTION";
-   if(track.size()>28)track=track.substr(0,25)+"...";
-   text(x+10,y+30,track,{238,240,244},9);
   }
   void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
@@ -1178,9 +1165,9 @@ void drawFight(){
    if(vaynRhythm.priority!=6)return 17;
    std::array<char,10>morvaSequence={'K','P','G','K','G','G','G','G','G','G'};
    auto morvaMoves=passiveTest.resolve(morvaSequence,1,FIGHTERS[1].hp);
-   if(morvaMoves.empty())return 18;
-   passiveTest.applyPassive(morvaMoves[0],1,false,FIGHTERS[1].hp);
-   if(!morvaMoves[0].evade)return 19;
+   if(moraMoves.empty())return 18;
+   passiveTest.applyPassive(moraMoves[0],1,false,FIGHTERS[1].hp);
+   if(!moraMoves[0].evade)return 19;
    Game phaseTest(true);phaseTest.p1=0;phaseTest.p2=1;phaseTest.hp1=FIGHTERS[0].hp;phaseTest.hp2=FIGHTERS[1].hp;phaseTest.cell=1;
    phaseTest.moves1.assign(8,Move{"K","LOW PRESSURE",75,4,1,1,0,false,false,true});
    phaseTest.moves2.assign(8,Move{"—","WAIT",0,0,7,0});

@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  statuses: write
 
 concurrency:
   group: kaskad-repository-quality-${{ github.ref }}
@@ -46,12 +45,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINTER_RULES_PATH: .
-          VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          VALIDATE_ALL_CODEBASE: false
           VALIDATE_BASH: true
           VALIDATE_EDITORCONFIG: true
           VALIDATE_GITHUB_ACTIONS: true
           VALIDATE_GITLEAKS: true
-          VALIDATE_GIT_COMMITLINT: ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
+          VALIDATE_GIT_COMMITLINT: true
           VALIDATE_JAVASCRIPT_ES: true
           VALIDATE_JSON: true
           VALIDATE_JSON_PRETTIER: true

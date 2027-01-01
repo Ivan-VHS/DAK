@@ -179,7 +179,7 @@
       "status": "partial",
       "assessment": "CPU benchmark statistics are collected and tested as local measurement data; service-capacity and horizontal-scaling baselines are not defined.",
       "evidence": [
-        "src/benchmark_stats.h",
+        "src/benchmark_stats.c",
         "docs/BENCHMARK_STATISTICS.md"
       ],
       "verification": [
