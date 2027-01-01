@@ -4,8 +4,9 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/../.." && pwd)"
 IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory]}"
 OUT_DIR="${2:-build/qemu-smoke}"
-TIMEOUT_SEC="${TIMEOUT_SEC:-45}"
-SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_BOOT_OK stage=1}"
+TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
+SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_STAGE1_SMOKE_OK}"
+BOOT_REQUIRED_MARKER="${BOOT_REQUIRED_MARKER:-initramfs=newc-validated}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
 QEMU_SMP="${QEMU_SMP:-2}"
 QEMU_MEMORY_MB="${QEMU_MEMORY_MB:-256}"
@@ -174,7 +175,12 @@ run_mode() {
         if [[ "$assert_status" -eq 0 ]]; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: C11 serial assertions accepted '$SUCCESS_MARKER'"
+            if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
+                echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
+            echo "PASS [$mode]: found boot payload and success markers"
             return 0
         fi
 
@@ -187,8 +193,13 @@ run_mode() {
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
                 return 1
             fi
-            if assert_serial_log "$serial_log"; then
-                echo "PASS [$mode]: C11 serial assertions accepted the completed boot log"
+            if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+                if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
+                    echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: found boot payload and success markers"
                 return 0
             fi
 

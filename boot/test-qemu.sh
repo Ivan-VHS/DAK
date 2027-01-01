@@ -81,8 +81,17 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    verify_stage2_serial "$log" "BIOS"
-    echo "BIOS Stage 2 VM boot: PASS"
+    if ! grep -Fq "security=capability-ledger-v1 audit=bounded-memory-journal" "$log"; then
+        echo "BIOS QEMU did not confirm boot ledger and audit initialization:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "initramfs=newc-validated" "$log"; then
+        echo "BIOS QEMU did not confirm initramfs validation:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    echo "BIOS boot: PASS"
     cat "$log"
 }
 
@@ -118,8 +127,17 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    verify_stage2_serial "$log" "UEFI"
-    echo "UEFI Stage 2 VM boot: PASS"
+    if ! grep -Fq "security=capability-ledger-v1 audit=bounded-memory-journal" "$log"; then
+        echo "UEFI QEMU did not confirm boot ledger and audit initialization:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "initramfs=newc-validated" "$log"; then
+        echo "UEFI QEMU did not confirm initramfs validation:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    echo "UEFI boot: PASS"
     cat "$log"
 }
 
