@@ -30,7 +30,7 @@ A short tap inside the beat window emits a phase pulse. Holding accumulates teth
 
 - src/arcade1b_fusion.c — one deterministic 60 Hz simulation using integer angle units, bounded resources and state validation.
 - include/dak/arcade1b/fusion.h — versioned C ABI for both game scenarios.
-- projects/arcade1b-dx/native/fused_game_host.cpp — shared native Qt 6 host with two visual configurations.
+- src/projects/arcade1b-dx/native/fused_game_host.cpp — shared native Qt 6 host with two visual configurations.
 - tests/test_arcade1b_fusion.c — determinism, coupled-input, range and invalid-input regression tests.
 
 The previous src/arcade1b.c and its public ABI remain available for compatibility. The three old standalone executables are no longer built as user-facing games. The C#/.NET ORBITAL BREACH copy is not claimed as part of the new runtime: its ideas and gameplay loop are being migrated into the native simulation, while the original project remains available as a historical source until separate migration parity is proven.
@@ -54,6 +54,39 @@ ctest --test-dir build/arcade-fusion-core --output-on-failure
 ~~~
 
 Targets: aether_relay and rift_warden. Each host supports --self-test; the common simulation has its own test target.
+
+
+## Rift Warden presentation and encounter states
+
+The Rift Warden host uses the same deterministic simulation and the same one-action control contract as Aether Relay. Its visual language is a separate presentation layer:
+
+- A weathered Gothic arena combines warm practical lantern light, wet flagstones, distant arches, rust and verdigris.
+- The Warden's six seals unfold as three visual masks: Hogfather (first two seals), Swamp Golem (middle two) and Clockwork Executioner (final two). These are successive forms of one boss, not separate games or altered combat rules.
+- Solid and Echo phases keep their gameplay meaning. Amber and rift-violet light identify the active resonance without making the phase ambiguous.
+- The next orbital strike is telegraphed on its deterministic impact angle. The warning reads the same attack seed and 36-tick cadence used by the simulation; it does not introduce a second, cosmetic attack schedule.
+- The player's orbit trail, tether charge, shield and six seal markers make the coupled movement/rhythm system legible at a glance.
+
+The art direction follows the supplied visual brief: umber, charcoal, bone, oxidized green, forge amber and rift violet; tactile iron and stone; practical firelight against cold atmospheric depth. The Aether Relay palette remains separate from the Warden's mask treatment.
+
+## DAK desktop integration
+
+The native desktop CMake project includes this C11 core and builds `rift_warden` and `aether_relay` beside `dak-desktop`. Illidia resolves only those bundled executable names from the desktop runtime directory and starts them through `QProcess` with an explicit executable path; it does not invoke a shell or elevate privileges. The game catalog remains `launchable: false` until the runtime/package qualification gates below are completed.
+
+From the repository root:
+
+```sh
+cmake -S src/desktop-native -B build/desktop -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/desktop --target dak-desktop rift_warden aether_relay --parallel
+ctest --test-dir build/desktop --output-on-failure
+```
+
+A core-only run without Qt remains available:
+
+```sh
+cmake -S src/projects/arcade1b-dx/native -B build/arcade-fusion-core -DDAK_ARCADE1B_BUILD_APPS=OFF -DBUILD_TESTING=ON -DDAK_ARCADE1B_ENABLE_SANITIZERS=ON
+cmake --build build/arcade-fusion-core --parallel
+ctest --test-dir build/arcade-fusion-core --output-on-failure
+```
 
 ## Migration scope
 

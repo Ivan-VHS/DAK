@@ -8,7 +8,7 @@
 #define FUSION_HEAT_MAX 1000U
 #define FUSION_CHARGE_MAX 1000U
 #define FUSION_BOSS_HP 6U
-#define FUSION_BEAT_TICKS 48U
+#define FUSION_BEAT_TICKS DAK_FUSION_BEAT_INTERVAL_TICKS
 #define FUSION_BEAT_WINDOW 3U
 #define FUSION_MIN_RADIUS 30000
 #define FUSION_MAX_RADIUS 62000
@@ -280,7 +280,7 @@ static void update_rift_warden(DakFusionState *state)
         (uint32_t)((state->tick_index / 96U + (state->seed >> 5U)) & 1U);
 
     if (state->shield_ticks == 0U && state->ghost_ticks == 0U &&
-        state->tick_index % 36U == 0U &&
+        state->tick_index % DAK_FUSION_WARDEN_ATTACK_INTERVAL_TICKS == 0U &&
         state->tick_index - state->last_hit_tick >= 18U &&
         angular_distance(angle, attack_angle) <= 1800U) {
         apply_damage(state, 65U);

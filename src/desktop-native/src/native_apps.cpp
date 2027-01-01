@@ -11,6 +11,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -1402,11 +1403,47 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
     gameScroll->setWidget(gameGridHost);
     gamesLayout->addWidget(gameScroll, 1);
 
+    const auto resolveBundledGame = [](const QString &targetName) {
+        QString executableName = targetName;
+#ifdef Q_OS_WIN
+        executableName += QStringLiteral(".exe");
+#endif
+        const QString applicationDirectory = QCoreApplication::applicationDirPath();
+        const QStringList searchDirectories{
+            applicationDirectory,
+            QDir(applicationDirectory).filePath(QStringLiteral("../..")),
+            QDir(applicationDirectory).filePath(QStringLiteral("../../../../"))
+        };
+        for (const QString &directory : searchDirectories) {
+            const QFileInfo candidate(QDir(directory).filePath(executableName));
+            if (candidate.isFile() && candidate.isExecutable()) {
+                const QString canonical = candidate.canonicalFilePath();
+                if (!canonical.isEmpty()) return canonical;
+            }
+        }
+        return QString();
+    };
+    const QString riftWardenExecutable = resolveBundledGame(QStringLiteral("rift_warden"));
+    const QString aetherRelayExecutable = resolveBundledGame(QStringLiteral("aether_relay"));
+
+    const QStringList catalogueCandidates{
+        QDir(rootPath).filePath(QStringLiteral("../config/catalogs/games.v1.json")),
+        QDir(rootPath).filePath(QStringLiteral("config/catalogs/games.v1.json")),
+        QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json"))
+    };
+    QString cataloguePath;
+    for (const QString &candidate : catalogueCandidates) {
+        if (QFileInfo(candidate).isFile()) {
+            cataloguePath = QFileInfo(candidate).canonicalFilePath();
+            if (!cataloguePath.isEmpty()) break;
+        }
+    }
+    if (cataloguePath.isEmpty()) cataloguePath = catalogueCandidates.first();
+
     GameCatalog gameCatalog;
     QString catalogueError;
     QVector<QFrame *> gameCards;
-    if (!GameCatalog::load(QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json")),
-                           &gameCatalog, &catalogueError)) {
+    if (!GameCatalog::load(cataloguePath, &gameCatalog, &catalogueError)) {
         catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
         auto *problem = new QLabel(
             QStringLiteral("Список игр не загружен. Каталог не подменён пустыми или выдуманными данными.\n%1")
@@ -1419,7 +1456,9 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         int launchableCount = 0;
         int index = 0;
         for (const GameCatalogEntry &entry : gameCatalog.games()) {
-            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) ++launchableCount;
+            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) {
+                ++launchableCount;
+            }
 
             auto *card = new QFrame(gameGridHost);
             card->setObjectName(QStringLiteral("gameCard"));
@@ -1473,11 +1512,47 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
                     TriadArcadeWindow game(dialog);
                     game.exec();
                 });
+            } else if (entry.id == QStringLiteral("rift-warden") ||
+                       entry.id == QStringLiteral("aether-relay")) {
+                const QString executable = entry.id == QStringLiteral("rift-warden")
+                    ? riftWardenExecutable : aetherRelayExecutable;
+                if (entry.launchable && !executable.isEmpty()) {
+                    launch->setText(entry.id == QStringLiteral("rift-warden")
+                        ? QStringLiteral("ИГРАТЬ  /  RIFT WARDEN")
+                        : QStringLiteral("ИГРАТЬ  /  AETHER RELAY"));
+                    launch->setObjectName(QStringLiteral("gameLaunchBuiltIn"));
+                    launch->setEnabled(true);
+                    launch->setStyleSheet(QStringLiteral(
+                        "QPushButton#gameLaunchBuiltIn{background:#b77a39;color:#170f0b;"
+                        "border:1px solid #e0b76e;border-radius:9px;padding:9px 16px;font-weight:900;}"
+                        "QPushButton#gameLaunchBuiltIn:hover{background:#e0ac58;}"));
+                    launch->setToolTip(QStringLiteral("Запустить установленный нативный Qt host из пакета DAK."));
+                    QObject::connect(launch, &QPushButton::clicked, dialog, [dialog, executable] {
+                        const QFileInfo executableInfo(executable);
+                        const bool executableStillValid = executableInfo.isFile() && executableInfo.isExecutable();
+                        if (!executableStillValid || !QProcess::startDetached(
+                                executable, QStringList(), executableInfo.absolutePath())) {
+                            QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                                QStringLiteral("Не удалось запустить проверенный игровой host. "
+                                               "Проверьте пакет и повторите сборку."));
+                        }
+                    });
+                } else {
+                    launch->setText(entry.launchable
+                        ? QStringLiteral("ИГРОВОЙ HOST НЕ СОБРАН")
+                        : QStringLiteral("КВАЛИФИКАЦИЯ НЕ ПРОЙДЕНА"));
+                    launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
+                    launch->setEnabled(false);
+                    launch->setToolTip(entry.launchable
+                        ? QStringLiteral("Соберите и установите нативный host вместе с DAK Desktop.")
+                        : QStringLiteral("Запуск заблокирован release gate: сначала нужны passing smoke, package, launcher и visual checks."));
+                }
             } else {
                 launch->setText(QStringLiteral("Запуск не подключён"));
                 launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
                 launch->setEnabled(false);
-                launch->setToolTip(QStringLiteral("Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
+                launch->setToolTip(QStringLiteral(
+                    "Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
             }
             actions->addWidget(launch);
 

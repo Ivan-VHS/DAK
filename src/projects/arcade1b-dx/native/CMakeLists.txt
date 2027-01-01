@@ -1,36 +1,71 @@
 cmake_minimum_required(VERSION 3.21)
-project(DakArcade1BDX VERSION 2.0.0 LANGUAGES C CXX)
+project(DakArcade1BDX VERSION 2.1.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(DAK_ARCADE1B_ENABLE_SANITIZERS
        "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(DAK_ARCADE1B_BUILD_APPS
        "Build the two fused native games" ON)
 
-set(ARCADE1B_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
-set(ARCADE1B_INCLUDE "${ARCADE1B_ROOT}/include")
-set(ARCADE1B_CORE_SOURCE "${ARCADE1B_ROOT}/src/arcade1b.c")
-set(ARCADE1B_FUSION_SOURCE "${ARCADE1B_ROOT}/src/arcade1b_fusion.c")
+# This project lives under src/projects/arcade1b-dx/native. Keep every source
+# and test path anchored to the real repository root after DAK's root-layout move.
+get_filename_component(DAK_REPOSITORY_ROOT
+    "${CMAKE_CURRENT_LIST_DIR}/../../../.." ABSOLUTE)
+set(DAK_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/src")
+set(DAK_INCLUDE_DIR "${DAK_SOURCE_DIR}/include")
+set(ARCADE1B_CORE_SOURCE "${DAK_SOURCE_DIR}/arcade1b.c")
+set(ARCADE1B_FUSION_SOURCE "${DAK_SOURCE_DIR}/arcade1b_fusion.c")
+set(ARCADE1B_CORE_HEADER "${DAK_INCLUDE_DIR}/dak/arcade1b/arcade1b.h")
+set(ARCADE1B_FUSION_HEADER "${DAK_INCLUDE_DIR}/dak/arcade1b/fusion.h")
 
-# Preserve the original public ABI and tested primitives. New games share
-# the integrated simulation below instead of exposing the old three modes.
+foreach(required_file IN ITEMS
+        "${ARCADE1B_CORE_SOURCE}"
+        "${ARCADE1B_FUSION_SOURCE}"
+        "${ARCADE1B_CORE_HEADER}"
+        "${ARCADE1B_FUSION_HEADER}")
+    if(NOT EXISTS "${required_file}")
+        message(FATAL_ERROR "Rift Warden source contract is missing: ${required_file}")
+    endif()
+endforeach()
+
+# Preserve the legacy C ABI while both current games use the shared,
+# deterministic C11 orbital simulation.
+add_library(dak_arcade1b_core STATIC
+    "${ARCADE1B_CORE_SOURCE}"
+    "${ARCADE1B_CORE_HEADER}"
+)
+target_include_directories(dak_arcade1b_core PUBLIC "${DAK_INCLUDE_DIR}")
+set_target_properties(dak_arcade1b_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+
 add_library(dak_arcade1b_dx SHARED
-    ../../../src/arcade1b.c
-    ../../../include/dak/arcade1b/arcade1b.h
+    "${ARCADE1B_CORE_SOURCE}"
+    "${ARCADE1B_CORE_HEADER}"
 )
 target_compile_definitions(dak_arcade1b_dx PRIVATE DAK_ARCADE1B_BUILD_DLL)
-target_include_directories(dak_arcade1b_dx PUBLIC
-    ${CMAKE_CURRENT_LIST_DIR}/../../../include
+target_include_directories(dak_arcade1b_dx PUBLIC "${DAK_INCLUDE_DIR}")
+set_target_properties(dak_arcade1b_dx PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
 )
 
 add_library(dak_fused_games STATIC
-    ${ARCADE1B_FUSION_SOURCE}
-    ${ARCADE1B_INCLUDE}/dak/arcade1b/fusion.h
+    "${ARCADE1B_FUSION_SOURCE}"
+    "${ARCADE1B_FUSION_HEADER}"
 )
-target_include_directories(dak_fused_games PUBLIC ${ARCADE1B_INCLUDE})
+target_include_directories(dak_fused_games PUBLIC "${DAK_INCLUDE_DIR}")
 set_target_properties(dak_fused_games PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -38,11 +73,17 @@ set_target_properties(dak_fused_games PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
-foreach(target dak_arcade1b_dx dak_arcade1b_core dak_fused_games)
+set(DAK_ARCADE_TARGETS
+    dak_arcade1b_core
+    dak_arcade1b_dx
+    dak_fused_games
+)
+
+foreach(target IN LISTS DAK_ARCADE_TARGETS)
     if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /sdl)
+        target_compile_options("${target}" PRIVATE /W4 /sdl)
     else()
-        target_compile_options(${target} PRIVATE
+        target_compile_options("${target}" PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow
         )
     endif()
@@ -50,11 +91,11 @@ endforeach()
 
 if(DAK_ARCADE1B_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        foreach(target dak_arcade1b_dx dak_arcade1b_core dak_fused_games)
-            target_compile_options(${target} PRIVATE
+        foreach(target IN LISTS DAK_ARCADE_TARGETS)
+            target_compile_options("${target}" PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
             )
-            target_link_options(${target} INTERFACE -fsanitize=address,undefined)
+            target_link_options("${target}" INTERFACE -fsanitize=address,undefined)
         endforeach()
     else()
         message(FATAL_ERROR "Sanitizers require GCC or Clang")
@@ -64,34 +105,33 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dak_arcade1b_dx_tests
-        ../../../tests/test_arcade1b.c
+        "${DAK_REPOSITORY_ROOT}/tests/test_arcade1b.c"
     )
-    target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_dx)
-    set_target_properties(dak_arcade1b_dx_tests PROPERTIES
-        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
-    )
+    target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_core)
 
     add_executable(dak_arcade1b_fusion_tests
-        ${CMAKE_CURRENT_LIST_DIR}/../../../tests/test_arcade1b_fusion.c
+        "${DAK_REPOSITORY_ROOT}/tests/test_arcade1b_fusion.c"
     )
     target_link_libraries(dak_arcade1b_fusion_tests PRIVATE dak_fused_games)
-    set_target_properties(dak_arcade1b_fusion_tests PROPERTIES
-        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
-    )
 
-    foreach(target dak_arcade1b_dx_tests dak_arcade1b_fusion_tests)
+    foreach(target IN ITEMS dak_arcade1b_dx_tests dak_arcade1b_fusion_tests)
+        set_target_properties("${target}" PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
         if(MSVC)
-            target_compile_options(${target} PRIVATE /W4 /sdl)
+            target_compile_options("${target}" PRIVATE /W4 /sdl)
         else()
-            target_compile_options(${target} PRIVATE
+            target_compile_options("${target}" PRIVATE
                 -Wall -Wextra -Wpedantic -Wconversion -Wshadow
             )
         endif()
         if(DAK_ARCADE1B_ENABLE_SANITIZERS)
-            target_compile_options(${target} PRIVATE
+            target_compile_options("${target}" PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
             )
-            target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+            target_link_options("${target}" PRIVATE -fsanitize=address,undefined)
         endif()
     endforeach()
 
@@ -115,11 +155,12 @@ if(DAK_ARCADE1B_BUILD_APPS)
         else()
             target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
         endif()
-        install(TARGETS ${target} RUNTIME DESTINATION bin)
+        install(TARGETS ${target} RUNTIME DESTINATION release/bin)
         if(BUILD_TESTING)
             add_test(NAME ${target}-smoke COMMAND ${target} --self-test)
             set_tests_properties(${target}-smoke PROPERTIES
-                ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 20
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                TIMEOUT 20
             )
         endif()
     endfunction()
@@ -129,8 +170,8 @@ if(DAK_ARCADE1B_BUILD_APPS)
 endif()
 
 install(TARGETS dak_arcade1b_dx dak_arcade1b_core dak_fused_games
-    RUNTIME DESTINATION bin
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
+    RUNTIME DESTINATION release/bin
+    LIBRARY DESTINATION release/lib
+    ARCHIVE DESTINATION release/lib
 )
-install(DIRECTORY ${ARCADE1B_INCLUDE}/dak/arcade1b DESTINATION include)
+install(DIRECTORY "${DAK_INCLUDE_DIR}/dak/arcade1b" DESTINATION release/include)

@@ -103,6 +103,14 @@ static uint32_t expected_boss_angle(uint64_t seed, uint64_t tick)
         (uint32_t)((tick % DAK_FUSION_FULL_TURN) * UINT64_C(71));
     return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
 }
+static uint32_t expected_attack_angle(uint64_t seed, uint64_t tick)
+{
+    const uint32_t seed_part =
+        (uint32_t)((seed ^ UINT64_C(0xF1E1D5)) >> 23U);
+    const uint32_t tick_part =
+        (uint32_t)((tick % DAK_FUSION_FULL_TURN) * UINT64_C(127));
+    return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
+}
 
 static int test_boss_phase_lock(void)
 {
@@ -138,6 +146,69 @@ static int test_boss_phase_lock(void)
           "beat pulse must still shift the player phase");
     CHECK(state.boss_hp == 6U,
           "wrong post-pulse phase must not damage the Warden");
+    return 0;
+}
+
+static int test_warden_attack_telegraph_contract(void)
+{
+    const uint64_t seed = UINT64_C(0xC0FFEE);
+    const uint32_t attack_angle = expected_attack_angle(seed, 36U);
+    DakFusionState state;
+    DakFusionInput input = {0U, 0U, 1U, 0U};
+
+    CHECK(DAK_FUSION_WARDEN_ATTACK_INTERVAL_TICKS == 36U,
+          "host telegraph and simulation share the 36-tick strike cadence");
+    CHECK(dak_fusion_state_init(&state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+          "Warden attack state initialization");
+    state.tick_index = 34U;
+    state.orbit_speed_q16 = 0;
+    state.orbit_angle_q16 = (int32_t)attack_angle;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "non-impact tick advances without damage");
+    CHECK(state.hull == 1000U, "the warning interval is not itself a hit");
+
+    state.tick_index = 35U;
+    state.orbit_angle_q16 = (int32_t)attack_angle;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "scheduled counterattack resolves");
+    CHECK(state.hull == 935U && state.last_hit_tick == 36U,
+          "unshielded player is damaged only on the scheduled strike tick");
+
+    CHECK(dak_fusion_state_init(&state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+          "shielded Warden attack state initialization");
+    state.tick_index = 35U;
+    state.orbit_speed_q16 = 0;
+    state.orbit_angle_q16 = (int32_t)attack_angle;
+    state.shield_ticks = 2U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "resonant shield covers scheduled strike");
+    CHECK(state.hull == 1000U, "active resonant shield prevents strike damage");
+    return 0;
+}
+
+static int test_six_seal_victory(void)
+{
+    const uint64_t seed = UINT64_C(0x1020304050607080);
+    DakFusionState state;
+    DakFusionInput input = {1U, 0U, 1U, 0U};
+
+    CHECK(dak_fusion_state_init(&state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+          "six-seal encounter initialization");
+    state.orbit_speed_q16 = 0;
+    for (uint32_t strike = 1U; strike <= 6U; ++strike) {
+        const uint64_t strike_tick = (uint64_t)strike * DAK_FUSION_BEAT_INTERVAL_TICKS;
+        const uint32_t vulnerable_phase =
+            (uint32_t)((strike_tick / 96U + (seed >> 5U)) & 1U);
+        state.tick_index = strike_tick - 1U;
+        state.orbit_angle_q16 = (int32_t)expected_boss_angle(seed, strike_tick);
+        state.phase_layer = vulnerable_phase ^ 1U;
+        CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+              "phase-locked seal strike advances");
+        CHECK(state.boss_hp == 6U - strike,
+              "each aligned beat and phase breaks exactly one seal");
+    }
+    CHECK(state.outcome == (uint32_t)DAK_FUSION_WON,
+          "six broken seals complete the Rift Warden encounter");
     return 0;
 }
 
@@ -177,8 +248,10 @@ int main(void)
           "Rift Warden deterministic regression");
     CHECK(test_integrated_controls() == 0, "cross-coupled controls regression");
     CHECK(test_boss_phase_lock() == 0, "phase-locked boss combat regression");
+    CHECK(test_warden_attack_telegraph_contract() == 0, "Warden attack telegraph regression");
+    CHECK(test_six_seal_victory() == 0, "six-seal encounter progression regression");
     CHECK(test_rejects_invalid_input() == 0, "input-boundary regression");
 
-    puts("DAK fused game core passed: determinism, integrated controls and input bounds.");
+    puts("DAK fused game core passed: determinism, integrated controls, six-seal combat and attack timing.");
     return 0;
 }
