@@ -62,7 +62,7 @@ QString cardStyle()
         "QLabel#appName { color:#FFFFFF; font-size:16px; font-weight:700; }"
         "QLabel#appState { color:#E5E5E5; font-size:10px; font-weight:600; }"
         "QLabel#appDescription { color:#E5E5E5; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFD700; color:#0A0A0A; border:0; border-radius:9px; min-height:36px; padding:7px 14px; font-weight:700; }"
+        "QPushButton#launchButton { background:#FFD700; color:#0A0A0A; border:0; border-radius:9px; min-height:44px; padding:8px 14px; font-weight:700; }"
         "QPushButton#launchButton:hover { background:#FFE6A3; }"
         "QPushButton#launchButton:focus { border:2px solid #FFE6A3; }");
 }
@@ -103,7 +103,7 @@ QString desktopStyle()
         QLabel#hostContext { color: @DAK_MUTED@; font-size: 8pt; }
         QLineEdit, QComboBox {
             background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
-            border-radius: 10px; padding: 10px 12px; min-height: 22px;
+            border-radius: 10px; padding: 10px 12px; min-height: 44px;
             selection-background-color: @DAK_ACCENT@; selection-color: @DAK_PAGE@;
         }
         QLineEdit:focus, QComboBox:focus { border: 1px solid @DAK_ACCENT@; }
@@ -114,7 +114,7 @@ QString desktopStyle()
         QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
         QPushButton {
             background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
-            border-radius: 10px; padding: 9px 13px; min-height: 34px; font-weight: 700;
+            border-radius: 10px; padding: 10px 13px; min-height: 44px; font-weight: 700;
         }
         QPushButton:hover { background: @DAK_SELECTION@; border-color: @DAK_ACCENT@; }
         QPushButton:pressed { background: @DAK_BORDER@; }
