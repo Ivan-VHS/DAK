@@ -230,7 +230,7 @@ static void update_adaptive_scale(RwState *state)
     ratio = (successes * 1000u) / total;
     if (ratio >= 750u) state->adaptive_scale_permille = 1150;
     else if (ratio <= 350u) state->adaptive_scale_permille = 850;
-    else state->adaptive_scale_permille = (int16_t)(900u + ((ratio - 350u) * 400u) / 400u);
+    else state->adaptive_scale_permille = (int16_t)(850u + ((ratio - 350u) * 300u) / 400u);
     if (state->adaptive_scale_permille < 850) state->adaptive_scale_permille = 850;
     if (state->adaptive_scale_permille > 1150) state->adaptive_scale_permille = 1150;
 }
@@ -242,6 +242,8 @@ static void player_take_hit(RwState *state, uint32_t damage)
     state->player_combo_count = 0u;
     state->player_combo_multiplier_permille = 1000u;
     state->counter_available = 0u;
+    state->strike_pending = 0u;
+    state->player_strike_ticks = 0u;
     state->parry_armed = 0u;
     state->shift_armed = 0u;
     state->event_mask |= RW_EVENT_PLAYER_HIT;
@@ -289,12 +291,12 @@ static void resolve_defense(RwState *state)
 
     if (state->parry_armed != 0u && def.unblockable == 0u) {
         state->parries_successful++;
-        state->boss_stagger_ticks = RW_MS_TICKS(500u);
-        state->counter_available = 1u;
+        state->boss_stagger_ticks = state->parry_quality == 2u
+            ? RW_MS_TICKS(750u) : RW_MS_TICKS(350u);
+        state->counter_available = state->parry_quality == 2u ? 1u : 0u;
         state->counter_elapsed_ticks = 0u;
         if (state->parry_quality == 2u) {
             state->event_mask |= RW_EVENT_PERFECT_PARRY;
-            state->boss_stagger_ticks = RW_MS_TICKS(750u);
         }
         state->boss_mode = RW_BOSS_STAGGERED;
         state->recovery_remaining = 0u;
@@ -305,7 +307,7 @@ static void resolve_defense(RwState *state)
     }
     if (state->shift_armed != 0u && matching_shift != 0u) {
         state->shifts_successful++;
-        state->boss_stagger_ticks = RW_MS_TICKS(420u);
+        state->boss_stagger_ticks = RW_MS_TICKS(750u);
         state->counter_available = 1u;
         state->counter_elapsed_ticks = 0u;
         state->invulnerability_ticks = RW_MS_TICKS(150u);
@@ -346,6 +348,34 @@ static void start_sequence_member(RwState *state)
     state->event_mask |= RW_EVENT_ATTACK_TELEGRAPH;
 }
 
+static void resolve_pending_strike(RwState *state)
+{
+    static const uint16_t base_damage = 80u;
+    uint16_t chain;
+    uint16_t multiplier;
+    uint32_t damage;
+
+    if (state->strike_pending == 0u) return;
+    state->strike_pending = 0u;
+    state->player_strike_ticks = 0u;
+
+    if (state->boss_mode != RW_BOSS_RECOVERY &&
+        state->boss_mode != RW_BOSS_STAGGERED) {
+        state->player_combo_count = 0u;
+        state->player_combo_multiplier_permille = 1000u;
+        return;
+    }
+
+    chain = state->player_combo_count >= 3u ? 0u : state->player_combo_count;
+    multiplier = (uint16_t)(1000u + chain * 250u);
+    damage = ((uint32_t)base_damage * multiplier) / 1000u;
+    boss_take_hit(state, damage, 0);
+    state->player_combo_count = (uint16_t)(chain + 1u);
+    state->player_combo_multiplier_permille = multiplier;
+    state->combo_timeout_ticks = RW_MS_TICKS(420u);
+    state->event_mask |= RW_EVENT_COMBO;
+}
+
 static void process_action(RwState *state, const RwConfig *config, RwInput input)
 {
     const RwAction action = (RwAction)input.action;
@@ -373,22 +403,13 @@ static void process_action(RwState *state, const RwConfig *config, RwInput input
             state->event_mask |= RW_EVENT_GUARD_BAIT;
             return;
         }
-        if (state->boss_mode == RW_BOSS_RECOVERY ||
-            state->boss_mode == RW_BOSS_STAGGERED) {
-            static const uint16_t damage[3] = {80u, 105u, 135u};
-            uint16_t chain = state->player_combo_count;
-            if (chain >= 3u) chain = 2u;
-            boss_take_hit(state, damage[chain], 0);
-            state->player_combo_count = (uint16_t)(chain + 1u);
-            state->player_combo_multiplier_permille = (uint16_t)(1000u + chain * 250u);
-            state->combo_timeout_ticks = config->combo_timeout_ticks;
+        if ((state->boss_mode == RW_BOSS_RECOVERY ||
+             state->boss_mode == RW_BOSS_STAGGERED) &&
+            state->strike_pending == 0u) {
+            state->strike_pending = 1u;
             state->player_strike_ticks = config->strike_startup_ticks;
-            state->event_mask |= RW_EVENT_COMBO;
-            if (state->player_combo_count >= 3u) {
-                state->player_combo_count = 0u;
-                state->player_combo_multiplier_permille = 1000u;
-            }
-        } else {
+        } else if (state->boss_mode != RW_BOSS_RECOVERY &&
+                   state->boss_mode != RW_BOSS_STAGGERED) {
             state->player_combo_count = 0u;
             state->player_combo_multiplier_permille = 1000u;
         }
@@ -571,7 +592,10 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
             state->counter_available = 0u;
         }
     }
-    if (state->player_strike_ticks > 0u) --state->player_strike_ticks;
+    if (state->strike_pending != 0u && state->player_strike_ticks > 0u)
+        --state->player_strike_ticks;
+    if (state->strike_pending != 0u && state->player_strike_ticks == 0u)
+        resolve_pending_strike(state);
     consume_input(state, &config);
 
     if (state->boss_stagger_ticks > 0u) {
@@ -649,6 +673,7 @@ RwStatus rw_validate_state(const RwState *state)
         state->adaptive_scale_permille < 850 ||
         state->adaptive_scale_permille > 1150 ||
         state->player_combo_count > 3u ||
+        state->strike_pending > 1u ||
         state->player_combo_multiplier_permille < 1000u ||
         state->player_combo_multiplier_permille > 1500u ||
         state->player_root_q16[0] != 0 || state->player_root_q16[1] != 0 ||
