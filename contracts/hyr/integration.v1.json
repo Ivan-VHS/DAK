@@ -1,6 +1,6 @@
 {
   "schema": "dak.hyr-reaper-host-integration.v1",
-  "version": 2,
+  "version": 1,
   "identity": {
     "product": "HopeYouRise",
     "abbreviation": "HYR",
@@ -9,20 +9,11 @@
   },
   "source": {
     "repository": "Ivan-VHS/Reaper",
-    "pinned_commit": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
+    "pinned_commit": "dbb58c87842de138f8ffad817e0806491649899b",
     "engine_path": "hyr",
     "engine_cmake_target": "hyr",
     "engine_header": "hyr/include/hyr/hyr.h",
-    "scene_header": "hyr/include/hyr/hyr_scene.h",
-    "collision_header": "hyr/include/hyr/hyr_collision.h",
-    "animation_header": "hyr/include/hyr/hyr_animation.h",
     "application_manifest": "applications/hope_you_rise/manifest.v1.json",
-    "native_systems": [
-      "q16-matrix-and-projection",
-      "generation-safe-scene-graph",
-      "3d-aabb-narrow-phase-contact",
-      "tick-based-animation-and-frame-events"
-    ],
     "policy_targets": [
       "reaper_hope_you_rise_combat",
       "reaper_hope_you_rise_presentation"
@@ -37,10 +28,9 @@
   },
   "ownership": {
     "hyr": "generic-engine-runtime",
-    "reaper": "language-contracts-and-optional-game-policy",
+    "reaper": "language-contracts-and-game-policy",
     "dak": "unprivileged-user-space-host-and-platform-lifecycle",
-    "consuming_game": "authoritative-gameplay-domain-state",
-    "audio": "external-audio-owner"
+    "consuming_game": "authoritative-gameplay-domain-state"
   },
   "runtime": {
     "boundary": "unprivileged-user-space",
@@ -75,38 +65,44 @@
   "potreby_profile": {
     "authoritative_world": "Potreby-C17",
     "integration_mode": "external_world_presentation",
+    "tick_rate_hz": 60,
     "instantiate_mutable_hyr_world": false,
-    "bridge_status": "deferred-pending-public-animation-render-api-and-cmake-reconciliation"
+    "snapshot_fields": [
+      "fighter_state",
+      "current_move",
+      "facing",
+      "horizontal_movement",
+      "frame_index",
+      "hitstop_state"
+    ],
+    "presentation_motions": [
+      "idle",
+      "walk",
+      "light",
+      "heavy",
+      "special",
+      "guard",
+      "hit_reaction"
+    ],
+    "freeze_clip_time_during_hitstop": true
   },
   "policy": {
     "kernel_loading": false,
     "automatic_build": false,
     "automatic_execution": false,
-    "implicit_filesystem_access": false,
-    "implicit_network_access": false,
-    "implicit_process_launch": false,
-    "implicit_device_access": false,
-    "audio_mixer": false,
-    "dsp_engine": false,
     "imported_source_is_not_trusted_by_presence": true
   },
   "maturity": {
     "upstream_engine": "native-C17-library",
-    "native_scene_graph": "implemented-in-pinned-commit",
-    "native_projection_math": "implemented-in-pinned-commit",
-    "native_3d_aabb_contact": "implemented-in-pinned-commit-no-rigid-body-solver",
-    "native_animation_clock": "implemented-in-pinned-commit-no-skeletal-blend-graph",
-    "standalone_asan_ubsan_workflow": "added-ci-pending-result",
     "dak_host_adapter": "implemented-on-open-pr-767",
     "dak_engine_binding": "implemented-on-open-pr-767",
+    "reaper_combat_and_presentation": "upstream-native-libraries",
     "real_dak_capability_provider": "required",
     "real_input_provider": "required",
     "real_window_and_surface_provider": "required",
     "mora_launch_and_package_delivery": "required",
-    "potreby_live_window_composition": "deferred",
+    "potreby_live_window_composition": "not-qualified",
     "gpu_renderer": "not_implemented",
-    "asset_decoding_and_streaming": "not_implemented",
-    "full_3d_physics_solver": "not_implemented",
-    "editor": "not_implemented"
+    "asset_decoding_and_streaming": "not_implemented"
   }
 }
