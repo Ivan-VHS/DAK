@@ -71,7 +71,7 @@ export craft ownership_contract_valid(entries) {
 # Selection is review-only. Dependency resolution and execution remain native
 # responsibilities; this function never claims that a selection is runnable.
 export craft subsystem_selection_valid(selected_ids) {
-    when kind(selected_ids) != "list" or size(selected_ids) == 0 { yield false }
+    when kind(selected_ids) != "list" or size(selected_ids) == 0 or size(selected_ids) > 55 { yield false }
     each selected_id in selected_ids {
         when kind(selected_id) != "number" or selected_id <= 0 or selected_id > 55 or selected_id % 1 != 0 { yield false }
         vary occurrences := 0
