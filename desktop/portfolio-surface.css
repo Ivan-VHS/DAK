@@ -1,0 +1,27 @@
+
+/* Duck / Mora — app-level work surface polish. Presentation only. */
+#shell .topbar { background: #090909; border-bottom: 1px solid #303030; }
+#shell .sidebar { background: #101010; border-right-color: #303030; }
+#shell .workspace { background-color: #090909; }
+#shell .nav-item,#shell .project-item { border-radius: 9px; }
+#shell .nav-item.active,#shell .project-item.active { color:#ffe600; background:rgba(255,230,0,.08); border-color:rgba(255,230,0,.26); box-shadow:inset 3px 0 #ffe600; }
+#shell .metric-card,#shell .mora-catalog-panel,#shell .mora-tray-panel,#shell .surface,#shell .files-panel,#shell .network-panel,#shell .notifications-panel {
+  background:linear-gradient(145deg,#1a1a1a,#101010);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+#shell .metric-card { padding:17px; }
+#shell .metric-number { color:#fff; font-variant-numeric:tabular-nums; }
+#shell .metric-card .metric-icon { color:#ffe600; }
+#shell .mora-catalog-head,#shell .mora-catalog-bar { border-color:#303030; }
+#shell .mora-workspaces button,#shell .mora-tray-toggles button { border-radius:9px; }
+#shell .app-dialog { background:#101010; color:#fff; border:1px solid rgba(255,230,0,.25); border-radius:18px; box-shadow:0 28px 90px rgba(0,0,0,.62); }
+#shell .app-dialog::backdrop { background:rgba(0,0,0,.76); backdrop-filter:blur(14px); }
+#shell .app-dialog button { border-radius:9px; }
+#shell .toast { border:1px solid #454545; border-radius:11px; background:#171717; color:#fff; }
+@media(max-width:760px) {
+  #shell .workspace { padding-inline:12px; }
+  #shell .metric-grid { gap:9px; }
+  #shell .app-dialog { max-width:calc(100vw - 20px); }
+}
