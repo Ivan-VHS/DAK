@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "name": "DAK Screenshot Atlas",
+  "description": "Evidence-labelled gallery for DAK and Ivan-VHS application surfaces.",
+  "captureProfiles": {
+    "desktop": {
+      "viewport": "1600x1000",
+      "deviceScaleFactor": 3.1622776601683795,
+      "format": "PNG · lossless",
+      "expectedPixels": "5060x3162"
+    },
+    "mobile": {
+      "viewport": "430x932",
+      "deviceScaleFactor": 3.1622776601683795,
+      "format": "PNG · lossless",
+      "expectedPixels": "1360x2947"
+    },
+    "pixelMultiplier": 10,
+    "resolutionPolicy": "Ten times the total pixel count at unchanged CSS viewport geometry and aspect ratio."
+  },
+  "projects": [
+    {
+      "id": "mora-desktop",
+      "name": "Mora Desktop",
+      "repository": "DAK",
+      "surface": "Browser desktop shell",
+      "kind": "live",
+      "captureFile": "mora-desktop.png",
+      "baselineImage": "../../assets/screenshots/dak-desktop.png",
+      "baselineUpdatedAt": "2026-12-15T03:08:00Z",
+      "liveUrl": "https://ivan-vhs.github.io/DAK/desktop/",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/tree/main/desktop",
+      "note": "Реально отрисованная host-side browser-оболочка. Демонстрационные системные показатели не являются телеметрией хоста."
+    },
+    {
+      "id": "anthem-mobile",
+      "name": "DAK ANTHEM",
+      "repository": "DAK",
+      "surface": "Mobile PWA shell",
+      "kind": "live",
+      "captureFile": "anthem-mobile.png",
+      "baselineImage": "../../assets/screenshots/dak-mobile.png",
+      "baselineUpdatedAt": "2026-12-15T03:08:00Z",
+      "liveUrl": "https://ivan-vhs.github.io/DAK/mobile-dak/",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/tree/main/mobile-dak",
+      "note": "Реально отрисованная touch-first PWA-оболочка. Системная kernel session не подключена."
+    },
+    {
+      "id": "control-center",
+      "name": "Mora Control Center",
+      "repository": "DAK",
+      "surface": "Browser product workspace",
+      "kind": "live",
+      "captureFile": "control-center.png",
+      "baselineImage": null,
+      "baselineUpdatedAt": null,
+      "liveUrl": "https://ivan-vhs.github.io/DAK/control-center/",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/tree/main/control-center",
+      "note": "Опубликованная продуктовая панель. Числа каталога — snapshot, не live-метрики ядра или CI."
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper Studio",
+      "repository": "Reaper",
+      "surface": "Native desktop IDE",
+      "kind": "baseline",
+      "baselineImage": "https://raw.githubusercontent.com/Ivan-VHS/Reaper/main/assets/screenshots/reaper-studio.png",
+      "baselineUpdatedAt": "2026-12-19T20:31:01Z",
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/Reaper",
+      "note": "Последний репозиторный кадр Studio. Для статуса fresh native capture требуется запуск текущей Windows-сборки и проверка окна."
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki Workstation",
+      "repository": "Pytyliki",
+      "surface": "Native processor workbench",
+      "kind": "baseline",
+      "baselineImage": "../../projects/pytyliki/assets/screenshots/pytyliki-workstation.png",
+      "baselineUpdatedAt": "2026-11-25T20:13:13Z",
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/Pytyliki",
+      "note": "Снимок из DAK federation snapshot; текущая отдельная native-сборка здесь не запускалась."
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague Workbench",
+      "repository": "OPlague",
+      "surface": "Native device workbench",
+      "kind": "baseline",
+      "baselineImage": "../../projects/oplague/assets/screenshots/oplague-workbench.png",
+      "baselineUpdatedAt": "2026-11-25T20:13:13Z",
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/OPlague",
+      "note": "Снимок из DAK federation snapshot; не подтверждает запуск актуального native-окна."
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample Studio",
+      "repository": "VentuSample",
+      "surface": "Native sample workstation",
+      "kind": "baseline",
+      "baselineImage": "../../projects/ventusample/assets/screenshots/ventusample-studio.png",
+      "baselineUpdatedAt": "2026-11-25T20:13:13Z",
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/VentuSample",
+      "note": "Снимок из DAK federation snapshot; новый native-захват требует Windows/Qt runtime."
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad",
+      "repository": "Kaskad",
+      "surface": "Published web surface",
+      "kind": "baseline",
+      "baselineImage": "https://raw.githubusercontent.com/Ivan-VHS/Kaskad/main/assets/screenshots/kaskad-live-site.png",
+      "baselineUpdatedAt": "2026-12-09T02:45:36Z",
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/Kaskad",
+      "note": "Снимок опубликованного сайта из репозитория, не доказательство native-окна."
+    },
+    {
+      "id": "memento",
+      "name": "MEMENTO",
+      "repository": "MEMENTO",
+      "surface": "Application design",
+      "kind": "concept",
+      "baselineImage": "https://raw.githubusercontent.com/Ivan-VHS/MEMENTO/main/docs/uiux/hero.svg",
+      "baselineUpdatedAt": null,
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/MEMENTO",
+      "note": "Концептуальная графика. PNG-снимок проверяемого запущенного GUI в репозитории не обнаружен."
+    },
+    {
+      "id": "ynifed",
+      "name": "Ynifed",
+      "repository": "Ynifed",
+      "surface": "Decision workbench",
+      "kind": "concept",
+      "baselineImage": "https://raw.githubusercontent.com/Ivan-VHS/Ynifed/main/docs/uiux/hero.svg",
+      "baselineUpdatedAt": null,
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/Ynifed",
+      "note": "Концептуальная графика; отдельный кадр фактически запущенного окна не обнаружен."
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "repository": "SAM",
+      "surface": "CLI / automation control plane",
+      "kind": "cli",
+      "baselineImage": null,
+      "baselineUpdatedAt": null,
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/SAM",
+      "note": "Проект ориентирован на CLI и автоматизацию. Вместо выдуманного GUI здесь нужен терминальный session capture."
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen",
+      "repository": "Kungen",
+      "surface": "Knowledge and training platform",
+      "kind": "concept",
+      "baselineImage": "https://raw.githubusercontent.com/Ivan-VHS/Kungen/main/docs/assets/visual-atlas/kungen-social-preview.svg",
+      "baselineUpdatedAt": null,
+      "liveUrl": null,
+      "sourceUrl": "https://github.com/Ivan-VHS/Kungen",
+      "note": "Social/visual-atlas graphic, не снимок работающего приложения."
+    }
+  ]
+}
