@@ -1,31 +1,31 @@
-# Potreby — playable browser host
+# Potreby — Neo Arcade visual showcase
 
-Run from the repository root:
+This folder contains a self-contained browser preview for the current Potreby art direction.
+
+## Open it
+
+Open `index.html` directly in a modern browser, or serve the repository root locally:
 
 ```sh
-python3 -m http.server 8000
+python -m http.server 8000
 ```
 
-Open:
+Then visit `http://localhost:8000/apps/potreby/preview/`.
 
-`http://localhost:8000/apps/potreby/preview/playable-arena.html`
+No package install, remote font, CDN, network asset or build step is required.
 
-## Play modes
+## What is shown
 
-- One player versus adaptive CPU.
-- Local two-player mode.
-- 15 selectable fighters, nine arenas, round timer and match flow.
-- Authored move startup/active/recovery frames and 2D hitbox/hurtbox collision.
-- 40 shared techniques with fighter-specific mastery values.
-- 15 individual 64-frame SVG atlases; seven clips per fighter.
-- Touch controls, pause, restart, hitbox debug overlay and installable offline PWA.
+- A responsive arcade presentation shell with a compact navigation/header system.
+- A cinematic dojo-stage study with readable, callsign-only HUD elements.
+- The canonical nonhuman fighter identities: AXIS-7 (five offset mineral plates) and LOOM-3 (a folded ribbon-knot with three orbiting prisms).
+- Small showcase-only controls for switching layout labels and previewing a short impact flash.
+- The visual profile's 480×270 logical canvas, 3× integer scale, 60 Hz simulation target and 24-color fighter budget as design metadata.
 
-## Controls
+The page intentionally uses an illustrative stage composition. Existing SVG sources are reused on the fighter cards; inline SVG in the arena is presentation artwork only.
 
-Keyboard controls are shown on the game screen. Touch controls appear on narrow screens. Use the match setup to choose fighters, arena and opponent mode.
+## Scope boundary
 
-The service worker caches the game page, roster, arena and technique data, manifest, icon and all 15 fighter atlases. The first visit requires the repository to be served over HTTP(S); after the cache is populated, the PWA can open offline.
+This is a **visual showcase**, not a playable match and not a replacement renderer. Its controls do not send game input, advance simulation, alter health, resolve hitboxes or write player data. The combat core and its public interfaces are unchanged.
 
-This browser host has its own JavaScript 60 Hz match simulation. It is not yet a WebAssembly front-end for the native C17/Reaper core, and it does not share authoritative match state with the separate C++20/X11 host.
-
-No audio APIs, audio assets or audio runtime are included. Online multiplayer is not implemented.
+Do not import the showcase SVG composition as a sprite atlas. Runtime integration still requires approved frame sequences, atlas packing, a renderer consuming DAK's render packets, golden screenshots and pixel-level regression evidence.
