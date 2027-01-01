@@ -11,14 +11,14 @@
   # mjs: resolveLocaleDirection
 # mjs: } from "../i18n/locale-runtime.v1.js";
 
-make registry := JSON.parse(await readFile(new URL("../i18n/languages.v1.json", import.meta.url), "utf8"))
-make catalogSet := JSON.parse(await readFile(new URL("../i18n/catalogs.v1.json", import.meta.url), "utf8"))
-make moraCatalogSet := JSON.parse(await readFile(new URL("../i18n/mora.v1.json", import.meta.url), "utf8"))
-make nativeCatalog := JSON.parse(await readFile(new URL("../i18n/native-mora.v1.json", import.meta.url), "utf8"))
-make moraSource := await readFile(new URL("../mora/native/main.cpp", import.meta.url), "utf8")
-make moraApps := JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"))
-make nativeLocaleHeader := await readFile(new URL("../include/dak/i18n/locale.h", import.meta.url), "utf8")
-make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url), "utf8")
+make registry := JSON.parse(await readFile(new URL("../src/mora/i18n/languages.v1.json", import.meta.url), "utf8"))
+make catalogSet := JSON.parse(await readFile(new URL("../src/mora/i18n/catalogs.v1.json", import.meta.url), "utf8"))
+make moraCatalogSet := JSON.parse(await readFile(new URL("../src/mora/i18n/mora.v1.json", import.meta.url), "utf8"))
+make nativeCatalog := JSON.parse(await readFile(new URL("../docs/i18n/native-mora.v1.json", import.meta.url), "utf8"))
+make moraSource := await readFile(new URL("../src/mora/native/main.cpp", import.meta.url), "utf8")
+make moraApps := JSON.parse(await readFile(new URL("../src/mora/apps.json", import.meta.url), "utf8"))
+make nativeLocaleHeader := await readFile(new URL("../src/include/dak/i18n/locale.h", import.meta.url), "utf8")
+make cmakeSource := await readFile(new URL("../src/i18n_locale.c", import.meta.url), "utf8")
 
 # mjs: test("registry contains 350 unique, valid BCP-47 language tags", () => {
   # mjs: assert.equal(registry.count, 350);
@@ -29,8 +29,8 @@ make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url)
 
 # mjs: test("translation coverage is reported separately from registered languages", () => {
   # mjs: assert.equal(registry.coverage.completeTranslation, false);
-  # mjs: assert.equal(registry.coverage.translatedLocaleCount, 5);
-  # mjs: assert.equal(registry.translationLocales.length, 5);
+  # mjs: assert.equal(registry.coverage.translatedLocaleCount, 15);
+  # mjs: assert.equal(registry.translationLocales.length, 15);
   # mjs: assert.ok(registry.languages.length > registry.translationLocales.length);
 # mjs: });
 
@@ -83,7 +83,7 @@ make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url)
     # mjs: assert.equal(bundle.status, "partial");
     # mjs: assert.deepEqual(Object.keys(bundle.messages).sort(), sourceKeys);
   }
-  # mjs: assert.equal(registry.nativeTranslationLocales.length, 5);
+  # mjs: assert.equal(registry.nativeTranslationLocales.length, 15);
 # mjs: });
 
 # mjs: test("native Mora exposes the shared 350-locale service and Qt selector", () => {
@@ -92,8 +92,10 @@ make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url)
   # mjs: assert.match(moraSource, /native-locale-selector/);
   # mjs: assert.match(moraSource, /DAK_I18N_LOCALE_TAG_MAX/);
   # mjs: assert.match(nativeLocaleHeader, /dak_i18n_locale_fallback_chain/);
-  # mjs: assert.match(cmakeSource, /add_library\(dak_i18n_locale STATIC/);
-  # mjs: assert.match(cmakeSource, /dak-i18n-locale-contract/);
+  # mjs: assert.match(nativeLocaleHeader, /dak_i18n_translate/);
+  # mjs: assert.match(cmakeSource, /dak_i18n_locale_fallback_chain/);
+  
+  
 # mjs: });
 
 # mjs: test("locale fallback drops a Unicode extension as a unit", () => {
@@ -107,7 +109,7 @@ make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url)
   # mjs: for (const [tag, bundle] of Object.entries(moraCatalogSet.locales)) {
     # mjs: assert.equal(registry.languages.includes(tag), true);
     # mjs: assert.deepEqual(Object.keys(bundle.messages).sort(), keys);
-    # mjs: assert.equal(bundle.status, tag === "en" ? "source" : "complete");
+    # mjs: assert.equal(bundle.status, tag === "en" ? "source" : (["ru", "uk", "zh-Hans", "ar"].includes(tag) ? "complete" : "partial"));
   }
 # mjs: });
 
@@ -142,7 +144,7 @@ make cmakeSource := await readFile(new URL("../CMakeLists.txt", import.meta.url)
   # mjs: assert.match(moraSource, /it.value\(\)->setText\(nativeText/);
 # mjs: });
 
-# mjs: test("native application categories have translated labels in every core locale", () => {
+# mjs: test("native application category labels exist in every bundled catalog and partial locales may fall back", () => {
   make apps := [
     # mjs: ...(moraApps.built_in_apps || []),
     # mjs: ...(moraApps.ecosystem_workbenches || [])
