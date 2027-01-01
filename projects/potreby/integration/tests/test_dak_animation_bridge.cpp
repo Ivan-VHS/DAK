@@ -75,6 +75,7 @@ int main() {
     DakGameRenderBatch batches[1]{};
     DakGameRenderReport report{};
 
+    /* Rewind so one authoritative tick selects the active visual frame. */
     assert(bridge.start(clip) == DAK_GAME_OK);
     assert(bridge.advanceAndPrepareRenderFrame(
         clip, 1U, DAK_GAME_ANIMATION_Q16_ONE, actor, render_catalog, render_config,
@@ -82,7 +83,7 @@ int main() {
         instances, 1U, batches, 1U, report) == DAK_GAME_BUFFER_TOO_SMALL);
     assert(pose.asset_id == 102U);
 
-    /* Retry the returned pose after growing host buffers; do not tick twice. */
+    /* Retry the same pose after resizing caller buffers; do not advance twice. */
     assert(bridge.prepareRenderFrame(
         pose, actor, render_catalog, render_config,
         render_sprites, 1U, sort_keys, 1U, sort_scratch, 1U,
@@ -91,7 +92,7 @@ int main() {
     assert(instances[0].asset_id == 102U);
     assert(instances[0].resolved_asset_id == 102U);
 
-    /* Presentation stops during hitstop while the authoritative world may tick. */
+    /* Hitstop freezes the visual timeline without freezing authoritative combat. */
     const std::uint64_t frozen_frame = pose.frame_index;
     assert(bridge.advanceAndPrepareRenderFrame(
         clip, 4U, 0U, actor, render_catalog, render_config,

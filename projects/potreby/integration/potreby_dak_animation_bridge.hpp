@@ -32,8 +32,8 @@ public:
                                       std::size_t &required_count_out) const noexcept;
     DakGameStatus validateRenderCatalog(const DakGameRenderCatalog &catalog) const noexcept;
     /*
-     * Convert a resolved pose into a complete CPU draw packet. All buffers
-     * are caller-owned and may be resized outside the real-time frame loop.
+     * Convert a pose into a complete CPU draw packet. Every array is caller
+     * owned and can be resized outside the presentation loop.
      */
     DakGameStatus prepareRenderFrame(
         const DakGameAnimationPose &pose,
@@ -53,10 +53,10 @@ public:
         DakGameRenderReport &report_out) const noexcept;
 
     /*
-     * Advances presentation with authoritative simulation ticks and prepares
-     * its packet. On a capacity shortfall the returned pose/player state is
-     * already advanced; resize buffers and retry prepareRenderFrame with that
-     * pose, never advance the same ticks twice.
+     * Advance the presentation pose from authoritative simulation ticks and
+     * immediately prepare the render packet. On a capacity shortfall the pose
+     * and player remain advanced; resize the caller buffers and retry
+     * prepareRenderFrame with pose_out without advancing the same ticks twice.
      */
     DakGameStatus advanceAndPrepareRenderFrame(
         const DakGameAnimationClip &clip,
