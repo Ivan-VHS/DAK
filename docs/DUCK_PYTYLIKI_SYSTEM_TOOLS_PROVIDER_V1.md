@@ -1,6 +1,6 @@
-# Duck + Pytyliki system tools provider v1
+# DAK + Pytyliki system tools provider v1
 
-Duck already owns the canonical 563-entry `DKSYS-0001`–`DKSYS-0563` catalogue. This integration preserves those IDs and adds an explicit mapping for the first 14 native Linux read-only probes. It does not fork or regenerate the catalogue.
+DAK already owns the canonical 563-entry `DKSYS-0001`–`DKSYS-0563` catalogue. This integration preserves those IDs and adds an explicit mapping for the first 14 native Linux read-only probes. It does not fork or regenerate the catalogue.
 
 ## Current integration state
 
@@ -8,7 +8,7 @@ Duck already owns the canonical 563-entry `DKSYS-0001`–`DKSYS-0563` catalogue.
 - Reaper admits only a bound DKSYS ID, an exact read capability, the trusted `linux-host-readonly-v1` target profile, and zero argument bytes.
 - The return value is `host-bootstrap-only` plus the existing typed request envelope. Reaper does not run an OS operation.
 - The Pytyliki submodule contains a C11 bootstrap compatibility module, not code compiled from Pytyliki source.
-- A native host execution adapter is **not attached** to the Duck runtime. The host must independently validate caller identity, grant provenance and target identity before dispatching.
+- A native host execution adapter is **not attached** to the DAK runtime. The host must independently validate caller identity, grant provenance and target identity before dispatching.
 
 ## Bound IDs
 
@@ -30,4 +30,4 @@ The other 549 entries remain policy-catalogued/native-adapter-required. Their pr
 
 `tests/reaper/pytyliki_host_provider_v1.rpr` checks catalogue consistency, all 14 mapping rows, read-only effects, capability admission, target mismatch, unsupported arguments, and rejection of unbound write/privileged entries. It runs under both the Reaper reference interpreter and VM in CI.
 
-The separate provider workflow builds and tests the submodule bootstrap on Linux, then performs smoke probes. This still does not count as Duck kernel/userland runtime attachment.
+The separate provider workflow builds and tests the submodule bootstrap on Linux, then performs smoke probes. This still does not count as DAK kernel/userland runtime attachment.
