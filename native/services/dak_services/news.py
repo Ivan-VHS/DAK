@@ -304,7 +304,7 @@ class NewsService:
         refresh_seconds: int = REFRESH_SECONDS,
     ) -> None:
         self.state_directory = (state_directory or (
-            Path.home() / ".local" / "state" / "duckos"
+            Path.home() / ".local" / "state" / "dak"
         )).expanduser()
         self.cache_path = self.state_directory / "news-cache.json"
         self.sources = sources
@@ -466,7 +466,7 @@ class NewsService:
 
             self._worker = threading.Thread(
                 target=run,
-                name="duckos-news-refresh",
+                name="dak-news-refresh",
                 daemon=True,
             )
             self._worker.start()
@@ -504,7 +504,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format_string: str, *args: Any) -> None:
         # Keep local service output useful without logging query strings or feed content.
-        print(f"duckos-news: {self.address_string()} {format_string % args}")
+        print(f"dak-news: {self.address_string()} {format_string % args}")
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -542,7 +542,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
             return
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/news/health":
-            self._send_json(200, {"service": "duckos-newsroom", **self.news.status()})
+            self._send_json(200, {"service": "dak-newsroom", **self.news.status()})
             return
         if parsed.path == "/api/news/sources":
             self._send_json(200, {"sources": [

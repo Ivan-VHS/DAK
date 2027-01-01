@@ -1,3 +1,3 @@
-"""DAK user-space system tools."""
+"""DAK user-space tools."""
 
 __version__ = "0.1.0"

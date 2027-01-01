@@ -44,7 +44,7 @@ class DAKHub:
     """Coordinates service APIs without pretending to be a kernel supervisor."""
 
     def __init__(self, state_directory: Path | None = None) -> None:
-        default_directory = Path.home() / ".local" / "state" / "duckos"
+        default_directory = Path.home() / ".local" / "state" / "dak"
         self.state_directory = (state_directory or default_directory).expanduser()
         self.state_directory.mkdir(parents=True, exist_ok=True)
 
@@ -184,7 +184,7 @@ class DAKHub:
                 "Newsroom": {
                     **self.news.status(),
                     "backend": "trusted HTTPS RSS/Atom feeds",
-                    "api": "loopback JSON API; start with duckos news serve",
+                    "api": "loopback JSON API; start with dak news serve",
                 },
             },
             "wayland_session": bool(os.environ.get("WAYLAND_DISPLAY")),
@@ -289,7 +289,3 @@ class DAKHub:
             and result.get("status") == "confirmation-required",
         })
         return result
-
-
-# Compatibility alias for code importing the pre-migration class name.
-DuckOSHub = DakHub

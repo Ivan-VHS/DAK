@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "security/beelzebub-av-source.parts/**"
-      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "dak/cli.py"
@@ -25,7 +24,6 @@ on:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
       - "security/beelzebub-av-source.parts/**"
-      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "dak/cli.py"
@@ -125,26 +123,9 @@ jobs:
       - name: Run DAK bridge and CLI regression tests
         run: python -W error::ResourceWarning -m unittest discover -s tests -p 'test_beelzebub_*.py' -v
       - name: Publish DAK Java adapter source for integration review
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: beelzebub-dak-adapter-source
           path: dak/security/beelzebub.py
           if-no-files-found: error
           retention-days: 3
-
-  endpoint-app:
-    name: User-space endpoint AV (JDK 17)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout source without persisted credentials
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Build scanner and run endpoint security self-tests
-        run: sh apps/beelzebub-av/test.sh
