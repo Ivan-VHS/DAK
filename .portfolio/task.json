@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Reconcile the Duck user-space host transaction for HYR clock, ordered input, session authority, validated surface and presentation; preserve DAK source licensing and avoid kernel coupling.",
+  "contribution": "Define Duck user-space C ABI requirements for Zig-built host adapters, without kernel coupling or ambient device privileges.",
   "deliverables": [
-    "docs/HYR_HOST_INTEGRATION_RECONCILIATION_V1.md"
+    "docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md"
   ],
-  "evidence": "GitHub artifact commit 7c00e0d9afe5062b2539b1cd5ac885d13e13b8b8 created docs/HYR_HOST_INTEGRATION_RECONCILIATION_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "GitHub commit 01f593877cc5ae9a22bb0e6a1312d0d19de2d976 adds docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
 }
