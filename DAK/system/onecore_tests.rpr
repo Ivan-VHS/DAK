@@ -3,8 +3,16 @@ import "onecore.rpr" as onecore
 
 make identity := onecore["identity"]()
 assert(identity[0] == "dak.onecore", "OneCore ID is stable")
-assert(identity[1] == "DAK OneCore", "OneCore display name is stable")
+assert(identity[1] == "Duck OneCore", "OneCore display name is stable")
 assert(identity[3] == 55, "OneCore composes the 55 existing subsystem IDs")
+
+make catalogue_contract := onecore["catalogue_federation_contract"]()
+assert(catalogue_contract[0] == "dak.onecore.catalog-federation.v1",
+       "OneCore catalogue federation schema is stable")
+assert(catalogue_contract[1] == "system/onecore/catalogs.v1.json",
+       "OneCore uses one canonical nested catalogue manifest")
+assert(catalogue_contract[2] == 1,
+       "all symbolic and round-count registries resolve under one root entry")
 
 make ids := onecore["subsystem_ids"]()
 assert(size(ids) == 55, "native registry has exactly 55 subsystem slots")

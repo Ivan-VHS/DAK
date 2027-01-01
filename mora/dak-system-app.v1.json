@@ -3,12 +3,14 @@
   "version": 1,
   "application": {
     "id": "dak-system",
-    "name": "DAK System",
+    "name": "Duck System",
     "kind": "single-native-system-center",
     "single_instance": true,
     "section_count": 22,
     "default_authority": "read-only",
-    "navigation": "one-window-local-sections"
+    "navigation": "one-window-local-sections",
+    "catalogue_root_entry_count": 1,
+    "catalogue_federation_manifest": "system/onecore/catalogs.v1.json"
   },
   "architecture": {
     "kernel_registry": "kernel/subsystems/system.{h,c}",
@@ -41,7 +43,13 @@
         "subsystems": 25,
         "scope": "devices, storage, networking, graphics, services and recovery"
       }
-    ]
+    ],
+    "catalogue_federation": {
+      "manifest": "system/onecore/catalogs.v1.json",
+      "schema": "dak.onecore.catalog-federation.v1",
+      "root_entry_count": 1,
+      "rule": "preserve-catalogue-owners-and-non-additive-counts"
+    }
   },
   "boundaries": {
     "unknown_section": "deny",

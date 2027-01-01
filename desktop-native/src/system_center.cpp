@@ -4,10 +4,12 @@
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
 #include "native_hardware_panels.hpp"
+#include "onecore_catalog.hpp"
 
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDir>
 #include <QFileDialog>
@@ -17,6 +19,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidget>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
@@ -28,6 +31,9 @@
 #include <QTableWidget>
 #include <QTabWidget>
 #include <QThread>
+#include <QTreeWidget>
+#include <QTreeWidgetItem>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QWidget>
@@ -99,23 +105,6 @@ QString findPython(QStringList *prefixArguments)
     return interpreter;
 }
 
-QString moduleStatus(const ApplicationCatalog &catalog, bool catalogReady,
-                     const QString &workbenchId)
-{
-    if (!catalogReady) return QStringLiteral("Каталог недоступен");
-    const ApplicationInfo *app = catalog.find(workbenchId);
-    if (app == nullptr) return QStringLiteral("Не зарегистрирован");
-    return app->launchable ? QStringLiteral("Готов на этом хосте")
-                           : QStringLiteral("Исходники или runtime не собраны");
-}
-
-void addModuleRow(QTableWidget *table, int row, const QString &name,
-                  const QString &role, const QString &status)
-{
-    table->setItem(row, 0, new QTableWidgetItem(name));
-    table->setItem(row, 1, new QTableWidgetItem(role));
-    table->setItem(row, 2, new QTableWidgetItem(status));
-}
 
 } // namespace
 
@@ -123,7 +112,7 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
 {
     auto *dialog = new QDialog(parent);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("DAK System Center"));
+    dialog->setWindowTitle(QStringLiteral("Duck OneCore"));
     dialog->resize(1160, 780);
     dialog->setMinimumSize(860, 600);
 
@@ -134,7 +123,7 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
     auto *header = new QWidget(dialog);
     auto *headerLayout = new QHBoxLayout(header);
     headerLayout->setContentsMargins(0, 0, 0, 4);
-    auto *title = makeHeading(QStringLiteral("DAK  /  SYSTEM CENTER"), header);
+    auto *title = makeHeading(QStringLiteral("DUCK  /  ONECORE"), header);
     title->setStyleSheet(QStringLiteral(
         "font-size:22px;font-weight:800;letter-spacing:1px;color:#FFD84D;"));
     auto *subtitle = makeBody(
@@ -146,9 +135,206 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
     headerLayout->addLayout(titleColumn, 1);
     layout->addWidget(header);
 
-    auto *tabs = new QTabWidget(dialog);
+    auto *rootTabs = new QTabWidget(dialog);
+    rootTabs->setDocumentMode(true);
+    layout->addWidget(rootTabs, 1);
+
+    auto *oneCorePage = new QWidget(rootTabs);
+    auto *oneCoreLayout = new QVBoxLayout(oneCorePage);
+    oneCoreLayout->setContentsMargins(12, 10, 12, 10);
+    oneCoreLayout->setSpacing(8);
+    oneCoreLayout->addWidget(makeHeading(
+        QStringLiteral("Duck OneCore · единая точка входа"), oneCorePage));
+    oneCoreLayout->addWidget(makeBody(
+        QStringLiteral("Все числовые и символические каталоги собраны под одной корневой записью. "
+                       "Вложенные реестры сохраняют свои исходные ID, владельцев, источники и зрелость; "
+                       "их количества не суммируются и не превращаются в фиктивный показатель готовности."),
+        oneCorePage));
+
+    OneCoreCatalogSnapshot federation;
+    QString federationError;
+    const bool federationReady = OneCoreCatalog::load(rootPath, &federation, &federationError);
+    auto *federationStatus = makeBody(
+        federationReady
+            ? QStringLiteral("Одна корневая запись · %1 групп · %2 реестров · локальные источники %3/%2")
+                  .arg(federation.groups.size())
+                  .arg(federation.catalogueCount())
+                  .arg(federation.sourcePresentCount())
+            : QStringLiteral("Каталог OneCore недоступен: %1").arg(federationError),
+        oneCorePage);
+    oneCoreLayout->addWidget(federationStatus);
+
+    auto *catalogSearch = new QLineEdit(oneCorePage);
+    catalogSearch->setPlaceholderText(QStringLiteral("Найти реестр, владельца, статус или источник…"));
+    oneCoreLayout->addWidget(catalogSearch);
+
+    auto *catalogTree = new QTreeWidget(oneCorePage);
+    catalogTree->setColumnCount(5);
+    catalogTree->setHeaderLabels({
+        QStringLiteral("OneCore / каталог"),
+        QStringLiteral("Объём"),
+        QStringLiteral("Владелец"),
+        QStringLiteral("Зрелость"),
+        QStringLiteral("Канонический источник")
+    });
+    catalogTree->setRootIsDecorated(true);
+    catalogTree->setAlternatingRowColors(true);
+    catalogTree->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    catalogTree->setSelectionMode(QAbstractItemView::SingleSelection);
+    catalogTree->setMinimumHeight(170);
+    catalogTree->setMaximumHeight(300);
+    catalogTree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    catalogTree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    catalogTree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    catalogTree->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+    catalogTree->header()->setSectionResizeMode(4, QHeaderView::Stretch);
+
+    QTreeWidgetItem *oneCoreRoot = nullptr;
+    if (federationReady) {
+        oneCoreRoot = new QTreeWidgetItem(catalogTree);
+        oneCoreRoot->setText(0, federation.applicationName);
+        oneCoreRoot->setText(1, QStringLiteral("1 корневая запись"));
+        oneCoreRoot->setToolTip(0, federation.entrypoint);
+        oneCoreRoot->setExpanded(true);
+
+        for (const OneCoreCatalogGroup &group : federation.groups) {
+            auto *groupItem = new QTreeWidgetItem(oneCoreRoot);
+            groupItem->setText(0, group.label);
+            groupItem->setText(1, QStringLiteral("%1 вложенных реестров")
+                .arg(group.catalogues.size()));
+            groupItem->setToolTip(0, group.description);
+            for (const OneCoreCatalogSource &catalogue : group.catalogues) {
+                auto *catalogueItem = new QTreeWidgetItem(groupItem);
+                catalogueItem->setText(0, catalogue.label);
+                catalogueItem->setText(1, QStringLiteral("%1 %2")
+                    .arg(catalogue.declaredCount)
+                    .arg(catalogue.unit));
+                catalogueItem->setText(2, catalogue.owner);
+                catalogueItem->setText(3, catalogue.maturity);
+                catalogueItem->setText(4, catalogue.sourcePath);
+                catalogueItem->setToolTip(0, catalogue.notes);
+                catalogueItem->setToolTip(4, catalogue.sourcePresent
+                    ? QStringLiteral("Локальный источник доступен")
+                    : QStringLiteral("Локальный источник отсутствует"));
+                catalogueItem->setData(0, Qt::UserRole, catalogue.id);
+                catalogueItem->setData(0, Qt::UserRole + 1, catalogue.canonicalSourcePath);
+                catalogueItem->setData(0, Qt::UserRole + 2, catalogue.referenceUrl);
+                catalogueItem->setData(0, Qt::UserRole + 3, catalogue.sourcePresent);
+            }
+        }
+        catalogTree->expandToDepth(1);
+    } else {
+        auto *unavailable = new QTreeWidgetItem(catalogTree);
+        unavailable->setText(0, QStringLiteral("OneCore manifest unavailable"));
+        unavailable->setToolTip(0, federationError);
+    }
+    oneCoreLayout->addWidget(catalogTree);
+
+    auto *catalogActions = new QWidget(oneCorePage);
+    auto *catalogActionsLayout = new QHBoxLayout(catalogActions);
+    catalogActionsLayout->setContentsMargins(0, 0, 0, 0);
+    auto *sourceStatus = makeBody(
+        QStringLiteral("Выберите вложенный реестр, чтобы открыть его безопасный источник."),
+        catalogActions);
+    auto *openSourceButton = new QPushButton(QStringLiteral("Открыть источник"), catalogActions);
+    openSourceButton->setEnabled(false);
+    catalogActionsLayout->addWidget(sourceStatus, 1);
+    catalogActionsLayout->addWidget(openSourceButton, 0);
+    oneCoreLayout->addWidget(catalogActions);
+
+    auto updateSourceSelection = [rootPath, sourceStatus, openSourceButton](
+        QTreeWidgetItem *current, QTreeWidgetItem *) {
+        if (current == nullptr) {
+            sourceStatus->setText(QStringLiteral("Выберите вложенный реестр."));
+            openSourceButton->setEnabled(false);
+            return;
+        }
+
+        const QString localPath = current->data(0, Qt::UserRole + 1).toString();
+        const QString referenceUrl = current->data(0, Qt::UserRole + 2).toString();
+        const bool declaredPresent = current->data(0, Qt::UserRole + 3).toBool();
+        const QUrl reference(referenceUrl);
+        const QString host = reference.host().toLower();
+        const bool remoteAvailable = reference.isValid()
+            && reference.scheme() == QStringLiteral("https")
+            && (host == QStringLiteral("github.com")
+                || host.endsWith(QStringLiteral(".github.com")));
+        const bool localAvailable = declaredPresent && !localPath.isEmpty()
+            && QFileInfo(localPath).isFile() && pathIsInside(rootPath, localPath);
+        openSourceButton->setEnabled(remoteAvailable || localAvailable);
+        sourceStatus->setText(remoteAvailable
+            ? QStringLiteral("Канонический источник находится во внешнем репозитории.")
+            : (localAvailable
+                ? QStringLiteral("Локальный источник проверен и находится внутри репозитория.")
+                : QStringLiteral("Источник отсутствует; открыть его нельзя.")));
+    };
+    QObject::connect(catalogTree, &QTreeWidget::currentItemChanged,
+                     oneCorePage, updateSourceSelection);
+    QObject::connect(openSourceButton, &QPushButton::clicked, oneCorePage,
+        [rootPath, catalogTree] {
+            QTreeWidgetItem *current = catalogTree->currentItem();
+            if (current == nullptr) return;
+            const QString localPath = current->data(0, Qt::UserRole + 1).toString();
+            const QString referenceUrl = current->data(0, Qt::UserRole + 2).toString();
+            const bool declaredPresent = current->data(0, Qt::UserRole + 3).toBool();
+            const QUrl url(referenceUrl);
+            const QString host = url.host().toLower();
+            if (url.isValid() && url.scheme() == QStringLiteral("https")
+                && (host == QStringLiteral("github.com")
+                    || host.endsWith(QStringLiteral(".github.com")))) {
+                QDesktopServices::openUrl(url);
+                return;
+            }
+            if (declaredPresent && !localPath.isEmpty()
+                && QFileInfo(localPath).isFile() && pathIsInside(rootPath, localPath)) {
+                QDesktopServices::openUrl(QUrl::fromLocalFile(localPath));
+            }
+        });
+
+    QObject::connect(catalogTree, &QTreeWidget::itemDoubleClicked,
+                     openSourceButton, [openSourceButton](QTreeWidgetItem *, int) {
+        if (openSourceButton->isEnabled()) openSourceButton->click();
+    });
+
+    QObject::connect(catalogSearch, &QLineEdit::textChanged, catalogTree,
+        [catalogTree, oneCoreRoot](const QString &text) {
+            if (oneCoreRoot == nullptr) return;
+            const QString query = text.trimmed();
+            bool anyGroupVisible = false;
+            for (int groupIndex = 0; groupIndex < oneCoreRoot->childCount(); ++groupIndex) {
+                QTreeWidgetItem *groupItem = oneCoreRoot->child(groupIndex);
+                bool groupVisible = query.isEmpty();
+                for (int catalogueIndex = 0;
+                     catalogueIndex < groupItem->childCount(); ++catalogueIndex) {
+                    QTreeWidgetItem *catalogueItem = groupItem->child(catalogueIndex);
+                    bool catalogueMatches = query.isEmpty();
+                    if (!catalogueMatches) {
+                        for (int column = 0; column < catalogueItem->columnCount(); ++column) {
+                            catalogueMatches = catalogueMatches
+                                || catalogueItem->text(column).contains(query, Qt::CaseInsensitive);
+                        }
+                        catalogueMatches = catalogueMatches
+                            || catalogueItem->toolTip(0).contains(query, Qt::CaseInsensitive);
+                    }
+                    catalogueItem->setHidden(!catalogueMatches);
+                    groupVisible = groupVisible || catalogueMatches;
+                }
+                if (!groupVisible && !query.isEmpty()) {
+                    groupVisible = groupItem->text(0).contains(query, Qt::CaseInsensitive)
+                        || groupItem->toolTip(0).contains(query, Qt::CaseInsensitive);
+                }
+                groupItem->setHidden(!groupVisible);
+                anyGroupVisible = anyGroupVisible || groupVisible;
+            }
+            oneCoreRoot->setHidden(!query.isEmpty() && !anyGroupVisible
+                && !oneCoreRoot->text(0).contains(query, Qt::CaseInsensitive));
+            oneCoreRoot->setExpanded(true);
+        });
+
+    auto *tabs = new QTabWidget(oneCorePage);
     tabs->setDocumentMode(true);
-    layout->addWidget(tabs, 1);
+    oneCoreLayout->addWidget(tabs, 1);
+    rootTabs->addTab(oneCorePage, QStringLiteral("OneCore"));
 
     auto catalog = std::make_shared<ApplicationCatalog>();
     QString catalogError;
@@ -218,17 +404,6 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
                        "медиа, ресурсов, пакетов, изоляции, аналитики и оболочки. "
                        "Наличие раздела не означает, что отсутствующий backend уже реализован."),
         overview));
-
-    auto *moduleTable = new QTableWidget(10, 3, overview);
-    moduleTable->setHorizontalHeaderLabels(
-        {QStringLiteral("Направление"), QStringLiteral("Функция"), QStringLiteral("Текущее состояние")});
-    moduleTable->verticalHeader()->setVisible(false);
-    moduleTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    moduleTable->setSelectionMode(QAbstractItemView::NoSelection);
-    moduleTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    moduleTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
-    moduleTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
-    moduleTable->setAlternatingRowColors(true);
 
     const bool noiAvailable =
         QFileInfo(QDir(rootPath).filePath(QStringLiteral("projects/noi/ffmpeg_player.py"))).isFile();
@@ -318,10 +493,17 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
     overviewLayout->addWidget(deploymentCard);
 
     overviewLayout->addWidget(makeBody(
-        QStringLiteral("Архитектурное правило: host-инструменты не объявляются нативными ring-3 "
-                       "приложениями DAK. Реальные аппаратные и системные операции требуют "
-                       "поддерживаемого backend, проверки capability и явного действия пользователя."),
+        QStringLiteral("OneCore — единственная системная точка входа. "
+                       "Ниже расположены внутренние рабочие поверхности Mora: "
+                       "они сохраняют прежние операции, но больше не создают отдельные верхнеуровневые пункты. "
+                       "Полный числовой реестр доступен в дереве OneCore выше."),
         overview));
+    overviewLayout->addWidget(makeBody(
+        QStringLiteral("Источники, требования, планы и целевые объёмы показываются раздельно. "
+                       "Наличие записи не выдаётся за работающий backend; привилегированные действия "
+                       "по-прежнему требуют проверенного provider, capability и явного действия пользователя."),
+        overview));
+    overviewLayout->addStretch(1);
     tabs->addTab(overview, QStringLiteral("Обзор"));
 
     // 2. Reaper Flow Studio and the already federated developer workbenches.
