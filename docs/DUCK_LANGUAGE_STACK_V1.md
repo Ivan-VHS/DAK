@@ -4,7 +4,7 @@
 
 ## Purpose
 
-This contract makes language ownership machine-checkable across the 19 core Duck layers and 25 graphics/desktop subsystems. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
+This contract makes the language ownership of all 44 Duck layers machine-checkable. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
 
 The C API is in `include/dak/platform/language_stack.h`; both immutable catalogues live in `native/platform/language_stack/language_stack.c`, with regression tests in `native/platform/language_stack/tests/test_language_stack.c`. The original 19-entry API and IDs remain stable. The 25 additional entries use IDs 20-44 and the duck_desktop_stack_* API. The root CTest target `dak-language-catalogue-parity` compares its primary/supporting language masks with `foundation/layer_matrix.c` for all 19 layer IDs, preventing the evidence matrix and public catalogue from drifting apart.
 
@@ -32,12 +32,10 @@ The C API is in `include/dak/platform/language_stack.h`; both immutable catalogu
 | Game runtime | C++, Rust | — |
 | AI infrastructure | C++, Rust | Python |
 
-The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language. In particular, GPU drivers use plain C plus Rust as their primary language allocation, with Assembly as an additional language; this is not interchangeable with a C11 assignment.
 
+## Graphics, compositor and Mora desktop language ownership
 
-## Graphics and desktop subsystem language matrix
-
-| Subsystem | Primary language | Additional languages |
+| Subsystem | Primary language(s) | Additional language(s) |
 |---|---|---|
 | GPU abstraction layer | C11 | C++, Reaper |
 | Display Manager | Rust | C11 |
@@ -65,7 +63,10 @@ The catalogue stores primary and additional languages as independent bitmasks. C
 | Visual Effects | C++ | GLSL, Odin |
 | 3D Desktop | C++ | Rust, Odin |
 
-The expanded language mask registers TypeScript, QML, C#, Zig, Odin, Dart, Lua and GLSL as stable catalogue identifiers. Their presence in this table records the desired implementation boundary only; it does not assert that their compilers, runtimes or in-process adapters are installed.
+The C catalogue uses stable language-mask identifiers for Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua. These identifiers record planned implementation boundaries only; they do not install or qualify any compiler or runtime.
+
+
+The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language.
 
 ## Integration rules
 
@@ -113,7 +114,7 @@ cmake --build build --target duck_language_stack_tests --parallel
 ctest --test-dir build -R duck-language-stack-contracts --output-on-failure
 ~~~
 
-The test suite checks all 19 OS-layer entries and 25 graphics/desktop entries, exact language masks, contiguous/unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
+The test suite checks the complete 44-layer catalogue, exact language masks, unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
 
 ## Promotion policy
 
@@ -128,3 +129,11 @@ A layer cannot be promoted just because a source file was added. Promotion requi
 - Mora exposes the feature only when the live provider reports it as available.
 
 A missing compiler, driver, firmware capability or device must result in a typed `unavailable` state. Do not silently replace real hardware support with a mock and report success.
+
+## Catalogue extension and ABI stability
+
+The original 19 layer IDs remain unchanged. The 25 graphics/Mora IDs are appended as IDs 20–44; the `DuckLayerDescriptorV1` memory layout and ABI version remain unchanged. The language-mask enum is extended additively with eight identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua). Consumers must continue to reject unknown mask bits.
+
+All 25 newly added graphics/Mora entries start at `specified`. Existing sources for a host-side desktop, browser preview, design token or GPU runtime are not automatically proof of a native Duck session. Promote each entry only when its own source, tests, integration and target evidence satisfy the gates recorded in the C catalogue.
+
+The catalogue is a language and ownership contract, not an implementation generator. It does not create toolchains, make foreign code executable, supply drivers, switch the kernel architecture or guarantee compatibility with arbitrary hardware.
