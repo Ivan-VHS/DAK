@@ -419,7 +419,7 @@ private:
 
         if (rift) {
             const uint64_t nextAttackTick =
-                (state_.tick_index / 36U + 1U) * UINT64_C(36);
+                (state_.tick_index / DAK_FUSION_WARDEN_ATTACK_INTERVAL_TICKS + 1U) * DAK_FUSION_WARDEN_ATTACK_INTERVAL_TICKS;
             const uint32_t telegraphAngle = movingAngle(
                 state_.seed ^ UINT64_C(0xF1E1D5), nextAttackTick, 127U, 23U);
             const QPointF impact = orbitPoint(center, radius * 1.08, telegraphAngle);
