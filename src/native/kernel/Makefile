@@ -50,7 +50,7 @@ $(REAPER_ASM): $(REAPER_SOURCE) | $(BUILD_DIR)
 	"$(REAPER_C)" --emit-asm --target reaper-freestanding-x86_64-v1 "$<" -o "$@"
 
 $(REAPER_OBJECT): $(REAPER_ASM) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(INCLUDES) -c "$<" -o "$@"
+	$(CC) --target=x86_64-unknown-none-elf -mno-red-zone -mcmodel=kernel -c "$<" -o "$@"
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
