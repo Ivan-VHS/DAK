@@ -11,7 +11,8 @@
     "src/reaper/portfolio_gateway_v1.rpr",
     "src/reaper/tests/portfolio_gateway_v1_tests.rpr",
     ".portfolio/task.json",
-    ".gitmodules"
+    ".gitmodules",
+    ".github/workflows/os-readiness.yml"
   ],
   "verification": {
     "state": "pending",
@@ -26,5 +27,5 @@
     "execution_claim": "No peer operation is claimed as executed by Reaper; native/provider work stays with the local owner."
   },
   "status": "implemented",
-  "evidence": "The reciprocal Reaper gateway module and its focused conformance test are committed on feat/reaper-portfolio-federation-2027-01-01. The local operation catalogue preserves DAK's domain ownership and explicitly denies unsupported effects. Runtime/CI test execution remains pending. CI checkout blocker from gitlink(s) without .gitmodules metadata was repaired on this task branch; validation rerun is pending."
+  "evidence": "The reciprocal Reaper gateway module and its focused conformance test are committed on feat/reaper-portfolio-federation-2027-01-01. The local operation catalogue preserves DAK's domain ownership and explicitly denies unsupported effects. Runtime/CI test execution remains pending. CI checkout blocker from gitlink(s) without .gitmodules metadata was repaired on this task branch; validation rerun is pending. Additional CI/build infrastructure defects were repaired in .github/workflows/os-readiness.yml; reruns are pending."
 }
