@@ -152,7 +152,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ctest --test-dir build/reaper --output-on-failure \
-            -R '^(native-elf64-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))
+            -R '^(native-elf64-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))$'
 
       - name: Preflight
         shell: bash
