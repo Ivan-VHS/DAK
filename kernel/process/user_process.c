@@ -13,6 +13,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "dak/process/user_stack.h"
+
 _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
                "DABI64 process ABI v1 frame layout changed");
 
@@ -845,6 +847,10 @@ dak_user_process_status dak_user_process_run_smoke(
     uint64_t stack_linear = 0u;
     uint64_t stack_physical = 0u;
     uint64_t user_stack_top;
+    uint8_t *stack_memory;
+    dak_user_stack_layout_v1 stack_layout = {0};
+    static const char *const initial_argv[] = {"dabi64-smoke"};
+    static const char *const initial_envp[] = {"DAK_OS=DAK", "DAK_ABI=DABI64/1"};
 
     if (elf_image == NULL || elf_size == 0u || kernel_space == NULL ||
         frames == NULL || capability_ledger == NULL ||
@@ -888,11 +894,26 @@ dak_user_process_status dak_user_process_run_smoke(
         return DAK_USER_PROCESS_OUT_OF_MEMORY;
     }
     (void)stack_physical;
-    if (!add_u64_checked(
-            stack_linear, DAK_USER_PAGE_SIZE - 16u, &user_stack_top
-        )) {
+    if (stack_physical > (uint64_t)UINTPTR_MAX ||
+        hhdm_offset > (uint64_t)UINTPTR_MAX - stack_physical ||
+        DAK_USER_PAGE_SIZE - 1u >
+            (uint64_t)UINTPTR_MAX - (hhdm_offset + stack_physical)) {
         return DAK_USER_PROCESS_MAPPING_FAILED;
     }
+    stack_memory = (uint8_t *)(uintptr_t)(hhdm_offset + stack_physical);
+    if (dak_user_stack_build_v1(
+            stack_memory,
+            DAK_USER_PAGE_SIZE,
+            stack_linear,
+            initial_argv,
+            sizeof(initial_argv) / sizeof(initial_argv[0]),
+            initial_envp,
+            sizeof(initial_envp) / sizeof(initial_envp[0]),
+            &stack_layout
+        ) != DAK_USER_STACK_OK) {
+        return DAK_USER_PROCESS_MAPPING_FAILED;
+    }
+    user_stack_top = stack_layout.stack_pointer;
 
     if (!dakos_x86_gdt_set_rsp0(
             (uintptr_t)(process_kernel_stack + sizeof(process_kernel_stack))
@@ -904,6 +925,11 @@ dak_user_process_status dak_user_process_run_smoke(
         DAK_SYSTEM_CAP_CONSOLE_WRITE | DAK_SYSTEM_CAP_PROCESS_CONTROL;
     current_process.exit_status = 0;
     current_process.state = DAK_SUPERVISED_PROCESS_READY;
+    serial_write("DAK_USER_STACK_READY argc=");
+    serial_u64(stack_layout.argument_count);
+    serial_write(" envc=");
+    serial_u64(stack_layout.environment_count);
+    serial_write("\n");
     if (!initialize_process_platform_authority(
             capability_ledger, kernel_authority, frames)) {
         return DAK_USER_PROCESS_CAPABILITY_FAILED;

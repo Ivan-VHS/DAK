@@ -4,67 +4,95 @@
 .type _start,@function
 
 /*
- * Real CPL3 DABI64 smoke:
- *   RAX=0x9001, RDI=request, RSI=output, RDX=output capacity.
- * The kernel replaces the user sequence with the process-owned sequence,
- * copies the request through validated user pages and returns 12 I64 fields.
+ * DABI64 Ring 3 initial-stack contract:
+ *   RSP + 0  = argc
+ *   RSP + 8  = argv[0]
+ *   RSP + 16 = argv NULL
+ *   RSP + 24 = envp[0]
+ *   RSP + 32 = envp[1]
+ *   RSP + 40 = envp NULL
+ *
+ * The test validates the real initial process stack, writes one serial marker
+ * through the DABI64 console operation, then exits through PROCESS_EXIT.
  */
 _start:
+    testq $15, %rsp
+    jne .Lfailed
+    cmpq $1, 0(%rsp)
+    jne .Lfailed
+    cmpq $0, 16(%rsp)
+    jne .Lfailed
+    cmpq $0, 40(%rsp)
+    jne .Lfailed
+
+    movq 8(%rsp), %rsi
+    leaq .Lexpected_argv0(%rip), %rdi
+    call .Lstring_equal
+    testl %eax, %eax
+    jz .Lfailed
+
+    movq 24(%rsp), %rsi
+    leaq .Lexpected_env0(%rip), %rdi
+    call .Lstring_equal
+    testl %eax, %eax
+    jz .Lfailed
+
+    movq 32(%rsp), %rsi
+    leaq .Lexpected_env1(%rip), %rdi
+    call .Lstring_equal
+    testl %eax, %eax
+    jz .Lfailed
+
     movq $0xB001, %rax
     movq $1, %rdi
-    leaq message(%rip), %rsi
-    movq $(message_end - message), %rdx
+    leaq .Lsuccess_message(%rip), %rsi
+    movq $(.Lsuccess_message_end - .Lsuccess_message), %rdx
     int $0x80
-
-    cmpq $96, %rax
-    jne platform_failed
-    cmpq $1, 32(%rsp)       /* ABI version */
-    jne platform_failed
-    cmpq $3, 40(%rsp)       /* memory domain */
-    jne platform_failed
-    cmpq $42, 48(%rsp)      /* request id */
-    jne platform_failed
-    cmpq $1, 56(%rsp)       /* provider generation */
-    jne platform_failed
-    cmpq $6, 64(%rsp)       /* six memory metrics */
-    jne platform_failed
-    cmpq $0, 72(%rsp)       /* total pages must be non-zero */
-    jle platform_failed
-    cmpq $4096, 112(%rsp)   /* native page size */
-    jne platform_failed
-    cmpq $0, 120(%rsp)      /* unused metric slot */
-    jne platform_failed
-
-    /* Verify frame allocator conservation: total == free + allocated. */
-    movq 80(%rsp), %rax
-    addq 88(%rsp), %rax
-    cmpq 72(%rsp), %rax
-    jne platform_failed
-
-    movq $1, %rax
-    movq $1, %rdi
-    leaq success_message(%rip), %rsi
-    movq $(success_message_end - success_message), %rdx
-    int $0x80
-    cmpq $(success_message_end - success_message), %rax
-    jne platform_failed
+    cmpq $(.Lsuccess_message_end - .Lsuccess_message), %rax
+    jne .Lfailed
 
     movq $0x1004, %rax
     xorq %rdi, %rdi
     int $0x80
+.Lhalt:
+    cli
+    hlt
+    jmp .Lhalt
+.size _start, .-_start
 
-write_failed:
+.type .Lstring_equal,@function
+.Lstring_equal:
+.Lcompare:
+    movb (%rdi), %al
+    cmpb (%rsi), %al
+    jne .Lnot_equal
+    testb %al, %al
+    je .Lequal
+    incq %rdi
+    incq %rsi
+    jmp .Lcompare
+.Lequal:
+    movl $1, %eax
+    ret
+.Lnot_equal:
+    xorl %eax, %eax
+    ret
+
+.Lfailed:
     movq $0x1004, %rax
     movq $1, %rdi
     int $0x80
-1:
-    cli
-    hlt
-    jmp 1b
+    jmp .Lhalt
 
-success_message:
-    .ascii "DAK_DABI64_RING3_PLATFORM_READ_OK\n"
-success_message_end:
-.size _start,.-_start
+.section .rodata
+.Lexpected_argv0:
+    .asciz "dabi64-smoke"
+.Lexpected_env0:
+    .asciz "DAK_OS=DAK"
+.Lexpected_env1:
+    .asciz "DAK_ABI=DABI64/1"
+.Lsuccess_message:
+    .ascii "DAK_DABI64_RING3_OK argc=1 envc=2 argv-envp-validated\n"
+.Lsuccess_message_end:
 
 .section .note.GNU-stack,"",@progbits

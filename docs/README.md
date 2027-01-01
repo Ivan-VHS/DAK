@@ -20,6 +20,9 @@
 
 ## Executable implementation
 
+- [Duck initial user stack builder v1](DUCK_USER_STACK_BOOTSTRAP_V1.md) — bounded x86-64 argc/argv/envp layout builder; it does not launch a Ring 3 process.
+
+
 - [DAK Universal Bundle Loader v1](DAK_UNIVERSAL_BUNDLE_LOADER_V1.md) — signed-release-manifest contract, bounded HTTPS downloads, DAK/ANTHEM delivery matrix and fail-closed handoff to the existing installer.
 
 
