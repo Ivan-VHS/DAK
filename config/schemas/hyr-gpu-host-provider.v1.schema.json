@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hyr.gpu-host-provider.v1",
+  "title": "HYR DAK GPU Host Provider v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider_id",
+    "api_version",
+    "backend",
+    "execution_domain",
+    "surface_contract",
+    "capabilities",
+    "queues",
+    "device_loss"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hyr.gpu-host-provider.v1"
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "api_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "vulkan",
+        "direct3d12",
+        "metal",
+        "webgpu",
+        "software"
+      ]
+    },
+    "execution_domain": {
+      "const": "unprivileged-user-space"
+    },
+    "surface_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acquire",
+        "present",
+        "resize",
+        "generation"
+      ],
+      "properties": {
+        "acquire": {
+          "type": "boolean"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "resize": {
+          "type": "boolean"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "rgba8",
+              "bgra8",
+              "rgba16f",
+              "d24s8",
+              "d32f"
+            ]
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "graphics",
+          "compute",
+          "transfer",
+          "async_compute",
+          "hdr",
+          "multiview",
+          "ray_tracing",
+          "mesh_shaders"
+        ]
+      }
+    },
+    "queues": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "graphics",
+          "compute",
+          "async_compute",
+          "transfer"
+        ]
+      }
+    },
+    "device_loss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reported",
+        "recreate_supported"
+      ],
+      "properties": {
+        "reported": {
+          "type": "boolean"
+        },
+        "recreate_supported": {
+          "type": "boolean"
+        },
+        "last_status": {
+          "type": "string",
+          "enum": [
+            "healthy",
+            "lost",
+            "recreating",
+            "unavailable"
+          ]
+        }
+      }
+    }
+  }
+}
