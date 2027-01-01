@@ -1,4 +1,4 @@
-# Documentation control
+# DAK documentation control
 
 **Scope:** documentation in the DAK repository for the Duck operating-system product, its technical contracts and cross-links.
 
