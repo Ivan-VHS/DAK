@@ -44,9 +44,9 @@
       "genre": "Орбитальный босс-экшен · фазово-ритмический бой",
       "collection": "DAK Native Fusion",
       "status": "in_review",
-      "status_label": "Новое C11-ядро и Qt host добавлены · qualification pending",
-      "summary": "Те же связанные инерция, тросовый заряд, фазовый сдвиг, резонансный щит и ритмическая серия образуют боевую систему: заряд задаёт траекторию атаки, а удар в ритм совпадающей фазы наносит урон движущемуся по орбите Стражу. Противник отвечает атаками по траектории; перегрев обрывает комбо и повреждает корпус. Победа требует шести фазово-точных попаданий.",
-      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
+      "status_label": "Reaper-only rules and tests added · native host and release qualification pending",
+      "summary": "Rift Warden is a deterministic 60 Hz orbital boss duel. Reaper rules combine tether charge, Solid/Echo phase shift, parry timing, resonance shielding and a Pulse Vault finisher; the Warden attacks on a fixed cadence and exposes a phase-matched core. Four boss phases transition at 75%, 40% and 15% health. Victory requires six confirmed phase-accurate strikes. Reaper source and conformance fixture are authored; DAK native presentation, assets, Reaper VM execution and target qualification remain pending.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/blob/feat/rift-warden-reaper-2027-01-01/src/applications/illidia/games/rift_warden.rpr",
       "tracking_url": null,
       "launchable": false
     }
