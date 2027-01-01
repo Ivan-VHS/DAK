@@ -73,6 +73,7 @@ BlacklineShellWindow::BlacklineShellWindow(
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
+    if (windowTaskbar_ != nullptr) windowTaskbar_->setActiveWorkspace(activeWorkspace_);
     applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
     refreshSystemFacts();
     refreshNotifications();
@@ -81,7 +82,7 @@ BlacklineShellWindow::BlacklineShellWindow(
     connect(timer, &QTimer::timeout, this, [this] {
         const QDateTime now = QDateTime::currentDateTime();
         if (clock_ != nullptr) {
-            clock_->setText(now.toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
+            clock_->setText(now.toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm")));
         }
         if (auto *homeClock = findChild<QLabel *>(QStringLiteral("homeClock"))) {
             homeClock->setText(now.toString(QStringLiteral("HH:mm")));
@@ -194,9 +195,11 @@ void BlacklineShellWindow::buildUi()
     pageTitle_->setObjectName(QStringLiteral("topbarTitle"));
     topbarLayout->addWidget(pageTitle_);
 
-    auto *searchButton = makeAction(QStringLiteral("ПОИСК  Ctrl+K"), topbar);
+    auto *searchButton = makeAction(QStringLiteral("ПОИСК"), topbar);
     searchButton->setObjectName(QStringLiteral("moraTopbarSearch"));
-    searchButton->setMinimumWidth(112);
+    searchButton->setMinimumWidth(68);
+    searchButton->setToolTip(QStringLiteral("Поиск приложений и системных команд"));
+    searchButton->setAccessibleName(QStringLiteral("Поиск приложений и системных команд"));
     connect(searchButton, &QPushButton::clicked, this, [this] {
         navigateTo(1);
         if (applicationSearch_ != nullptr) {
@@ -206,21 +209,26 @@ void BlacklineShellWindow::buildUi()
     });
     topbarLayout->addWidget(searchButton);
 
-    auto *notificationsButton = makeAction(QStringLiteral("УВЕДОМЛЕНИЯ"), topbar);
+    auto *notificationsButton = makeAction(QStringLiteral("УВЕД."), topbar);
     notificationsButton->setObjectName(QStringLiteral("moraTopbarNotifications"));
-    notificationsButton->setMinimumWidth(112);
+    notificationsButton->setMinimumWidth(58);
+    notificationsButton->setToolTip(QStringLiteral("Открыть историю уведомлений"));
+    notificationsButton->setAccessibleName(QStringLiteral("Открыть историю уведомлений"));
     connect(notificationsButton, &QPushButton::clicked, this, [this] { navigateTo(8); });
     topbarLayout->addWidget(notificationsButton);
 
-    auto *quickSettingsButton = makeAction(QStringLiteral("БЫСТРЫЕ НАСТРОЙКИ"), topbar);
+    auto *quickSettingsButton = makeAction(QStringLiteral("НАСТР."), topbar);
     quickSettingsButton->setObjectName(QStringLiteral("moraTopbarQuickSettings"));
-    quickSettingsButton->setMinimumWidth(150);
+    quickSettingsButton->setMinimumWidth(64);
+    quickSettingsButton->setToolTip(QStringLiteral("Открыть быстрые настройки"));
+    quickSettingsButton->setAccessibleName(QStringLiteral("Открыть быстрые настройки"));
     connect(quickSettingsButton, &QPushButton::clicked, this, [this] { navigateTo(9); });
     topbarLayout->addWidget(quickSettingsButton);
 
     topbarLayout->addStretch(1);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
+    profileSelector_->setMaximumWidth(136);
     for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
         const dak_blackline_profile *profile = dak_blackline_profile_at(index);
         if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) continue;
@@ -232,7 +240,7 @@ void BlacklineShellWindow::buildUi()
     topbarLayout->addWidget(pulseIndicator);
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
-    clock_->setMinimumWidth(250);
+    clock_->setMinimumWidth(184);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     topbarLayout->addWidget(clock_);
     contentLayout->addWidget(topbar);
@@ -259,26 +267,27 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("ПУСК"), 0},
-        {QStringLiteral("ПРИЛОЖЕНИЯ"), 1},
+        {QStringLiteral("ПРИЛ."), 1},
         {QStringLiteral("ФАЙЛЫ"), 2},
-        {QStringLiteral("ТЕРМИНАЛ"), 3},
-        {QStringLiteral("СИСТЕМА"), 4},
-        {QStringLiteral("НАСТРОЙКИ"), 5},
-        {QStringLiteral("РАБОЧИЕ СТОЛЫ"), 7},
-        {QStringLiteral("УВЕДОМЛЕНИЯ"), 8}
+        {QStringLiteral("ТЕРМ."), 3},
+        {QStringLiteral("СИСТ."), 4},
+        {QStringLiteral("НАСТР."), 5}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
-        button->setMinimumWidth(76);
+        button->setMinimumWidth(60);
+        button->setMaximumWidth(94);
+        button->setToolTip(entry.first);
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
-    auto *windowTaskbar = new WindowTaskbarController(this, dock);
-    windowTaskbar->widget()->setMinimumWidth(150);
-    dockLayout->addWidget(windowTaskbar->widget(), 1);
+    windowTaskbar_ = new WindowTaskbarController(this, dock);
+    windowTaskbar_->widget()->setMinimumWidth(96);
+    windowTaskbar_->setActiveWorkspace(activeWorkspace_);
+    dockLayout->addWidget(windowTaskbar_->widget(), 1);
 
     dockLayout->addStretch(1);
-    status_ = new QLabel(QStringLiteral("MORA · HOST-NATIVE SHELL"), dock);
+    status_ = new QLabel(QStringLiteral("HOST · MORA"), dock);
     status_->setObjectName(QStringLiteral("statusLabel"));
     dockLayout->addWidget(status_);
     contentLayout->addWidget(dock);
