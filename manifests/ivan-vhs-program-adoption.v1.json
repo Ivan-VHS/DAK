@@ -83,7 +83,7 @@
       "policy": "Deterministic offline processing by default; real-time audio and device access require a separately reviewed OS service."
     },
     {
-      "id": "DAK",
+      "id": "dakos",
       "repository": "Ivan-VHS/DAK",
       "catalogue_ranges": [],
       "entry_count": 0,

@@ -114,10 +114,10 @@ def validate_manifest(data: Any) -> list[str]:
                 errors.append(
                     f"{project_id}: expected ranges {expected_ranges}, got {tuple(normalized)}"
                 )
-        elif project_id == "DAK":
-            DAK_found = True
+        elif project_id == "dakos":
+            dakos_found = True
             if repository != "Ivan-VHS/DAK":
-                errors.append("DAK: repository must be Ivan-VHS/DAK")
+                errors.append("dakos: repository must be Ivan-VHS/DAK")
             if normalized or project_count != 0 or declared_count != 0:
                 errors.append("DAK: integration host must not own catalogue IDs")
         else:
