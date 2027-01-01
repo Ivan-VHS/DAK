@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=DuckOS Mora
+Comment=DAK's Mora desktop session on the native X11 compositor
+Exec=/usr/bin/duckos-session
+TryExec=/usr/bin/duckos-session
+Type=Application
+DesktopNames=DuckOS;Mora;

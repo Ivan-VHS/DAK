@@ -7,7 +7,6 @@ StartLimitBurst=3
 
 [Service]
 Type=simple
-EnvironmentFile=-%h/.config/dak/cursor.env
 ExecStartPre=/usr/bin/duckos-mora-x11 --check
 ExecStart=/usr/bin/duckos-mora-x11
 Restart=on-failure

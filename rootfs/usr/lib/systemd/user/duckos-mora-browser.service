@@ -7,7 +7,6 @@ PartOf=duckos-session.target
 
 [Service]
 Type=simple
-EnvironmentFile=-%h/.config/dak/cursor.env
 ExecStart=/usr/libexec/duckos/launch-browser
 Restart=no
 KillMode=mixed
