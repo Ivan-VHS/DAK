@@ -1,139 +1,104 @@
-# NVMe controller and command admission policy.
-# PCI probing, BAR mapping, queue DMA, doorbells, interrupts and command execution
-# are performed by the native driver through the DAK MMIO/DMA/Driver ABI contracts.
-#
-# Controller: [class, subclass, prog_if, bar0, bar0_bytes, version,
-#              queue_entries, page_bytes, iommu_enabled, enabled].
-# Command: [operation, namespace, lba, block_count, buffer_bytes,
-#           free_queue_entries, timeout_ms].
+# Reaper admission contract for NVMe queues and block commands.
+# PCI discovery, BAR mapping, DMA pinning, doorbells and completion polling
+# are owned by the reviewed native controller implementation.
 
-import "abi.rpr" as driver_abi
-import "dma.rpr" as dma
-import "mmio.rpr" as mmio
+import "../storage/block.rpr" as block
 
-export craft controller_valid(controller) {
-    when size(controller) != 10 {
+export craft queue_descriptor_valid(queue) {
+    # [queue_id, depth, outstanding, initialized, submission_aligned,
+    #  completion_aligned, dma_mapping_valid, controller_ready].
+    when size(queue) != 8 { yield false }
+    when queue[0] < 0 or queue[1] < 2 or queue[1] > 1024 {
         yield false
     }
-    when controller[0] != 1 or controller[1] != 8 or controller[2] != 2 {
+    when queue[1] != 2 and queue[1] != 4 and queue[1] != 8 and
+        queue[1] != 16 and queue[1] != 32 and queue[1] != 64 and
+        queue[1] != 128 and queue[1] != 256 and queue[1] != 512 and
+        queue[1] != 1024 {
         yield false
     }
-    when controller[3] < 4096 or controller[4] < 4096 or
-         controller[3] % 4096 != 0 {
-        yield false
-    }
-    when controller[5] < 65536 or controller[5] > 4294967295 {
-        yield false
-    }
-    when controller[6] < 2 or controller[6] > 4096 {
-        yield false
-    }
-    when controller[7] != 4096 or not controller[8] {
-        yield false
-    }
-    yield controller[9] == true
-}
-
-export craft driver_admission(descriptor, granted_capabilities, controller) {
-    make descriptor_result := driver_abi["load_policy"](
-        descriptor, 1, ["pci"], granted_capabilities
-    )
-    when descriptor_result != "descriptor-approved" {
-        yield "deny-driver-abi-or-capabilities"
-    }
-    when not controller_valid(controller) {
-        yield "deny-controller-profile"
-    }
-    yield "admit-policy-only"
-}
-
-export craft register_window_valid(controller) {
-    when not controller_valid(controller) {
-        yield false
-    }
-    make region := [
-        controller[3], controller[4], 4, "rw", "little",
-        "nvme.mmio", false
-    ]
-    yield mmio["region_valid"](region)
-}
-
-export craft queue_layout_valid(base, entries, entry_bytes, page_bytes) {
-    when base < 4096 or entries < 2 or entries > 4096 {
-        yield false
-    }
-    when entry_bytes != 16 and entry_bytes != 64 {
-        yield false
-    }
-    when page_bytes != 4096 or base % page_bytes != 0 {
-        yield false
-    }
-    when entries * entry_bytes > page_bytes {
-        yield false
+    when queue[2] < 0 or queue[2] >= queue[1] { yield false }
+    each index in range(3, 8) {
+        when queue[index] != true and queue[index] != false {
+            yield false
+        }
     }
     yield true
 }
 
-export craft command_valid(command, namespace_block_bytes) {
-    when size(command) != 7 {
+export craft command_descriptor_valid(command) {
+    # [opcode, namespace_id, command_id, lba, sectors, sector_bytes,
+    #  transfer_bytes, prp1_valid, dma_mapping_valid, timeout_ms].
+    when size(command) != 10 { yield false }
+    when command[0] != 0 and command[0] != 1 and command[0] != 2 {
         yield false
     }
-    when command[0] != "read" and command[0] != "write" {
+    when command[1] <= 0 or command[2] <= 0 or command[3] < 0 {
         yield false
     }
-    when command[1] <= 0 or command[2] < 0 or
-         command[3] <= 0 or command[3] > 65536 {
-        yield false
+    when command[5] != 512 and command[5] != 4096 { yield false }
+    when command[9] <= 0 or command[9] > 60000 { yield false }
+    when command[0] == 0 {
+        yield command[4] == 0 and command[6] == 0
     }
-    when namespace_block_bytes != 512 and namespace_block_bytes != 4096 {
-        yield false
-    }
-    when command[3] > 268435456 / namespace_block_bytes {
-        yield false
-    }
-    when command[4] != command[3] * namespace_block_bytes {
-        yield false
-    }
-    when command[5] <= 0 or command[6] <= 0 or command[6] > 30000 {
-        yield false
-    }
+    when command[4] <= 0 or command[4] > 2048 { yield false }
+    when command[4] > 9223372036854775807 - command[3] { yield false }
+    when command[4] > 1048576 // command[5] { yield false }
+    when command[6] != command[4] * command[5] { yield false }
+    when not command[7] or not command[8] { yield false }
     yield true
 }
 
-export craft submit_decision(controller, command, namespace_block_bytes,
-                              queue_depth, queue_limit, dma_buffer,
-                              caller_pid) {
-    when not controller_valid(controller) or
-         not command_valid(command, namespace_block_bytes) {
-        yield "deny-invalid-controller-or-command"
+export craft queue_admission(queue, command) {
+    when not queue_descriptor_valid(queue) {
+        yield "deny-invalid-queue"
     }
-    when queue_depth < 0 or queue_limit <= 0 or queue_depth >= queue_limit {
-        yield "deny-queue-backpressure"
+    when not queue[3] or not queue[6] or not queue[7] {
+        yield "deny-controller-or-dma-not-ready"
     }
-    when not dma["buffer_valid"](dma_buffer) or
-         dma_buffer[5] != caller_pid or dma_buffer[2] != command[4] {
-        yield "deny-dma-buffer-contract"
+    when not queue[4] or not queue[5] {
+        yield "deny-queue-alignment"
     }
-    when dma_buffer[6] != "mapped" {
-        yield "deny-dma-buffer-not-mapped"
+    when not command_descriptor_valid(command) {
+        yield "deny-invalid-command"
     }
-    yield "submit-through-native-nvme-driver"
+    when queue[2] >= queue[1] - 1 { yield "backpressure" }
+    yield "admit-command-policy-only"
 }
 
-export craft completion_decision(status_code, transferred_bytes,
-                                  expected_bytes, timed_out) {
-    when timed_out {
-        yield "timeout-reset-required"
+export craft completion_decision(queue, command_id, completion_status, expected_command_id) {
+    when not queue_descriptor_valid(queue) { yield "deny-invalid-queue" }
+    when command_id <= 0 or command_id != expected_command_id {
+        yield "deny-unmatched-completion"
     }
-    when transferred_bytes < 0 or expected_bytes <= 0 or
-         transferred_bytes > expected_bytes {
-        yield "deny-invalid-completion-length"
+    when queue[2] <= 0 { yield "deny-unsolicited-completion" }
+    when completion_status < 0 or completion_status > 65535 {
+        yield "deny-invalid-completion-status"
     }
-    when status_code != 0 {
-        yield "command-failed"
+    when completion_status != 0 { yield "complete-with-device-error" }
+    yield "complete-successfully-policy-only"
+}
+
+export craft probe_decision(class_code, subclass, programming_interface, bar_valid, controller_version, minimum_version) {
+    when class_code != 1 or subclass != 8 or programming_interface != 2 {
+        yield "not-an-nvme-controller"
     }
-    when transferred_bytes != expected_bytes {
-        yield "short-transfer-error"
+    when not bar_valid { yield "deny-invalid-controller-bar" }
+    when controller_version < minimum_version {
+        yield "deny-unsupported-controller-version"
     }
-    yield "complete-and-return-dma-ownership"
+    yield "eligible-for-reviewed-native-probe"
+}
+
+export craft block_request_admission(request, queue) {
+    when not block["request_valid"](request) {
+        yield "deny-invalid-block-request"
+    }
+    when not queue_descriptor_valid(queue) or not queue[7] {
+        yield "deny-nvme-queue-unavailable"
+    }
+    when request[1] == "discard" {
+        yield "deny-discard-until-native-deallocation-contract"
+    }
+    yield "admit-block-request-policy-only"
 }
