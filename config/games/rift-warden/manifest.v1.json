@@ -14,19 +14,39 @@
     "deterministic": true,
     "integer_damage": true,
     "coordinate_format": "q16.16",
-    "player_anchor_q16": [0, 0],
+    "player_anchor_q16": [
+      0,
+      0
+    ],
     "boss_orbit_radius_q16": 98304,
-    "boss_orbit_points": 8
+    "boss_orbit_points": 8,
+    "input_buffer_frames": 3
   },
   "combat": {
     "parry_ms": {
-      "perfect": [0, 110],
-      "normal": [111, 240],
-      "late": [241, 360]
+      "perfect": [
+        0,
+        110
+      ],
+      "normal": [
+        111,
+        240
+      ],
+      "late": [
+        241,
+        360
+      ]
     },
-    "phase_threshold_percent": [75, 40, 15],
+    "phase_threshold_percent": [
+      75,
+      40,
+      15
+    ],
     "boss_attack_interval_ticks": 45,
-    "boss_exposure_window_ticks": [20, 39],
+    "boss_exposure_window_ticks": [
+      20,
+      39
+    ],
     "phase_accurate_hits_to_win": 6
   },
   "runtime_capabilities": [
