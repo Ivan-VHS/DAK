@@ -9,7 +9,7 @@ X11_MODULES := x11 xcomposite xdamage xrender xfixes xext xcursor
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell iso test security-test services-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test resource-governor-test clean
 all: kernel initramfs
 
 # First-party Reaper-governed cloud service host (C11 + SQLite).
@@ -73,7 +73,7 @@ session-test:
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test readiness-test visual-profile-test
+test: security-test resource-governor-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 services-test:
@@ -84,8 +84,10 @@ security-test:
 	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
 
-services-test:
-	PYTHONPATH=services $(PYTHON) -m unittest discover -s services/tests -v
+resource-governor-test:
+	mkdir -p $(BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I../foundation ../foundation/resource_governor.c ../tests/test_resource_governor.c -o $(BUILD)/resource-governor-tests
+	$(BUILD)/resource-governor-tests
 
 clean:
 	$(MAKE) -C kernel clean
