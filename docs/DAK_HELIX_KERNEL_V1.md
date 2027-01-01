@@ -43,8 +43,8 @@ The actual Stage 1 image is assembled by `boot/build-iso.sh`. It compiles a free
 - `foundation/frame_allocator.c` builds a bounded physical-frame allocator from the validated Limine memory map. It tracks exact extents and checks accounting and release operations.
 - `foundation/page_table.c` and `kernel/arch/x86_64/paging.c` clone the active four-level hierarchy into owned page-table pages, activate an owned CR3, enable NX where available and set CR0.WP.
 - The boot path sets section permissions so text is non-writable, read-only data is not writable, and data/BSS is writable and non-executable where NX is supported. It verifies these mappings and exercises map/translate/unmap.
-- The new bounded buddy allocator uses a dedicated 256-page (1 MiB) physical extent obtained with 256-page alignment. Its free-block bitmaps split larger extents on allocation and coalesce sibling blocks on release. Metadata is outside the managed arena.
-- The boot-time buddy self-test checks small-block allocation, a four-page allocation, direct-map reads/writes, exact frees, full coalescing and page-accounting conservation. The allocator spin guard is not NMI-safe and is not a general-purpose interrupt-context allocator.
+- `foundation/buddy_allocator.c` contains a bounded bitmap buddy allocator over up to 4096 pages, with external metadata and an atomic spin guard. It is now exposed as a separate host CMake target; it is not linked into `dak_boot_contract` or the current Stage 1 image.
+- `tests/test_buddy_allocator.c` is a host-backed contract test for split/merge, page alignment, exact frees, double-free rejection, exhaustion and accounting conservation. It does not test a physical direct map or boot-time memory-map integration. The allocator spin guard is not NMI-safe and must not be called from interrupt context.
 - Per-process address-space lifecycle, copy-on-write, demand paging, swap, page-fault recovery and TLB shootdown protocol are not implemented yet. The buddy pool is a bounded allocator; it does not replace the physical frame allocator.
 
 ### Scheduler and contexts
@@ -84,7 +84,7 @@ bash boot/build-iso.sh --work-dir build/dak-boot --output build/DAK-Stage1-x86_6
 bash boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso
 ```
 
-The CTest suite includes focused buddy allocator, scheduler policy and x86_64 context-switch tests. The QEMU gate is the evidence for the integrated Stage 1 image and exercises BIOS and UEFI through the repository's pinned loader path. A source file or passing host unit test alone does not prove successful boot on physical hardware.
+The root CTest suite includes a focused host-side buddy allocator test. It checks only the allocator contract over a test arena; it is not proof that the allocator is called by the boot path. The QEMU gate is the evidence for the integrated Stage 1 image and exercises BIOS and UEFI through the repository's pinned loader path. A source file or passing host unit test alone does not prove successful boot on physical hardware.
 
 ## Security invariants
 
