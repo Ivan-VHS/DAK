@@ -23,7 +23,14 @@ make LEGACY_TEXT := {
     # js: hi: "डेस्कटॉप",
     # js: tr: "Masaüstü",
     # js: it: "Desktop",
-    # js: pl: "Pulpit",
+    # js: pl: "Pulpit"
+  # js: },
+  # js: "Desktop": {
+    # js: en: "Desktop",
+    # js: ru: "Рабочий стол",
+    # js: uk: "Робочий стіл",
+    # js: "zh-Hans": "桌面",
+    # js: ar: "سطح المكتب",
     # js: es: "Escritorio",
     # js: fr: "Bureau",
     # js: de: "Desktop",
@@ -35,26 +42,39 @@ make LEGACY_TEXT := {
     # js: it: "Desktop",
     # js: pl: "Pulpit"
   # js: },
-  # js: "Desktop": {
-    # js: en: "Desktop",
-    # js: ru: "Рабочий стол",
-    # js: uk: "Робочий стіл",
-    # js: "zh-Hans": "桌面",
-    # js: ar: "سطح المكتب"
-  # js: },
   # js: "Настройки": {
     # js: en: "Settings",
     # js: ru: "Настройки",
     # js: uk: "Налаштування",
     # js: "zh-Hans": "设置",
-    # js: ar: "الإعدادات"
+    # js: ar: "الإعدادات",
+    # js: es: "Ajustes",
+    # js: fr: "Paramètres",
+    # js: de: "Einstellungen",
+    # js: "pt-BR": "Configurações",
+    # js: ja: "設定",
+    # js: ko: "설정",
+    # js: hi: "सेटिंग्स",
+    # js: tr: "Ayarlar",
+    # js: it: "Impostazioni",
+    # js: pl: "Ustawienia"
   # js: },
   # js: "Settings": {
     # js: en: "Settings",
     # js: ru: "Настройки",
     # js: uk: "Налаштування",
     # js: "zh-Hans": "设置",
-    # js: ar: "الإعدادات"
+    # js: ar: "الإعدادات",
+    # js: es: "Ajustes",
+    # js: fr: "Paramètres",
+    # js: de: "Einstellungen",
+    # js: "pt-BR": "Configurações",
+    # js: ja: "設定",
+    # js: ko: "설정",
+    # js: hi: "सेटिंग्स",
+    # js: tr: "Ayarlar",
+    # js: it: "Impostazioni",
+    # js: pl: "Ustawienia"
   }
 }
 
