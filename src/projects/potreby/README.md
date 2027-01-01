@@ -90,3 +90,19 @@ ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engi
 A separate .NET 10 module is supplied in `projects/potreby/csharp/`. It turns impacts already confirmed by the native combat resolver into deterministic animation, VFX, camera, audio and haptics cue packets. C17/Reaper retain ownership of hit confirmation, damage, stun, hit-stop timing and replay state. The current Qt host still needs a native confirmed-impact event adapter and an `IPotrebyPresentationSink` implementation before these cues execute in the running game.
 
 The source and 100-item requirement traceability are stored in the SHA-256-pinned archive `csharp/potreby-csharp-presentation-v1.tar.gz.b64`. The dedicated workflow verifies the archive, extracts it, builds with .NET 10 and runs the smoke tests. The 8192 px value is a source-texture ceiling, not a claim of an operational 8K framebuffer; the current HYR renderer remains a 2D software/pixel-art backend.
+
+## DAK game-session lease v1
+
+Potreby includes a bounded C17 consumer guard for the DAK game-session lease (`potreby/dak_session.h`). Every operation is bound to a session ID, session generation, authority epoch and surface generation. The guard validates monotonic input sequence/tick watermarks, 60 Hz timing, surface dimensions and pitch, render-command and frame-time limits, and memory, CPU and worker quotas.
+
+The game receives only clock, input and surface-presentation capabilities by default; optional user-data access is scoped to the current user. Network, raw-device, kernel-driver and audio-device capabilities are not part of this lease. Audio/DSP remains owned by VentuSample.
+
+Build and run the consumer contract tests:
+
+```sh
+cmake -S projects/potreby -B build/potreby -DBUILD_TESTING=ON
+cmake --build build/potreby --target dak_potreby_session_tests --parallel
+ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
+```
+
+This is the game-side admission guard and versioned contract, not a claim that the privileged DAK process/session provider or hardware surface broker is already live. A trusted DAK host must authenticate and issue the lease, re-check live capabilities, enforce quotas and revoke stale generations. The system-layer catalogue deliberately keeps broker admission blocked while the service-supervisor dependency remains below policy-implemented maturity.
