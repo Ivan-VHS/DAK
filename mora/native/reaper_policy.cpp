@@ -61,7 +61,7 @@ bool ReaperPolicyBridge::configure()
     for (const QString& root : roots) {
         const QString candidatePolicy = QDir(root).filePath(
             QStringLiteral("mora/native/mora_host_policy.rpr"));
-        const QString candidateReaper = QDir(root).filePath(QStringLiteral("source-portfolio/Reaper"));
+        const QString candidateReaper = QDir(root).filePath(QStringLiteral("projects/reaper"));
         if (QFileInfo(candidatePolicy).isFile() && hasReaperPackage(candidateReaper)) {
             repositoryRoot_ = root;
             policyFile_ = QFileInfo(candidatePolicy).canonicalFilePath();
@@ -92,7 +92,7 @@ bool ReaperPolicyBridge::configure()
             QDir root(QFileInfo(candidatePolicy).absolutePath());
             root.cdUp();
             root.cdUp();
-            reaperRoot_ = QDir(root.absolutePath()).filePath(QStringLiteral("source-portfolio/Reaper"));
+            reaperRoot_ = QDir(root.absolutePath()).filePath(QStringLiteral("projects/reaper"));
         }
     }
 #endif
@@ -100,7 +100,7 @@ bool ReaperPolicyBridge::configure()
     if (policyFile_.isEmpty() || !hasReaperPackage(reaperRoot_)) {
         configurationError_ = QStringLiteral(
             "Reaper policy runtime is not installed. Expected the Mora policy module and "
-            "the Reaper package under source-portfolio/Reaper or share/duck/reaper.");
+            "the Reaper package under projects/reaper or share/duck/reaper.");
         return false;
     }
 
@@ -275,11 +275,6 @@ ReaperPolicyDecision ReaperPolicyBridge::authorizeSessionAction(
 ReaperPolicyDecision ReaperPolicyBridge::authorizeAppPanel(const QString& appId)
 {
     return invoke({QStringLiteral("app-panel"), appId});
-}
-
-ReaperPolicyDecision ReaperPolicyBridge::authorizeSystemSection(const QString& sectionId)
-{
-    return invoke({QStringLiteral("system-section"), sectionId, QStringLiteral("inspect")});
 }
 
 ReaperPolicyDecision ReaperPolicyBridge::authorizeWorkbenchPanel(const QString& workbenchId)

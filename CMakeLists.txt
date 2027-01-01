@@ -889,8 +889,15 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/reaper_policy.cpp
+                mora/native/reaper_policy.h
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            if(UNIX AND NOT APPLE)
+                set_target_properties(dak_mora_native PROPERTIES
+                    INSTALL_RPATH "$ORIGIN/../lib"
+                )
+            endif()
             set(DAK_DUCK_FOUNDRY_FONT_DIR
                 "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
             )
@@ -917,6 +924,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
+                DAK_MORA_ROOT_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}\"
+                DAK_MORA_POLICY_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy.rpr\"
             )
             if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
@@ -928,16 +937,9 @@ if(DAK_BUILD_NATIVE_MORA)
                 RUNTIME DESTINATION bin
                 COMPONENT Runtime
             )
-            install(DIRECTORY mora/cursors/
-                DESTINATION share/duck/mora/cursors
-                COMPONENT Runtime
-            )
             install(FILES
                 mora/apps.json
-                mora/system-modules.v1.json
                 mora/theme.json
-                mora/dak-system-app.v1.json
-                mora/system_app_policy.rpr
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr
                 mora/icon.svg
@@ -948,16 +950,6 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION share/duck/mora/native
                 COMPONENT Runtime
             )
-            install(FILES federation/repositories.v4.json
-                DESTINATION share/duck/federation
-                COMPONENT Runtime
-            )
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio")
-                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/"
-                    DESTINATION share/duck/source-portfolio
-                    COMPONENT Runtime
-                )
-            endif()
             install(FILES
                 mora/native/install_windows.ps1
                 mora/native/uninstall_windows.ps1
@@ -966,8 +958,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION .
                 COMPONENT Runtime
             )
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/__main__.py")
-                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/"
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/"
                     DESTINATION share/duck/reaper/reaper
                     COMPONENT Runtime
                     PATTERN "__pycache__" EXCLUDE
@@ -1019,4 +1011,18 @@ if(DAK_BUILD_NATIVE_MORA)
     else()
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
+endif()
+
+# Reaper-authored Mora host policy is tested independently of Qt availability.
+find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    add_test(
+        NAME dak-mora-reaper-policy
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy_checks.rpr"
+    )
+    set_tests_properties(dak-mora-reaper-policy PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
 endif()

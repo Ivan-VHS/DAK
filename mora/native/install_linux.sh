@@ -2,16 +2,14 @@
 set -euo pipefail
 
 autostart=0
-apply_cursors=1
 for arg in "$@"; do
     case "$arg" in
         --autostart) autostart=1 ;;
-        --no-cursor-apply) apply_cursors=0 ;;
         *) echo "Unknown option: $arg" >&2; exit 2 ;;
     esac
 done
 
-bundle_root="$(cd -- "$(dirname -- "$0")" && pwd)"
+bundle_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 executable="$bundle_root/bin/dak_mora_native"
 if [[ ! -x "$executable" ]]; then
     echo "Native Mora executable was not found: $executable" >&2
@@ -40,7 +38,7 @@ if [[ -z "$python_cmd" ]]; then
     exit 1
 fi
 
-install_root="$HOME/.local/opt/dak-mora"
+install_root="$HOME/.local/opt/duck-mora"
 applications_dir="$HOME/.local/share/applications"
 autostart_dir="$HOME/.config/autostart"
 bin_dir="$HOME/.local/bin"
@@ -49,56 +47,40 @@ mkdir -p "$install_root" "$applications_dir" "$bin_dir"
 cp -a "$bundle_root/." "$install_root/"
 chmod +x "$install_root/bin/dak_mora_native"
 
-cursor_installer="$install_root/share/duck/mora/cursors/install-linux.sh"
-if [[ ! -f "$cursor_installer" ]]; then
-    echo "DAK Signal cursor installer is missing from the Mora bundle: $cursor_installer" >&2
-    exit 1
-fi
-if [[ "$apply_cursors" -eq 1 ]]; then
-    bash "$cursor_installer"
-else
-    bash "$cursor_installer" --no-apply
-fi
-
-cat > "$install_root/bin/dak-mora" <<'LAUNCHER'
+cat > "$install_root/bin/duck-mora" <<'LAUNCHER'
 #!/usr/bin/env bash
 set -euo pipefail
-app_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
-export LD_LIBRARY_PATH="$app_dir/../lib:$(printenv LD_LIBRARY_PATH 2>/dev/null || true)"
+app_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export LD_LIBRARY_PATH="$app_dir/../lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$app_dir/../plugins"
 export QT_QPA_PLATFORM_PLUGIN_PATH="$app_dir/../plugins/platforms"
 exec "$app_dir/dak_mora_native" "$@"
 LAUNCHER
-chmod +x "$install_root/bin/dak-mora"
+chmod +x "$install_root/bin/duck-mora"
 
-cat > "$applications_dir/dak-mora.desktop" <<EOF
+cat > "$applications_dir/duck-mora.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=DAK Mora
-Comment=Native DAK desktop companion
-Exec="$install_root/bin/dak-mora"
+Name=Duck Mora
+Comment=Native Duck desktop companion
+Exec="$install_root/bin/duck-mora"
 Icon=$install_root/share/duck/mora/icon.svg
 Terminal=false
 Categories=System;Utility;
 StartupWMClass=dak_mora_native
 EOF
-chmod 644 "$applications_dir/dak-mora.desktop"
-ln -sfn "$install_root/bin/dak-mora" "$bin_dir/dak-mora"
+chmod 644 "$applications_dir/duck-mora.desktop"
+ln -sfn "$install_root/bin/duck-mora" "$bin_dir/duck-mora"
 
 if [[ "$autostart" -eq 1 ]]; then
     mkdir -p "$autostart_dir"
-    cp "$applications_dir/dak-mora.desktop" "$autostart_dir/dak-mora.desktop"
+    cp "$applications_dir/duck-mora.desktop" "$autostart_dir/duck-mora.desktop"
 fi
 
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$applications_dir" >/dev/null 2>&1 || true
 fi
 
-printf 'DAK Mora installed to %s\n' "$install_root"
-printf 'Launch from the application menu or run: %s\n' "$bin_dir/dak-mora"
-if [[ "$apply_cursors" -eq 1 ]]; then
-    printf 'DAK Signal setup completed; unsupported Linux desktops may require manual theme selection.\n'
-else
-    printf 'Cursor files are installed; host cursor settings were left unchanged.\n'
-fi
+printf 'Duck Mora installed to %s\n' "$install_root"
+printf 'Launch from the application menu or run: %s\n' "$bin_dir/duck-mora"
 printf 'Python runtime: %s\n' "$python_cmd"

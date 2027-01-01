@@ -6,9 +6,6 @@ on:
     branches: [main]
     paths:
       - "mora/native/**"
-      - "mora/cursors/**"
-      - "mora/styles.css"
-      - "mora/app.js"
       - "mora/shell_contract.rpr"
       - "mora/experience_shell.rpr"
       - "mora/apps.json"
@@ -18,9 +15,6 @@ on:
   pull_request:
     paths:
       - "mora/native/**"
-      - "mora/cursors/**"
-      - "mora/styles.css"
-      - "mora/app.js"
       - "mora/shell_contract.rpr"
       - "mora/experience_shell.rpr"
       - "mora/apps.json"
@@ -45,7 +39,7 @@ jobs:
             config: Release
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Check out DAK and project sources
+      - name: Check out Duck and project sources
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -55,18 +49,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Cairo runtime for Windows
-        if: runner.os == 'Windows'
-        uses: yjpictures/GTK-Windows@v1
-
-      - name: Install DAK Signal cursor build dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r mora/cursors/requirements-build.txt
-
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libgl1 libxkbcommon-x11-0 libxcb-cursor0 libcairo2 libffi-dev
+          sudo apt-get install -y cmake ninja-build g++ libgl1 libxkbcommon-x11-0 libxcb-cursor0
 
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
@@ -118,7 +105,7 @@ jobs:
       - name: Upload native Mora bundle
         uses: actions/upload-artifact@v4
         with:
-          name: dak-mora-native-${{ runner.os }}
+          name: duck-mora-native-${{ runner.os }}
           path: staging/
           if-no-files-found: error
           retention-days: 14
