@@ -1,6 +1,6 @@
 # Recovered project import — 2026-12-23
 
-This folder contains a normalized source snapshot of the Duck Universal Loader recovered from saved workspace-library files on 2026-12-23.
+This folder contains a normalized source snapshot of the Duck Universal Loader recovered from files saved in the ChatGPT Library on 2026-12-23.
 
 ## Contents
 - Cross-platform Python loader and offline bundle validator
@@ -16,4 +16,4 @@ This folder contains a normalized source snapshot of the Duck Universal Loader r
 - Reaper flow contract: required structural markers present
 
 ## Scope and provenance
-This is a partial recovered-file import, not an export of complete conversation history. The connected tools expose saved Library files, not full conversation transcripts. Items withdrawn by prior user instruction and unrelated generated artwork were excluded. Existing main branches were not modified; this snapshot is isolated on a review branch.
+This is a partial recovered-file import, not an export of the last 1000 ChatGPT conversation threads. The connected tools expose saved Library files, not full conversation transcripts. Items withdrawn by prior user instruction and unrelated generated artwork were excluded. Existing main branches were not modified; this snapshot is isolated on a review branch.
