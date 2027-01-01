@@ -165,54 +165,32 @@ uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette)
 }
 
 
-static int has_accessible_name(const char *text)
+int dak_mora_theme_resolve_target_extent(const dak_mora_theme_palette *palette,
+                                         uint16_t preferred_logical_px,
+                                         uint16_t display_scale_milli,
+                                         uint16_t *resolved_logical_px)
 {
-    const unsigned char *cursor = (const unsigned char *)text;
+    uint32_t target_milli;
+    uint32_t minimum_logical_px;
+    uint32_t result;
 
-    if (cursor == NULL) {
+    if (palette == NULL || resolved_logical_px == NULL
+        || palette->minimum_target_px < DAK_MORA_THEME_MIN_TARGET_PX
+        || palette->minimum_target_px > 128U
+        || preferred_logical_px == 0U || preferred_logical_px > 16384U
+        || display_scale_milli < 250U || display_scale_milli > 8000U) {
         return 0;
     }
-    while (*cursor != '\0') {
-        if (isspace(*cursor) == 0) {
-            return 1;
-        }
-        ++cursor;
-    }
-    return 0;
-}
 
-uint32_t dak_mora_theme_validate_control(const char *accessible_name,
-                                         double width_px, double height_px,
-                                         int interactive, int visible_focus)
-{
-    uint32_t issues = DAK_MORA_CONTROL_ISSUE_NONE;
+    target_milli = (uint32_t)palette->minimum_target_px * UINT32_C(1000);
+    minimum_logical_px = (target_milli + (uint32_t)display_scale_milli - UINT32_C(1))
+        / (uint32_t)display_scale_milli;
+    result = preferred_logical_px > minimum_logical_px
+        ? (uint32_t)preferred_logical_px : minimum_logical_px;
 
-    if ((interactive != 0 && interactive != 1)
-        || (visible_focus != 0 && visible_focus != 1)) {
-        issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
-        return issues;
+    if (result == 0U || result > 16384U) {
+        return 0;
     }
-    if (!isfinite(width_px) || !isfinite(height_px)
-        || width_px < 0.0 || height_px < 0.0
-        || width_px > 16384.0 || height_px > 16384.0) {
-        issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
-        return issues;
-    }
-    if (interactive == 0) {
-        if (visible_focus != 0) {
-            issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
-        }
-        return issues;
-    }
-    if (!has_accessible_name(accessible_name)) {
-        issues |= DAK_MORA_CONTROL_ISSUE_ACCESSIBLE_NAME;
-    }
-    if (width_px < (double)DAK_MORA_THEME_MIN_TARGET_PX
-        || height_px < (double)DAK_MORA_THEME_MIN_TARGET_PX) {
-        issues |= DAK_MORA_CONTROL_ISSUE_TARGET_SIZE;
-    }
-    if (visible_focus == 0) {
-        issues |= DAK_MORA_CONTROL_ISSUE_VISIBLE_FOCUS;
-    }
-    return issues;
+    *resolved_logical_px = (uint16_t)result;
+    return 1;
 }
