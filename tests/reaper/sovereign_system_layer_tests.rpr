@@ -1,12 +1,12 @@
 # DAK Sovereign System Layer v1 — Reaper policy contract tests.
 # These assertions verify the policy/catalogue only; no hardware effect is invoked.
 
-import "../../kernel/sovereign_system_layer.rpr" as sovereign
+import "../../src/kernel/sovereign_system_layer.rpr" as sovereign
 
 make records := sovereign["system_layer_catalog"]()
 make audit := sovereign["validate_system_layer_catalog"]()
 
-assert(size(records) == 22, "all 22 domains are represented in one layer")
+assert(size(records) == 23, "all 23 domains are represented in one layer")
 assert(audit["status"] == true, "catalogue IDs, owners and dependency references are valid")
 assert(audit["unique_ids"] == 22, "every layer ID is unique")
 
@@ -35,7 +35,7 @@ assert(destructive["backup"] == "separate-device-required", "storage recovery re
 assert(destructive["audio_owner"] == "VentuSample", "audio and DSP remain outside the OS system layer")
 
 make surface := sovereign["existing_policy_surface"]()
-assert(size(surface) == 7, "the unified layer reuses existing Reaper policy owners")
+assert(size(surface) == 8, "the unified layer reuses existing Reaper policy owners")
 assert(sovereign["execution_boundary"]() != "", "native privilege boundary is explicit")
 
 emit "DAK_SOVEREIGN_SYSTEM_LAYER_REAPER_V1:PASS"
