@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "project": "DAK",
+  "creative_focus": "Create a cohesive visual and sound asset system for DAK desktop (Mora) and DAK Anthem mobile OS, with distinct layout grammars and shared visual identity. Support adaptive devices without implying unqualified hardware support.",
+  "modalities": {
+    "image": {
+      "min_long_edge_px": 1536,
+      "preferred_formats": [
+        "png",
+        "webp",
+        "svg"
+      ],
+      "preferred_quality": "xhigh or max for polished UI concept art",
+      "alpha_policy": "preserve transparent UI layers and icon exports"
+    },
+    "gif": {
+      "min_frames": 8,
+      "max_frames": 16,
+      "min_short_edge_px": 640,
+      "frame_duration_ms": 80,
+      "loop_policy": "use short, low-flicker loops for system state previews"
+    },
+    "video": {
+      "min_width_px": 1920,
+      "min_height_px": 1080,
+      "min_fps": 30,
+      "preferred_video_codecs": [
+        "h264",
+        "prores"
+      ],
+      "require_audio": false,
+      "inspect_with": "ffprobe"
+    },
+    "audio": {
+      "min_sample_rate_hz": 48000,
+      "min_channels": 2,
+      "min_bit_depth": 24,
+      "preferred_format": "wav",
+      "peak_ceiling_dbfs": -1,
+      "scope": "system sounds and optional instrumental ambience; no shared audio engine"
+    }
+  },
+  "provider_capabilities": {
+    "image": "GPT Image 2.6 for concepts and asset ideation; production UI must be implemented as native, accessible, scalable components rather than flattened screenshots.",
+    "gif": "GPT Image 2.6 supports animated GIFs up to 16 frames for previews; verify frame pacing and consistency.",
+    "video": "Sora Web/App and API were discontinued in 2026; use local capture/rendering or a separately configured provider.",
+    "audio": "ChatGPT Work sound generation is interactive, not a public API; supports instrumentals, effects, ambience and speech. Keep generated system sounds separate from OS runtime."
+  },
+  "modality_directions": {
+    "image": "Create two explicit compositions: desktop Mora with keyboard/pointer density, and touch-first DAK Anthem mobile/tablet surfaces. Follow black/white/yellow visual identity, grid, typography, accessibility contrast and scale.",
+    "gif": "Animate one UI state transition at a time. Preserve icon geometry, text legibility, touch-target size and exact component placement across frames.",
+    "video": "Use authentic in-product capture for behavior claims; use concept sequences only when labeled as concept. Respect separate desktop and mobile navigation and aspect ratios.",
+    "audio": "Design restrained, recognizable system cues with short attack/release, low listening fatigue and consistent loudness. Do not introduce an embedded audio module; use a platform sound-service contract."
+  },
+  "project_guardrails": [
+    "DAK desktop and DAK Anthem remain separate OS products with explicit shared asset boundaries.",
+    "Generated mockups never substitute for implemented responsive/native UI or accessibility validation.",
+    "System sounds must use authorized OS sound-service interfaces; keep media assets separate from kernel/runtime code."
+  ],
+  "privacy": {
+    "default": "local-first",
+    "upload": "only by explicit action",
+    "secrets": "keep keys outside repositories"
+  }
+}
