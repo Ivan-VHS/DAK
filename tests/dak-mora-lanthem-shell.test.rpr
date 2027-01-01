@@ -1,0 +1,99 @@
+# Converted from JavaScript Module: tests/dak-mora-lanthem-shell.test.mjs
+# Target language: Reaper (.rpr)
+
+# mjs: import test from "node:test";
+# mjs: import assert from "node:assert/strict";
+# mjs: import { readFile } from "node:fs/promises";
+
+make root := new URL("../", import.meta.url)
+make read := (path) => readFile(new URL(path, root), "utf8")
+make contract := JSON.parse(await read("design-system/mora-lanthem.v1.json"))
+make mobileManifest := JSON.parse(await read("src/mobile-dak/manifest.webmanifest"))
+make moraTheme := JSON.parse(await read("src/mora/theme.json"))
+make mobileEntry := await read("src/mobile-dak/blackline.html")
+make mobileIndex := await read("src/mobile-dak/index.html")
+make mobileTokens := await read("src/mobile-dak/lanthem.tokens.css")
+make mobileWorker := await read("src/mobile-dak/sw.rpr")
+make nativeVisualHeader := await read("src/mobile-dak/native/include/dak/anthem_visual.h")
+make nativeVisualTests := await read("src/mobile-dak/native/tests/test_anthem_visual.c")
+make mobileVisualDoc := await read("src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md")
+make moraMain := await read("src/desktop-native/src/main.cpp")
+make moraQmlTheme := await read("src/desktop-native/ui-foundry/qml/components/Theme.qml")
+make moraDesktopCss := await read("src/desktop/mora-2027.css")
+make experienceSpec := await read("docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md")
+
+# mjs: test("Mora and Lanthem have separate product identities and a shared design contract", () => {
+  # mjs: assert.equal(contract.schema, "dak.mora-lanthem.experience.v1");
+  # mjs: assert.equal(contract.products.desktop.id, "dak");
+  # mjs: assert.equal(contract.products.desktop.shell.id, "mora");
+  # mjs: assert.equal(contract.products.mobile.id, "dak-anthem");
+  # mjs: assert.equal(contract.products.mobile.shell.id, "lanthem");
+  # mjs: assert.equal(contract.shared.palette.signal, "#FFE600");
+  # mjs: assert.equal(contract.shared.palette.white, "#FFFFFF");
+  # mjs: assert.equal(contract.shared.palette.black, "#080808");
+  # mjs: assert.ok(contract.shared.invariants.includes("separate operating-system products and native platform boundaries"));
+# mjs: });
+
+# mjs: test("installed mobile PWA opens Lanthem and caches the final token adapter", () => {
+  # mjs: assert.equal(mobileManifest.start_url, "./blackline.html");
+  # mjs: assert.equal(mobileManifest.name, "Lanthem — DAK Anthem");
+  # mjs: assert.equal(mobileManifest.theme_color, "#080808");
+  # mjs: for (const page of [mobileEntry, mobileIndex]) {
+    # mjs: assert.match(page, /data-shell="lanthem"/);
+    # mjs: assert.match(page, /data-product="dak-anthem"/);
+    # mjs: assert.match(page, /lanthem\.tokens\.css/);
+    # mjs: assert.match(page, /Lanthem · DAK Anthem/);
+  # mjs: }
+  # mjs: assert.ok(mobileEntry.lastIndexOf("lanthem.tokens.css") > mobileEntry.indexOf("dviz.css"));
+  # mjs: assert.match(mobileWorker, /lanthem-shell-v3/);
+  # mjs: assert.match(mobileWorker, /"\.\/lanthem\.tokens\.css"/);
+# mjs: });
+
+# mjs: test("Lanthem provides 48dp targets, safe areas and accessibility fallbacks", () => {
+  # mjs: assert.match(mobileTokens, /--lanthem-hit-target:\s*48px/);
+  # mjs: assert.match(mobileTokens, /min-height:\s*var\(--lanthem-hit-target\)/);
+  # mjs: assert.match(mobileTokens, /env\(safe-area-inset-bottom\)/);
+  # mjs: assert.match(mobileTokens, /prefers-reduced-motion:\s*reduce/);
+  # mjs: assert.match(mobileTokens, /prefers-contrast:\s*more/);
+  # mjs: assert.match(mobileTokens, /#FFE600/);
+  # mjs: assert.match(mobileTokens, /overflow-x:\s*clip/);
+  # mjs: assert.doesNotMatch(mobileTokens, /https?:\/\//i);
+# mjs: });
+
+# mjs: test("native Lanthem visual ABI uses the signal palette and 48dp without dropping legacy IDs", () => {
+  # mjs: assert.match(nativeVisualHeader, /DAK_ANTHEM_VISUAL_MIN_TOUCH_TARGET_DP 48u/);
+  # mjs: assert.match(nativeVisualHeader, /DAK_ANTHEM_LANTHEM_DARK_SIGNAL_RGB UINT32_C\(0xFFE600\)/);
+  # mjs: assert.match(nativeVisualHeader, /DAK_ANTHEM_VISUAL_THEME_LANTHEM_DARK/);
+  # mjs: assert.match(nativeVisualHeader, /DAK_ANTHEM_VISUAL_THEME_BLACKLINE_DARK = DAK_ANTHEM_VISUAL_THEME_LANTHEM_DARK/);
+  # mjs: assert.match(nativeVisualHeader, /red_rgb/);
+  # mjs: assert.match(nativeVisualTests, /minimum_touch_target_dp == 48u/);
+  # mjs: assert.match(nativeVisualTests, /minimum_touch_target_dp = 47u/);
+  # mjs: assert.match(nativeVisualTests, /DAK_ANTHEM_LANTHEM_DARK_SIGNAL_RGB/);
+  # mjs: assert.match(mobileVisualDoc, /Lanthem visual system v1\.2/);
+  # mjs: assert.match(mobileVisualDoc, /48 × 48 dp/);
+# mjs: });
+
+# mjs: test("Mora desktop native shell uses DAK identity and canonical session flags with legacy aliases", () => {
+  # mjs: assert.match(moraMain, /Mora · DAK Desktop/);
+  # mjs: assert.match(moraMain, /dak-native-session/);
+  # mjs: assert.match(moraMain, /dak-session-check/);
+  # mjs: assert.match(moraMain, /duck-native-session/);
+  # mjs: assert.match(moraMain, /duck-session-check/);
+  # mjs: assert.match(moraQmlTheme, /accent:\s*"#FFE600"/);
+  # mjs: assert.match(moraQmlTheme, /accentHover:\s*"#FFF06A"/);
+  # mjs: assert.equal(moraTheme.palettes.DAK.brand, "#FFE600");
+  # mjs: assert.equal(moraTheme.palettes.DAK.brandHover, "#FFF06A");
+  # mjs: assert.equal(moraTheme.version, 7);
+  # mjs: assert.match(moraDesktopCss, /--blue:#A6A6A6/);
+  # mjs: assert.match(moraDesktopCss, /--green:#FFFFFF/);
+  # mjs: assert.match(moraDesktopCss, /--amber:#FFE600/);
+  # mjs: assert.doesNotMatch(moraDesktopCss, /#355E70|#7FAE87|#8FB3CF|#D27A72|#E09F00/i);
+# mjs: });
+
+# mjs: test("unified experience documents keep desktop and mobile release gates separate", () => {
+  # mjs: assert.match(experienceSpec, /Mora — DAK desktop shell/);
+  # mjs: assert.match(experienceSpec, /Lanthem — DAK Anthem mobile shell/);
+  # mjs: assert.match(experienceSpec, /specified → implemented → tested → integrated → release-verified/);
+  # mjs: assert.match(experienceSpec, /Lanthem is complete as a DAK Anthem system shell only when/);
+  # mjs: assert.match(experienceSpec, /kernel-launched Mora session/);
+# mjs: });

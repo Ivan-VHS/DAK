@@ -1,0 +1,274 @@
+/*
+ * Lanthem — DAK Anthem mobile shell adapter.
+ * Shared brand contract: design-system/mora-lanthem.v1.json
+ * Platform identity remains DAK Anthem; Lanthem is the shell name.
+ */
+
+:root[data-shell="lanthem"] {
+  color-scheme: dark;
+  --lanthem-black: #080808;
+  --lanthem-white: #FFFFFF;
+  --lanthem-signal: #FFE600;
+  --lanthem-panel: #151515;
+  --lanthem-raised: #202020;
+  --lanthem-muted: #A6A6A6;
+  --lanthem-border: #3A3A3A;
+  --lanthem-hit-target: 48px;
+  --lanthem-radius-card: 18px;
+  --lanthem-space-unit: 4px;
+
+  --bg: var(--lanthem-black);
+  --surface: var(--lanthem-panel);
+  --surface2: var(--lanthem-raised);
+  --line: var(--lanthem-border);
+  --text: var(--lanthem-white);
+  --muted: var(--lanthem-muted);
+  --gold: var(--lanthem-signal);
+  --green: var(--lanthem-signal);
+  --red: var(--lanthem-signal);
+  --olive: var(--lanthem-white);
+  --amber: var(--lanthem-signal);
+  --cyan: var(--lanthem-white);
+  --ink: var(--lanthem-white);
+  --panel: var(--lanthem-panel);
+  --panel2: var(--lanthem-raised);
+
+  --anthem-chassis: var(--lanthem-black);
+  --anthem-screen: #101010;
+  --anthem-panel: var(--lanthem-panel);
+  --anthem-panel-raised: var(--lanthem-raised);
+  --anthem-border: var(--lanthem-border);
+  --anthem-border-strong: #707070;
+  --anthem-text: var(--lanthem-white);
+  --anthem-secondary: #D8D8D8;
+  --anthem-muted: var(--lanthem-muted);
+  --anthem-red: var(--lanthem-signal);
+  --anthem-red-strong: var(--lanthem-signal);
+  --anthem-olive: var(--lanthem-white);
+  --anthem-amber: var(--lanthem-signal);
+  --anthem-steel: var(--lanthem-muted);
+  --anthem-success: var(--lanthem-white);
+  --anthem-danger: var(--lanthem-white);
+  --anthem-focus: var(--lanthem-signal);
+  --anthem-brand: var(--lanthem-signal);
+  --anthem-brand-hover: #FFF06A;
+  --anthem-target-min: var(--lanthem-hit-target);
+  --anthem-radius-panel: var(--lanthem-radius-card);
+  --anthem-radius-control: 12px;
+  --anthem-grid: transparent;
+  --anthem-glass: rgba(12, 12, 12, .96);
+}
+
+:root[data-shell="lanthem"][data-theme="light"],
+:root[data-shell="lanthem"][data-anthem-theme="light"],
+html[data-shell="lanthem"] body.light {
+  color-scheme: light;
+  --lanthem-black: #FFFFFF;
+  --lanthem-white: #101010;
+  --lanthem-panel: #F5F5F2;
+  --lanthem-raised: #E9E9E4;
+  --lanthem-muted: #555555;
+  --lanthem-border: #B8B8B2;
+
+  --bg: #FFFFFF;
+  --surface: var(--lanthem-panel);
+  --surface2: var(--lanthem-raised);
+  --line: var(--lanthem-border);
+  --text: #101010;
+  --muted: var(--lanthem-muted);
+  --gold: #101010;
+  --green: #101010;
+  --red: #101010;
+  --olive: #101010;
+  --amber: #101010;
+  --cyan: #555555;
+  --ink: #101010;
+  --panel: var(--lanthem-panel);
+  --panel2: var(--lanthem-raised);
+
+  --anthem-chassis: #FFFFFF;
+  --anthem-screen: #FFFFFF;
+  --anthem-panel: var(--lanthem-panel);
+  --anthem-panel-raised: var(--lanthem-raised);
+  --anthem-border: var(--lanthem-border);
+  --anthem-border-strong: #707070;
+  --anthem-text: #101010;
+  --anthem-secondary: #303030;
+  --anthem-muted: var(--lanthem-muted);
+  --anthem-red: #101010;
+  --anthem-red-strong: #101010;
+  --anthem-olive: #101010;
+  --anthem-amber: #101010;
+  --anthem-steel: #555555;
+  --anthem-success: #101010;
+  --anthem-danger: #101010;
+  --anthem-focus: #101010;
+  --anthem-brand: #101010;
+  --anthem-brand-hover: #303030;
+  --anthem-grid: transparent;
+  --anthem-glass: rgba(255, 255, 255, .97);
+}
+
+:root[data-shell="lanthem"] {
+  min-width: 320px;
+  background: var(--lanthem-black);
+  overflow-x: clip;
+}
+
+html[data-shell="lanthem"] body[data-shell="lanthem"] {
+  /* Override the earlier BLACKLINE adapter at the body scope too. */
+  --lanthem-signal: #FFE600;
+  --red: #FFE600;
+  --olive: #FFFFFF;
+  --amber: #FFE600;
+  --cyan: #FFFFFF;
+  --ink: #FFFFFF;
+  --panel: #151515;
+  --panel2: #202020;
+}
+
+html[data-shell="lanthem"] body {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  color: var(--text);
+  background: var(--bg);
+}
+
+html[data-shell="lanthem"] body::before {
+  display: none;
+}
+
+html[data-shell="lanthem"] .device,
+html[data-shell="lanthem"] .phone {
+  width: min(100%, 520px);
+  max-width: 100%;
+  min-height: 100dvh;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  color: var(--text);
+  background: var(--bg);
+}
+
+html[data-shell="lanthem"] .screen,
+html[data-shell="lanthem"] .page {
+  min-width: 0;
+  padding-left: clamp(16px, 4.5vw, 24px);
+  padding-right: clamp(16px, 4.5vw, 24px);
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+html[data-shell="lanthem"] .bottom-nav,
+html[data-shell="lanthem"] .bottom {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: rgba(16, 16, 16, .97);
+  border-top: 1px solid var(--line);
+}
+
+html[data-shell="lanthem"] .nav-item,
+html[data-shell="lanthem"] .bottom button,
+html[data-shell="lanthem"] .app,
+html[data-shell="lanthem"] .app-tile,
+html[data-shell="lanthem"] .action-btn,
+html[data-shell="lanthem"] .toggle,
+html[data-shell="lanthem"] .back {
+  min-height: var(--lanthem-hit-target);
+  touch-action: manipulation;
+}
+
+html[data-shell="lanthem"] button,
+html[data-shell="lanthem"] [role="button"] {
+  min-width: var(--lanthem-hit-target);
+  min-height: var(--lanthem-hit-target);
+  touch-action: manipulation;
+}
+
+html[data-shell="lanthem"] button:focus-visible,
+html[data-shell="lanthem"] a:focus-visible,
+html[data-shell="lanthem"] input:focus-visible,
+html[data-shell="lanthem"] select:focus-visible,
+html[data-shell="lanthem"] textarea:focus-visible,
+html[data-shell="lanthem"] [tabindex]:focus-visible {
+  outline: 3px solid var(--lanthem-signal);
+  outline-offset: 3px;
+}
+
+html[data-shell="lanthem"] .system-card,
+html[data-shell="lanthem"] .list-card,
+html[data-shell="lanthem"] .settings-card,
+html[data-shell="lanthem"] .panel-card,
+html[data-shell="lanthem"] .data-card {
+  border-color: var(--line);
+  border-radius: var(--lanthem-radius-card);
+}
+
+html[data-shell="lanthem"] .live-dot,
+html[data-shell="lanthem"] .signal,
+html[data-shell="lanthem"] .status-dot {
+  background: var(--lanthem-signal);
+  box-shadow: none;
+}
+
+html[data-shell="lanthem"] h1 span,
+html[data-shell="lanthem"] .brand em,
+html[data-shell="lanthem"] .widget-accent,
+html[data-shell="lanthem"] .text-link,
+html[data-shell="lanthem"] .link {
+  color: var(--lanthem-signal);
+}
+
+@media (min-width: 720px) {
+  html[data-shell="lanthem"] .device,
+  html[data-shell="lanthem"] .phone {
+    width: min(calc(100% - 48px), 920px);
+    min-height: calc(100dvh - 48px);
+    margin: 24px auto;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+  }
+
+  html[data-shell="lanthem"] .screen,
+  html[data-shell="lanthem"] .page {
+    padding-left: clamp(28px, 5vw, 64px);
+    padding-right: clamp(28px, 5vw, 64px);
+  }
+
+  html[data-shell="lanthem"] .app-grid.library-grid {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  html[data-shell="lanthem"] .screen,
+  html[data-shell="lanthem"] .page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-shell="lanthem"] *,
+  html[data-shell="lanthem"] *::before,
+  html[data-shell="lanthem"] *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html[data-shell="lanthem"] {
+    --line: #FFFFFF;
+    --lanthem-border: #FFFFFF;
+    --anthem-border: #FFFFFF;
+    --anthem-border-strong: #FFFFFF;
+  }
+
+  html[data-shell="lanthem"] body::before {
+    display: none;
+  }
+}

@@ -1,34 +1,36 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-shell="lanthem" data-product="dak-anthem">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="DAK ANTHEM — a touch-first DAK shell companion preview.">
+  <meta name="theme-color" content="#080808">
+  <meta name="application-name" content="Lanthem">
+  <meta name="description" content="Lanthem — the touch-first mobile shell for the DAK Anthem operating system. Preview mode; native services remain provider-gated.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/anthem-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../mobile/anthem.tokens.css">
+  <link rel="stylesheet" href="./anthem.tokens.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./shell-ux.css">
   <link rel="stylesheet" href="./blackline-theme.css">
   <link rel="stylesheet" href="./installer/entry.css">
-  <title>DAK ANTHEM</title>
+  <title>Lanthem · DAK Anthem</title>
 <link rel="stylesheet" href="../design-system/ivhs-concept-2027.css">
   <link rel="stylesheet" href="./visual-finish-2026.css">
+  <link rel="stylesheet" href="./lanthem.tokens.css">
 </head>
-<body>
+<body data-shell="lanthem">
   <a class="download-launcher" href="./downloads.html">DOWNLOADS ↗</a>
   <div class="device">
     <header class="status" aria-label="Device status">
       <span id="clock">09:41</span><span class="status-right"><span>LOCAL PREVIEW</span><span aria-label="Native power provider unavailable">POWER —</span></span>
     </header>
-    <main id="home" class="screen" aria-label="Duck ANTHEM Command dashboard">
+    <main id="home" class="screen" aria-label="Lanthem home dashboard for DAK Anthem">
       <section class="hero">
-        <div class="eyebrow"><span class="live-dot"></span> IVAN-VHS / BLACKLINE</div>
-        <div class="hero-row"><div><h1>COMMAND<span>/</span></h1><p class="muted">System control / monitoring</p></div><button class="avatar" id="profile" aria-label="Open local profile">IV</button></div>
+        <div class="eyebrow"><span class="live-dot"></span> DAK ANTHEM / LANTHEM</div>
+        <div class="hero-row"><div><h1>LANTHEM<span>/</span></h1><p class="muted">Your DAK Anthem mobile workspace</p></div><button class="avatar" id="profile" aria-label="Open local profile">IV</button></div>
         <div class="system-card">
-          <div class="card-top"><span class="label">Duck ANTHEM · SESSION STATUS</span><span class="pill">LOCAL PREVIEW</span></div>
-          <div class="system-title">BLACKLINE</div><p>Touch-first mobile shell · local interface</p>
+          <div class="card-top"><span class="label">DAK ANTHEM · LANTHEM SESSION</span><span class="pill">LOCAL PREVIEW</span></div>
+          <div class="system-title">LANTHEM</div><p>Adaptive mobile shell · local reference surface</p>
           <div class="card-foot"><span><i class="signal"></i> UI READY</span><span>Native session unavailable</span></div>
         </div>
       </div>
@@ -37,18 +39,18 @@
       <article class="list-card"><div class="list-symbol amber">◇</div><div class="list-copy"><strong>System telemetry</strong><span>Native metrics unavailable</span></div><span class="chevron">›</span></article>
     </main>
     <main id="apps" class="screen hidden" aria-label="Application launcher">
-      <div class="page-title"><span class="eyebrow">Duck APPLICATIONS</span><h1>App library<span>.</span></h1><p class="muted">Your system modules and ten connected ecosystem projects.</p></div>
+      <div class="page-title"><span class="eyebrow">LANTHEM / APPLICATIONS</span><h1>App library<span>.</span></h1><p class="muted">Your system modules and ten connected ecosystem projects.</p></div>
       <label class="search"><span>⌕</span><input id="app-search" type="search" placeholder="Find an app" autocomplete="off"><kbd>⌘ K</kbd></label>
       <div class="subtle" id="catalog-count" aria-live="polite">LOADING PROJECT CATALOGUE</div>
       <div class="app-grid library-grid" id="library"></div>
       <p class="footnote">Every entry identifies its real mobile scope. Reference-only projects open their canonical repositories; unavailable services stay unavailable.</p>
     </main>
-    <main id="panel" class="screen hidden" aria-label="Application panel"><button class="back" id="back">← Workspace</button><div id="panel-content"></div></main>
-    <main id="settings" class="screen hidden" aria-label="Settings"><div class="page-title"><span class="eyebrow">PREFERENCES</span><h1>Control<span>.</span></h1><p class="muted">Tune the mobile shell.</p></div>
-      <div class="settings-card"><div><strong>Appearance</strong><span>BLACKLINE · black / white / Volt</span></div><button id="theme-toggle" class="toggle" aria-pressed="false"><span></span></button></div>
+    <main id="panel" class="screen hidden" aria-label="Lanthem application surface"><button class="back" id="back">← Workspace</button><div id="panel-content"></div></main>
+    <main id="settings" class="screen hidden" aria-label="Lanthem settings"><div class="page-title"><span class="eyebrow">PREFERENCES</span><h1>Control<span>.</span></h1><p class="muted">Tune the mobile shell.</p></div>
+      <div class="settings-card"><div><strong>Appearance</strong><span>LANTHEM · black / white / signal yellow</span></div><button id="theme-toggle" class="toggle" aria-pressed="false"><span></span></button></div>
       <div class="settings-card"><div><strong>Reduce motion</strong><span>Respect system preference</span></div><span class="check">✓</span></div>
-      <div class="settings-card"><div><strong>About Duck ANTHEM</strong><span>Touch shell · PWA foundation</span></div><span class="chevron">›</span></div>
-      <p class="footnote">Interface preferences stay on this device. This preview is not a Duck kernel session.</p>
+      <div class="settings-card"><div><strong>About DAK Anthem</strong><span>Lanthem mobile shell · PWA reference build</span></div><span class="chevron">›</span></div>
+      <p class="footnote">Interface preferences stay on this device. This PWA is a reference shell, not a DAK Anthem kernel session.</p>
     </main>
     <nav class="bottom-nav" aria-label="Primary navigation">
       <button class="nav-item active" data-screen="home"><span>⌂</span><small>Home</small></button>
