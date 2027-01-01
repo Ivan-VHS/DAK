@@ -1,6 +1,6 @@
-# DAK ANTHEM
+# Mobile DAK
 
-DAK ANTHEM is the touch-first phone shell of the unified DAK platform. Its native JNI layer and the PC's Qt Mora frontend consume the same portable C11 system libraries from `mobile-os/native/` via `mobile-dak/native/`. The phone APK remains a platform shell, not a DAK ROM. See [Unified Desktop and Mobile Platform v1](../docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) for source ownership and real release gates.
+Mobile DAK is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
 
 DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
 
@@ -36,63 +36,4 @@ The Android target is under `android/` and uses Jetpack Compose plus a shared na
 | Ynifed | Catalogue only | Read-only archive reader mapped; no federation writes or general `.ynq` execution |
 | Kungen | Catalogue only | Curriculum reader mapped; offline content and bookmarks are not connected |
 
-The native app reads display, battery, thermal and reduced-motion context where available. Unknown values remain unknown. The Continuum store is process-local, not kernel IPC.
-
-## MEMENTO local-first workspace
-
-ANTHEM vendors the upstream RIFT C11 library under Apache-2.0 with a pinned source commit and adjacent license/NOTICE. The Android JNI adapter uses strict UTF-8 conversion, bounded typed records, copy-validate-save-publish mutations and the upstream versioned Capsule file format in Android private app storage. It supports task/memo/alert records, archive/restore/crystallize lifecycle, search and explicit-time due projections. It does not schedule OS notifications, poll in the background, sync to cloud or claim complete RIFT reference-runtime parity.
-
-## Internal DAK projects
-
-Potreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DuckID are also catalogued as host services that still need a mobile-native trust boundary.
-
-## Unified catalogue
-
-`mora/apps.json` remains the canonical first-party registry. `mobile-dak/contracts/repository-adapters.v1.json` records adapter status and capability boundaries for all nine peer repositories. The generated JSON is bundled in PWA and Android assets.
-
-```sh
-npm run catalog:verify
-npm run catalog:sync
-npm test
-```
-
-Cataloguing is not the same as implementing. Cockos and Olaab remain discoverable legacy identities; audio/DSP execution belongs exclusively to VentuSample.
-
-## Native build
-
-Current toolchain: JDK 17, Android Gradle Plugin 8.7.3, Gradle 8.9, Kotlin 2.0.21, Android SDK 35, NDK 27.2.12479018 and CMake 3.22.1.
-
-```sh
-gradle -p mobile-dak/android :app:testDebugUnitTest
-gradle -p mobile-dak/android :app:assembleDebug
-cmake -S mobile-dak/native -B build/dak-continuum -DDAK_CONTINUUM_BUILD_TESTS=ON
-cmake --build build/dak-continuum --parallel
-ctest --test-dir build/dak-continuum --output-on-failure
-```
-
-A checked-in Gradle wrapper and dependency-verification/lockfiles are still required for a hermetic offline build. The debug APK is not a production-signed release.
-
-## Security and platform boundary
-
-- No arbitrary shell, process execution or imported executable launch from the mobile UI.
-- The current shell does not request location, microphone, network or device-admin permission.
-- Native actions require versioned contracts, explicit grants, bounds, session epoch/revocation and audit evidence.
-- Cross-repository connections use public APIs and explicit adapters, not private implementation imports.
-- DAK's experimental x86_64 Stage 1 kernel is not an Android kernel or mobile OS session.
-- An Android ROM/firmware track is separate: target device, kernel/HAL/boot chain, verified boot, recovery, OTA and physical-device qualification are required.
-
-See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [native continuum](docs/DAK_ANTHEM_NATIVE_CONTINUUM_V1.md), [threat model](docs/DAK_ANTHEM_THREAT_MODEL_V1.md) and [release gates](docs/DAK_ANTHEM_RELEASE_GATES.md).
-
-
-## Published device preview bundles
-
-The DAK repository owns the preview build jobs and exact artifact names:
-[device artifact contract](deployment/README.md) · [target manifest](deployment/targets.v1.json) · [release workflow](../.github/workflows/dak-device-artifacts.yml).
-
-After a `dak-v*` prerelease has completed successfully, the release may contain:
-
-- `DAK-Stage1-x86_64.iso`: experimental x86_64 PC boot image.
-- `DAK-ANTHEM-pwa.zip`: the PWA bundle with its shared static CSS dependencies. Extract it to a web host, serve over HTTPS, then open `/mobile-dak/` and use the browser's Add to Home Screen action.
-- `DAK-ANTHEM-android-debug-universal.apk`: debug-signed preview for Android API 26+ on arm64-v8a or x86_64.
-
-Preview assets are not production OS installers or universal firmware. Reaper's `dak-deploy` command discovers the exact allowlisted assets and verifies the GitHub-published SHA-256 digest before saving them. It does not execute, flash or install them.
+**Current status:** Mobile UI/PWA foundation implemented; native package and OS session integration remain unimplemented.

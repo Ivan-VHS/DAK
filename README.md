@@ -2,7 +2,7 @@
 
 **A machine authority built layer by layer. Every boundary explicit. Every capability earned by evidence.**
 
-DAK is an experimental x86-64 operating-system project. It separates four responsibilities that must not be confused: a native boot/kernel foundation, Reaper policy contracts, host-native applications and a reproducible ecosystem payload. The current image demonstrates a verified Stage 1 boot path—not a complete desktop operating system.
+[Mobile DAK](mobile-dak/README.md) · [Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
 [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Bootable image](docs/BOOTABLE_IMAGE.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md) · [Documentation index](docs/README.md)
 
