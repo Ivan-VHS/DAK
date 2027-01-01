@@ -1,11 +1,17 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-application-modularization",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
+  "contribution": "Establish a repository-specific modular application target map for DAK: keep its complete user-facing product, give each internal capability one canonical module owner, preserve APIs and all persisted user/project records, and gate legacy deletion on caller inventory, compatibility, parity and rollback evidence.",
   "deliverables": [
-    "contracts/hyr-runtime-provider.v1.json"
+    "docs/APPLICATION_MODULARIZATION_V1.md",
+    "config/application-modules.v1.json",
+    ".portfolio/history/2027-01-01-dak-anthem-mobile-os-platform.json",
+    "config/.portfolio/history/2027-01-01-pre-application-modularization-2027-01-01-hyr-replay-zig-foundation.json",
+    "config/.portfolio/task.json",
+    ".portfolio/task.json",
+    ".gitmodules"
   ],
-  "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "The repository-specific module map, preservation contract and migration/cleanup gates are committed on feat/modular-apps-20270101. Previous portfolio task metadata is retained in the history archive. Source extraction, complete legacy alias inventory, parity verification and physical cleanup remain later gated phases. The previous config/.portfolio/task.json record is archived; this historical OmniRepo task path remains an active compatibility mirror of the root portfolio record until its local workflow is migrated. The pre-existing src/ecosystem/Reaper gitlink is retained at its verified pinned commit and its missing submodule URL is restored in .gitmodules for reproducible checkout and CI cleanup.",
   "status": "implemented"
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "repository": "Ivan-VHS/DAK",
+  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
+  "deliverables": [
+    "contracts/hyr-runtime-provider.v1.json"
+  ],
+  "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "status": "implemented"
+}
