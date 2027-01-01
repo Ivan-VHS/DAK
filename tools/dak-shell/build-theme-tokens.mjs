@@ -130,7 +130,7 @@ function qtFor(tokens, theme) {
     "QScrollArea { border: 0; background: transparent; }",
     "QScrollArea QWidget { background: transparent; }"
   ];
-  return lines.join("\\n") + "\\n";
+  return lines.join("\n") + "\n";
 }
 
 export function compileThemeTokens(tokens, outputRoot) {
