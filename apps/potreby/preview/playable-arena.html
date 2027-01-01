@@ -218,6 +218,7 @@ async function boot(){
   ]);
   if(!Array.isArray(roster.fighters)||roster.fighters.length!==15)throw new Error('Canonical roster must contain exactly fifteen fighters.');
   if(!Array.isArray(manifest.sprites)||manifest.sprites.length!==15)throw new Error('Expected fifteen fighter atlases.');
+  if(!Array.isArray(arenas.arenas)||arenas.arenas.length!==13)throw new Error('Final Ray requires thirteen arenas.');
   if(!Array.isArray(arsenal.techniques)||arsenal.techniques.length!==40)throw new Error('Expected the complete forty-technique catalogue.');
   const techniqueIds=arsenal.techniques.map(item=>item.id),techniqueSet=new Set(techniqueIds);
   if(techniqueSet.size!==40)throw new Error('Technique catalogue contains duplicate identifiers.');
@@ -241,7 +242,7 @@ function populateSelects(){
  });
  p1.value='ivan';p2.value='mora';
  game.arenas.forEach((item,index)=>{const option=document.createElement('option');option.value=item.id;option.textContent=String(index+1).padStart(2,'0')+'  '+item.name;arena.appendChild(option);});
- arena.value='neon-dock';
+ arena.value='last-ray';
  const archiveSelect=$('archive-fighter');
  game.fighters.forEach(fighter=>{const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;archiveSelect.appendChild(option);});
  archiveSelect.value='ivan';

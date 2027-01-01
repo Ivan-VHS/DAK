@@ -81,7 +81,8 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertEqual(page.locator("#p1-select").input_value(), "kurt")
         self.assertEqual(page.locator("#p2-select").input_value(), "mora")
 
-        page.locator("#arena-select").select_option("night-bridge")
+        self.assertEqual(page.locator("#arena-select option").count(), 13)
+        page.locator("#arena-select").select_option("last-ray")
         page.locator("#mode-select").select_option("versus")
         page.locator("#start").click()
 

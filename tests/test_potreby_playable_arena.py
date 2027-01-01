@@ -70,12 +70,28 @@ class PlayableArenaContractTests(unittest.TestCase):
             r"function advanceVertical\(p\)\s*\{\s*advanceVertical\(p\);"
         ))
 
-    def test_all_nine_arenas_are_available_to_the_host(self) -> None:
+    def test_all_thirteen_final_ray_arenas_are_available_to_the_host(self) -> None:
         arena_ids = [arena["id"] for arena in self.arenas["arenas"]]
-        self.assertEqual(len(arena_ids), 9)
+        self.assertEqual(len(arena_ids), 13)
         self.assertIn("data/arenas.v1.json", self.html)
         for arena_id in arena_ids:
             self.assertIn(arena_id, self.html)
+
+    def test_final_ray_catalog_is_frozen_and_one_vs_one(self) -> None:
+        self.assertEqual(self.arenas["schema"], "potreby.final-ray-arenas.v1")
+        self.assertEqual(self.arenas["zone"], "final-ray")
+        self.assertEqual(self.arenas["game_mode"], "one-vs-one")
+        self.assertEqual(self.arenas["world_state"], "frozen")
+        self.assertEqual(self.arenas["arena_contract"]["combatants"], 2)
+        self.assertFalse(self.arenas["arena_contract"]["interactive_hazards"])
+        self.assertFalse(self.arenas["arena_contract"]["background_motion"])
+        self.assertEqual([a["order"] for a in self.arenas["arenas"]], list(range(1, 14)))
+        for arena in self.arenas["arenas"]:
+            self.assertEqual(arena["world_state"], "frozen")
+            self.assertEqual(arena["interaction_mode"], "background_only")
+            self.assertTrue(arena["visual_motif"])
+            self.assertIn("'" + arena["id"] + "'", self.html)
+            self.assertIn("'" + arena["palette"] + "'", self.html)
 
     def test_game_host_loads_each_canonical_svg_atlas(self) -> None:
         self.assertIn("data/fighters.v1.json", self.html)

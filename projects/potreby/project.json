@@ -26,7 +26,7 @@
     "ivan",
     "mora"
   ],
-  "stage_count": 9,
+  "stage_count": 13,
   "canonical_runtime": {
     "language": "C17",
     "host_language": "C++17",
