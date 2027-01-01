@@ -6,7 +6,7 @@ system notification pack.
 
 ## Runtime contract
 
-- The Potreby host selects a track by game screen, arena and campaign node.
+- The Potreby host selects a track only while an actual match is active, using its arena and campaign node. Title, selection, planning, results and gallery remain silent.
 - The current Linux host delegates MP3 decoding and output to an external
   `ffplay` process; Potreby itself does not implement a decoder, mixer, DSP
   graph or direct device API.
