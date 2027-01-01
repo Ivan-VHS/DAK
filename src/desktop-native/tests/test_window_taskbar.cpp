@@ -104,9 +104,17 @@ int main(int argc, char *argv[])
     ok = require(files.isVisible() && !settings.isVisible(),
         "moved window must appear in its destination workspace") && ok;
 
-    files.close();
+    taskbar.setActiveWorkspace(QStringLiteral("DAK"));
+    app.processEvents();
     settings.close();
+    app.processEvents();
+    taskbar.setActiveWorkspace(QStringLiteral("DEV"));
+    app.processEvents();
     terminal.close();
+    app.processEvents();
+    taskbar.setActiveWorkspace(QStringLiteral("GAMES"));
+    app.processEvents();
+    files.close();
     app.processEvents();
     taskbar.refreshNow();
     ok = require(taskbar.windowCount() == 0,
