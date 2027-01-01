@@ -131,8 +131,35 @@ class Game{
  void poly(std::vector<XPoint> pts,Color c,bool fill=true){set(c);if(fill)XFillPolygon(d,w,gc,pts.data(),(int)pts.size(),Convex,CoordModeOrigin);else XDrawLines(d,w,gc,pts.data(),(int)pts.size(),CoordModeOrigin);}
  void text(int x,int y,const std::string&s,Color c,int size=14){if(c.r+c.g+c.b<360)c={235,238,242};set(c);(void)size;if(font)XSetFont(d,gc,font->fid);XDrawString(d,w,gc,x,y,s.c_str(),(int)s.size());}
  void center(int y,const std::string&s,Color c,int size=14){int width=(int)s.size()*8;text((W-width)/2,y,s,c,size);}
- void panel(int x,int y,int ww,int hh){rect(x+7,y+7,ww,hh,{3,4,6});rect(x,y,ww,hh,{19,22,27});rect(x,y,ww,hh,{255,230,0},false);}
+ void panel(int x,int y,int ww,int hh){
+  rect(x+8,y+9,ww,hh,{3,5,9});
+  rect(x,y,ww,hh,{17,22,31});
+  rect(x+2,y+2,ww-4,2,{43,51,65});
+  rect(x,y,ww,hh,{57,67,84},false);
+  rect(x+12,y+7,std::min(74,ww-24),3,{255,230,0});
+  line(x+ww-24,y+7,x+ww-10,y+7,{177,145,255},2);
+ }
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
+ void meterBar(int x,int y,int width,int amount,Color accent,bool reverse=false){
+  const int segments=10,gap=3;
+  const int segmentWidth=std::max(1,(width-gap*(segments-1))/segments);
+  const int filled=std::clamp(amount,0,100);
+  rect(x,y,width,9,{10,13,19});
+  for(int i=0;i<segments;++i){
+   const int slot=reverse?segments-1-i:i;
+   const int sx=x+slot*(segmentWidth+gap);
+   const bool active=i*100<filled*segments;
+   rect(sx,y,segmentWidth,9,active?accent:Color{39,46,58});
+   if(active)rect(sx,y,segmentWidth,2,{238,241,247});
+  }
+  rect(x,y,width,9,{69,78,94},false);
+ }
+ void hudPanel(int x,int y,int width,int height,Color accent){
+  rect(x+5,y+6,width,height,{3,5,9});
+  rect(x,y,width,height,{13,18,27});
+  rect(x,y,width,height,{54,65,83},false);
+  rect(x+2,y+2,width-4,2,accent);
+ }
  void loadPortraitAtlas(){
   std::filesystem::path path;
   if(const char* explicitPath=std::getenv("POTREBY_FIGHTER_ATLAS");explicitPath&&*explicitPath)path=explicitPath;
@@ -650,115 +677,219 @@ class Game{
  void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();counterReadyP1=counterReadyP2=0;lastCpuAdaptedCell=-1;resetRoundMechanics();cell=0;planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
-  rect(0,0,W,H,{9,11,14});
-  for(int y=34;y<H;y+=34)line(0,y,W,y,{19,22,27},1);
-  for(int x=60;x<W;x+=240)line(x,0,x,H,{15,18,22},1);
-  rect(0,0,W,6,{255,230,0});
+  rect(0,0,W,H,{7,10,16});
+  const Color low={16,21,31};
+  for(int band=0;band<24;++band){
+   const int y0=band*30;
+   const Color shade={
+    (9*(23-band)+low.r*band)/23,
+    (12*(23-band)+low.g*band)/23,
+    (19*(23-band)+low.b*band)/23
+   };
+   rect(0,y0,W,31,shade);
+  }
+  for(int y=28;y<H;y+=40)line(0,y,W,y,{20,27,39},1);
+  for(int x=48;x<W;x+=160)line(x,0,x,H,{17,24,35},1);
+  circle(1040,270,215,{28,38,56},false);
+  circle(1040,270,170,{25,34,49},false);
+  line(0,530,W,390,{25,34,49},1);
+  line(0,600,W,458,{20,29,42},1);
+  rect(0,0,W,4,{255,230,0});
+  rect(0,H-4,W,4,{23,31,44});
  }
  void drawLogo(int y){
-  center(y,"P O T R E B Y",{245,246,248});
-  text(115,y+28,"15 FIGHTERS     —     DUCK FIGHTING PROJECT",{255,230,0});
+  rect(92,y-31,6,55,{255,230,0});
+  text(116,y,"POTREBY",{245,246,248},32);
+  text(119,y+26,"DAK ORIGINAL FIGHTING GAME  /  ARCADE DIVISION",{177,145,255},12);
  }
- void drawHero(){rect(680,120,500,440,{17,20,26});rect(690,130,480,420,{9,12,18});drawScene(720,220,400,280,arena);drawFighterArt(830,450,0,true,1.8f);drawFighterArt(1030,450,1,false,1.7f);line(925,180,955,490,{255,230,0},2);}
+ void drawHero(){
+  rect(682,104,532,500,{4,6,10});
+  rect(690,112,516,484,{19,25,37},false);
+  drawScene(700,124,500,438,arena);
+  circle(952,330,175,{177,145,255},false);
+  circle(952,330,142,{255,230,0},false);
+  line(952,150,952,545,{255,230,0},1);
+  drawFighterArt(846,492,0,true,1.85f,1,anim);
+  drawFighterArt(1068,492,1,false,1.85f,2,anim);
+  rect(714,536,470,42,{8,12,19});
+  text(735,562,"IVAN  /  YELLOW LINE",{255,230,0});
+  text(1008,562,"MORA  /  VIOLET SHIFT",{177,145,255});
+  text(720,146,"FEATURE MATCH  /  01",{245,246,248});
+ }
  void drawTitle(){
-  drawPaper();drawLogo(95);
-  text(115,240,"FIFTEEN FIGHTERS. NINE ARENAS.",{245,246,248});
-  text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
-  text(115,333,"ATTACK. MANEUVER. MOBILE GUARD.",{176,182,191});
-  text(115,362,"EIGHT CELLS. THREE CHOICES. A LIVE FIGHT.",{176,182,191});
-  panel(115,415,480,205);
-  text(142,455,"[1]  ARCADE / STORY RUN",{245,246,248});
-  text(142,493,"[2]  LOCAL VERSUS",{245,246,248});
-  text(142,531,"[3]  TRAINING DOJO",{245,246,248});
-  text(142,569,"[4]  FIGHTER GALLERY",{245,246,248});
-  text(142,600,"ENTER: START     ESC: QUIT",{255,230,0});
+  drawPaper();
+  drawLogo(128);
+  text(112,214,"30 FIGHTERS. NINE ARENAS.",{245,246,248},24);
+  text(114,250,"ONE LAST PANEL.",{255,230,0},20);
+  text(114,298,"READ THE RHYTHM. OWN THE DISTANCE.",{203,211,224},14);
+  text(114,326,"ATTACK  /  MANEUVER  /  MOBILE GUARD",{177,145,255},13);
+  panel(96,372,520,250);
+  text(124,411,"SELECT YOUR MODE",{245,246,248},16);
+  const char* options[]={"01  ARCADE / STORY RUN","02  LOCAL VERSUS","03  TRAINING DOJO","04  FIGHTER GALLERY"};
+  for(int i=0;i<4;++i){
+   const int y=448+i*39;
+   if(i==0)rect(118,y-20,476,29,{37,34,24});
+   rect(118,y-20,3,29,i==0?Color{255,230,0}:Color{57,67,84});
+   text(139,y,options[i],i==0?Color{255,230,0}:Color{235,239,246},14);
+  }
+  text(124,605,"ENTER  START     /     ESC  QUIT",{177,145,255},12);
   drawHero();
-  text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
-  text(115,666,"ROSTER: 15 PLAYABLE FIGHTERS / 14 LIBRARY PORTRAITS",{176,182,191});
+  text(720,620,"PROFILE  "+std::to_string(wins)+" WINS  /  "+std::to_string(losses)+" LOSSES",{245,246,248});
+  text(96,672,titleMessage.empty()?"POTREBY  //  PREMIUM ARCADE COMBAT":titleMessage,{144,155,174});
  }
  void drawSelect(){
-  drawPaper();label(24,38,"FIGHTER SELECT / 30 CANONICAL FIGHTERS");
-  text(24,65,"P1: ARROWS OR A/D   P2: I/J/K/L   UP/DOWN: ROW   [ ]: ARENA   1-3: CPU   ENTER: LOCK IN",{190,196,205});
-  text(24,91,"P1  "+std::string(FIGHTERS[p1].name),{255,230,0});
-  text(230,91,"P2 / CPU  "+std::string(FIGHTERS[p2].name),{177,145,255});
+  drawPaper();
+  label(28,38,"FIGHTER SELECT  /  30 CANONICAL FIGHTERS");
+  text(28,66,"P1  A/D + W/S     P2  I/J/K/L     [ ]  ARENA     1-3  CPU     TAB  LIGHTING     ENTER  LOCK IN",{177,187,203});
+  text(28,94,"P1  "+std::string(FIGHTERS[p1].name),{255,230,0});
+  text(250,94,"P2 / CPU  "+std::string(FIGHTERS[p2].name),{177,145,255});
   for(int i=0;i<static_cast<int>(FIGHTERS.size());++i){
    const int col=i%6,row=i/6,x=24+col*205,y=108+row*90;
    const Fighter&f=FIGHTERS[static_cast<std::size_t>(i)];
-   Color bg={23,26,32};
-   if(i==p1)bg={59,53,27};else if(i==p2)bg={50,41,67};
-   rect(x,y,197,82,bg);
-   rect(x,y,197,82,i==p1?Color{255,230,0}:i==p2?Color{177,145,255}:Color{70,75,84},false);
-   drawPortrait(x+6,y+9,i);
-   text(x+76,y+19,f.name,{245,246,248});
-   text(x+76,y+39,std::string(f.alias).substr(0,17),f.accent);
-   text(x+76,y+59,std::string(f.archetype).substr(0,18),{190,196,205});
-   text(x+8,y+77,"#"+std::to_string(i+1),{183,183,183});
+   const bool selectedP1=i==p1,selectedP2=i==p2;
+   rect(x+4,y+5,197,82,{3,5,9});
+   rect(x,y,197,82,selectedP1?Color{35,34,22}:selectedP2?Color{34,29,47}:Color{15,20,29});
+   rect(x,y,197,82,selectedP1?Color{255,230,0}:selectedP2?Color{177,145,255}:Color{55,65,81},false);
+   rect(x,y,4,82,selectedP1?Color{255,230,0}:selectedP2?Color{177,145,255}:Color{40,49,64});
+   drawPortrait(x+8,y+9,i);
+   text(x+80,y+20,f.name,{245,246,248});
+   text(x+80,y+40,std::string(f.alias).substr(0,17),f.accent);
+   text(x+80,y+60,std::string(f.archetype).substr(0,18),{178,188,204});
+   text(x+9,y+78,"#"+std::to_string(i+1),{145,157,175});
+   if(selectedP1)text(x+151,y+78,"P1",{255,230,0});
+   else if(selectedP2)text(x+151,y+78,"P2",{177,145,255});
   }
   panel(24,565,1232,122);
-  text(45,591,"ARENA: "+std::string(ARENAS[arena].name),{245,246,248});
-  text(410,591,"CPU: "+std::to_string(cpuDifficulty+1),{190,196,205});
-  text(600,591,nightPreset?"NIGHT PRESET":"DAY PRESET",{255,230,0});
-  text(45,620,"P1 "+std::string(FIGHTERS[p1].signatureName)+"  ["+FIGHTERS[p1].signature+"]",FIGHTERS[p1].accent);
-  text(650,620,"P2 "+std::string(FIGHTERS[p2].signatureName)+"  ["+FIGHTERS[p2].signature+"]",FIGHTERS[p2].accent);
-  text(45,650,"30 UNIQUE FIGHTER IDENTITIES  /  9 ARENAS  /  8 TACTICAL CELLS",{183,183,183});
-  text(45,675,"UP/DOWN MOVE BY SIX. LEFT/RIGHT MOVE ONE. P2 USE I/J/K/L.",{183,183,183});
+  text(45,590,"ARENA  /  "+std::string(ARENAS[arena].name),{245,246,248});
+  text(410,590,"CPU  "+std::to_string(cpuDifficulty+1),{177,187,203});
+  text(600,590,nightPreset?"NIGHT LIGHTING":"DAY LIGHTING",{255,230,0});
+  text(45,620,"P1  "+std::string(FIGHTERS[p1].signatureName)+"  ["+FIGHTERS[p1].signature+"]",FIGHTERS[p1].accent);
+  text(650,620,"P2  "+std::string(FIGHTERS[p2].signatureName)+"  ["+FIGHTERS[p2].signature+"]",FIGHTERS[p2].accent);
+  text(45,650,"30 DISTINCT FIGHTER IDENTITIES  /  9 ARENAS  /  8 TACTICAL CELLS",{183,193,208});
+  text(45,675,"UP/DOWN MOVE BY SIX. LEFT/RIGHT MOVE ONE. P2 USE I/J/K/L.",{145,157,175});
  }
  void drawChoiceBoard(int x,int y,const std::array<char,8>&choices,int focus,Color tint){
-  for(int i=0;i<8;i++){
-   const int bx=x+i*68;const char value=choices[static_cast<std::size_t>(i)];
-   Color fill=value=='A'?Color{231,177,155}:value=='M'?Color{164,196,226}:value=='G'?Color{178,211,164}:Color{220,214,197};
-   rect(bx,y,60,68,fill);rect(bx,y,60,68,i==focus?Color{255,210,0}:Color{43,41,38},false);
-   text(bx+23,y+20,std::to_string(i+1),{40,39,36});
-   text(bx+22,y+48,value=='A'?"A":value=='M'?"M":value=='G'?"G":"—",{32,32,31});
-   if(i==focus)rect(bx+3,y+3,54,62,tint,false);
+  for(int i=0;i<8;++i){
+   const int bx=x+i*68;
+   const char value=choices[static_cast<std::size_t>(i)];
+   const bool active=i==focus;
+   Color fill=value=='A'?Color{62,51,18}:value=='M'?Color{42,39,66}:value=='G'?Color{28,54,43}:Color{22,29,41};
+   Color ink=value=='A'?Color{255,230,0}:value=='M'?Color{191,174,255}:value=='G'?Color{135,220,174}:Color{131,145,166};
+   rect(bx,y,60,68,fill);
+   rect(bx,y,60,68,active?tint:Color{62,73,92},false);
+   rect(bx,y,60,3,active?tint:Color{45,55,73});
+   text(bx+8,y+18,"CELL",{156,168,187});
+   text(bx+24,y+48,value=='A'?"A":value=='M'?"M":value=='G'?"G":"-",ink,18);
+   if(active)rect(bx+3,y+59,54,3,tint);
   }
  }
  void drawPlan(){
-  drawPaper();label(48,45,"ROUND SETUP / 8 TACTICAL CELLS");
-  text(48,76,"ONE CHOICE PER CELL: 1 ATTACK   2 MANEUVER   3 MOBILE GUARD",{60,58,50});
-  text(48,111,(player2Local?"PLAYER ONE  ":"PLAYER  ")+std::string(FIGHTERS[p1].name)+"  —  "+std::to_string(std::count_if(choices1.begin(),choices1.end(),[&](char c){return validChoice(c);}))+"/8",{174,48,37});
-  drawChoiceBoard(48,132,choices1,focus1,FIGHTERS[p1].accent);
+  drawPaper();
+  label(42,42,"ROUND SETUP  /  EIGHT TACTICAL CELLS");
+  text(42,72,"BUILD YOUR RHYTHM. THE ROUND PLAYS LIVE.",{190,201,218});
+  text(42,106,(player2Local?"PLAYER ONE  ":"PLAYER  ")+std::string(FIGHTERS[p1].name)+"  —  "+std::to_string(std::count_if(choices1.begin(),choices1.end(),[&](char c){return validChoice(c);}))+"/8",{255,230,0});
+  drawChoiceBoard(42,124,choices1,focus1,FIGHTERS[p1].accent);
   if(player2Local){
-   text(48,252,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"  —  "+std::to_string(std::count_if(choices2.begin(),choices2.end(),[&](char c){return validChoice(c);}))+"/8",{45,78,120});
-   drawChoiceBoard(48,273,choices2,focus2,FIGHTERS[p2].accent);
+   text(42,246,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"  —  "+std::to_string(std::count_if(choices2.begin(),choices2.end(),[&](char c){return validChoice(c);}))+"/8",{177,145,255});
+   drawChoiceBoard(42,264,choices2,focus2,FIGHTERS[p2].accent);
   }else{
-   panel(48,252,560,92);text(72,288,"CPU: CONTEXT-AWARE TACTICS",{33,33,33});
-   text(72,318,"Reads your repeated attacks, guards and movement.",{91,83,73});
+   panel(42,246,560,88);
+   text(66,282,"CPU  /  CONTEXT-AWARE TACTICS",{245,246,248});
+   text(66,311,"Reads pressure, spacing, repeated choices and health.",{171,183,202});
   }
-  panel(640,118,590,354);
-  text(668,154,"THE THREE OPTIONS",{33,33,33});
-  text(668,194,"1  ATTACK",{164,57,43});text(820,194,"Strike, chase, or spend meter on a signature.",{55,52,48});
-  text(668,238,"2  MANEUVER",{47,96,145});text(820,238,"Close distance, angle-break, evade and counter.",{55,52,48});
-  text(668,282,"3  GUARD",{62,111,61});text(820,282,"Mobile defence, retreat under pressure, build meter.",{55,52,48});
-  line(668,310,1198,310,{112,104,88},1);
-  text(668,344,"LIVE ROUND",{33,33,33});text(668,374,"Each cell runs in real time; fighters keep moving.",{55,52,48});
-  text(668,402,"CPU adapts to pressure, spacing and repeated choices.",{55,52,48});
-  panel(48,486,1182,145);
-  text(72,522,planHint,{170,53,42});
-  text(72,555,"P1: LEFT/RIGHT OR A/D TO PICK A CELL; 1/2/3 OR Z/X/C TO CHOOSE.",{33,33,33});
-  text(72,584,"P2: J/L TO PICK A CELL; N/M/, TO CHOOSE. ENTER: START ROUND.",{33,33,33});
-  text(72,613,"BACKSPACE CLEARS P1 CELL; DELETE CLEARS P2 CELL; ESC: BACK.",{85,77,65});
+  panel(640,116,590,360);
+  text(670,151,"THE THREE COMBAT LANGUAGES",{245,246,248},16);
+  rect(670,178,5,44,{255,230,0});text(690,195,"01  ATTACK",{255,230,0});
+  text(690,217,"Strike, chase, or spend meter on a signature.",{180,191,208});
+  rect(670,238,5,44,{177,145,255});text(690,255,"02  MANEUVER",{194,180,255});
+  text(690,277,"Close distance, angle-break, evade and counter.",{180,191,208});
+  rect(670,298,5,44,{123,211,160});text(690,315,"03  MOBILE GUARD",{143,225,181});
+  text(690,337,"Protect, retreat under pressure, build meter.",{180,191,208});
+  line(670,365,1198,365,{54,65,83},1);
+  text(670,397,"LIVE ROUND  /  0.78s TACTICAL BEATS",{255,230,0});
+  text(670,425,"Footwork and CPU adaptation continue between beats.",{180,191,208});
+  panel(42,482,1188,150);
+  text(66,518,planHint,{255,230,0});
+  text(66,550,"P1  LEFT/RIGHT OR A/D  SELECT CELL     1/2/3 OR Z/X/C  CHOOSE",{235,239,246});
+  text(66,581,"P2  J/L  SELECT CELL     N/M/,  CHOOSE     BACKSPACE / DELETE  CLEAR",{177,187,203});
+  text(66,611,"ENTER  START ROUND     /     ESC  BACK",{177,145,255});
  }
  void drawInput(int x,int y,const std::array<char,10>&s,int n,Color bg){for(int i=0;i<10;i++){int xx=x+i*61;rect(xx,y,52,70,i<n?(s[i]=='P'?Color{239,195,175}:s[i]=='K'?Color{188,207,229}:s[i]=='F'?Color{221,184,225}:Color{202,219,186}):bg);rect(xx,y,52,70,{32,32,32},false);text(xx+19,y+43,i<n?std::string(1,s[i]):"-",{35,35,35});}text(x,y+92,"INPUT SEQUENCE",{96,86,72});}
  void drawArenaBackground(){drawScene(0,0,W,H,arena);if(arenaDamageStage>0){for(int i=0;i<arenaDamageStage*3;i++){int x=180+(i*137)%900;int y=515+(i*23)%145;line(x,y,x+18+(i%3)*8,y-9-(i%2)*8,{38,35,38},2);}if(arenaDamageStage>=2){for(int i=0;i<arenaDamageStage;i++)circle(260+i*370,535+i*11,12+i*4,{27,27,30},false);}}}
  void drawScene(int x,int y,int ww,int hh,int id){
-  const Arena&a=ARENAS[id];Color sky=a.sky,ground=a.ground,glow=a.glow;
+  const Arena&a=ARENAS[static_cast<std::size_t>(std::clamp(id,0,8))];
+  Color sky=a.sky,ground=a.ground,glow=a.glow;
   if(nightPreset){
    sky={sky.r*58/100,sky.g*58/100,sky.b*72/100};
    ground={ground.r*62/100,ground.g*62/100,ground.b*72/100};
-   glow={std::min(255,glow.r*112/100),std::min(255,glow.g*105/100),std::min(255,glow.b*125/100)};
+   glow={std::min(255,glow.r*118/100),std::min(255,glow.g*112/100),std::min(255,glow.b*128/100)};
   }
-  rect(x,y,ww,hh,sky);
-  for(int i=0;i<8;i++){int bx=x+i*ww/7;int h=hh*(25+(i*19)%52)/100;rect(bx,y+hh-h,ww/9,h,{sky.r/2,sky.g/2,sky.b/2});for(int j=0;j<3;j++)rect(bx+8+j*18,y+hh-h+12,8,8,glow);}
-  circle(x+ww*4/5,y+hh/4,std::max(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
-  for(int i=0;i<20;i++){int gx=x+i*ww/19;line(gx,y+hh*3/4,gx-20,y+hh,{ground.r/2,ground.g/2,ground.b/2},1);}
-  if(id==1){for(int i=0;i<6;i++)circle(x+50+i*80,y+hh/2+(i%2)*15,4,{255,220,217});}
-  if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
-  if(id==7){for(int i=0;i<4;i++)circle(x+ww/5+i*ww/5,y+hh/2,22,{90,165,192},false);}
-  if(id==8){for(int i=0;i<7;i++)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);}
+  const Color deep={std::max(4,sky.r/3),std::max(6,sky.g/3),std::max(12,sky.b/3)};
+  for(int band=0;band<18;++band){
+   const Color shade={
+    (sky.r*(17-band)+deep.r*band)/17,
+    (sky.g*(17-band)+deep.g*band)/17,
+    (sky.b*(17-band)+deep.b*band)/17
+   };
+   rect(x,y+band*hh/18,ww,hh/18+1,shade);
+  }
+  const int horizon=y+hh*3/4;
+  circle(x+ww*4/5,y+hh/4,std::max(16,hh/11),glow,false);
+  circle(x+ww*4/5,y+hh/4,std::max(9,hh/16),glow,true);
+  for(int i=0;i<13;++i){
+   const int bx=x+i*ww/12;
+   const int buildingHeight=hh*(24+(i*17)%48)/100;
+   const int by=horizon-buildingHeight;
+   const Color silhouette={sky.r/3,sky.g/3,sky.b/3};
+   rect(bx,by,std::max(3,ww/15),buildingHeight,silhouette);
+   rect(bx+3,by+5,std::max(2,ww/90),buildingHeight-7,{std::min(255,glow.r/3),std::min(255,glow.g/3),std::min(255,glow.b/3)});
+   for(int j=0;j<3;++j){
+    const int wx=bx+7+j*std::max(7,ww/65);
+    if(wx<x+ww-4)rect(wx,by+12+(j%2)*12,3,4,glow);
+   }
+  }
+  line(x,y+hh/3,x+ww,y+hh/3,{std::min(255,glow.r/2),std::min(255,glow.g/2),std::min(255,glow.b/2)},1);
+  rect(x,horizon,ww,hh/4,ground);
+  for(int i=0;i<=14;++i){
+   const int gx=x+i*ww/14;
+   line(gx,horizon,gx-ww/5,y+hh,{ground.r/2,ground.g/2,ground.b/2},1);
+  }
+  for(int i=1;i<=5;++i){
+   const int gy=horizon+i*(hh/4)/6;
+   line(x,gy,x+ww,gy,{ground.r/2+3,ground.g/2+3,ground.b/2+3},1);
+  }
+  rect(x,horizon,ww,2,glow);
+  if(id==0){
+   for(int i=0;i<3;++i){const int cx=x+ww/5+i*ww/3;line(cx,y+hh/12,cx,horizon,glow,3);line(cx,y+hh/12,cx+ww/7,y+hh/12,glow,2);}
+  }else if(id==1){
+   for(int i=0;i<6;++i)line(x+i*ww/5,y+hh/8,x+ww/2,horizon,{210,190,235},1);
+   for(int i=0;i<7;++i)circle(x+50+i*std::max(1,ww/8),y+hh/2+(i%2)*12,3,{255,220,217});
+  }else if(id==2){
+   for(int i=0;i<8;++i)rect(x+ww/10+i*ww/10,y+hh/3,ww/28,hh/8,glow);
+  }else if(id==3){
+   line(x+ww/4,y+hh/10,x+ww/4,horizon,glow,4);line(x+ww/4,y+hh/10,x+ww*3/4,y+hh/10,glow,3);
+   line(x+ww*3/4,y+hh/10,x+ww*3/4,y+hh/3,glow,2);
+  }else if(id==4){
+   for(int i=1;i<=3;++i)line(x+ww/12,y+hh/2+i*12,x+ww*11/12,y+hh/2+i*12,glow,2);
+  }else if(id==5){
+   for(int i=0;i<7;++i)line(x+i*ww/6,y+hh/8,x+ww/2,horizon,{200,205,220},1);
+  }else if(id==6){
+   for(int i=0;i<8;++i)line(x+i*ww/8,horizon,x+i*ww/8+20,y+hh,{240,90,35},3);
+   for(int i=0;i<6;++i)line(x+i*ww/6,y+hh/4,x+i*ww/6+40,y+hh/3,glow,2);
+  }else if(id==7){
+   for(int i=0;i<5;++i)circle(x+ww/5+i*ww/5,y+hh/2,18+i*2,glow,false);
+  }else if(id==8){
+   for(int i=0;i<7;++i)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);
+   for(int i=0;i<5;++i)rect(x+ww/8+i*ww/6,y+hh/2,ww/24,hh/12,glow);
+  }
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale,int pose=0,float phase=0.0f,float lane=0.0f){
   x+=static_cast<int>(std::sin(phase*2.8f+static_cast<float>(idx))*2.0f);
+  circle(x,y+24,std::max(24,static_cast<int>(48.0f*scale)),{5,7,12},false);
+  circle(x,y+25,std::max(18,static_cast<int>(34.0f*scale)),{18,24,34},false);
+  if(pose==1)circle(x+((faceRight)?28:-28),y-69,std::max(16,static_cast<int>(58.0f*scale)),FIGHTERS[idx].accent,false);
+  else if(pose==2)line(x-55,y-38,x+55,y-28,FIGHTERS[idx].accent,3);
+  else if(pose==3)circle(x,y-92,std::max(15,static_cast<int>(49.0f*scale)),FIGHTERS[idx].accent,false);
   y+=static_cast<int>(lane+std::sin(phase*5.0f+static_cast<float>(idx))*3.0f);
   if(idx>=0&&idx<30){
    const int atlasIndex=idx<15?0:1,cell=idx%15,sourceX=(cell%5)*256,sourceY=(cell/5)*288;
@@ -862,53 +993,151 @@ class Game{
   rect(x-S(5),y-S(29),S(10),S(8),accent);
  }
 
- void drawFight(){drawArenaBackground();if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
+ void drawFight(){
+  drawArenaBackground();
+  if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
   const float cellPhase=std::clamp(std::chrono::duration<float>(Clock::now()-fightClock).count()/0.78f,0.0f,1.0f);
   const int pose1=moves1.size()==8?(moves1[static_cast<std::size_t>(std::min(cell,7))].kind==7?2:moves1[static_cast<std::size_t>(std::min(cell,7))].kind==0?3:isAttack(moves1[static_cast<std::size_t>(std::min(cell,7))])?1:0):0;
   const int pose2=moves2.size()==8?(moves2[static_cast<std::size_t>(std::min(cell,7))].kind==7?2:moves2[static_cast<std::size_t>(std::min(cell,7))].kind==0?3:isAttack(moves2[static_cast<std::size_t>(std::min(cell,7))])?1:0):0;
   drawFighterArt(p1X+(int)(shake*((cell%2)?1:-1)),505,p1,true,2.15f,pose1,anim,p1Lane);
   drawFighterArt(p2X+(int)(shake*((cell%2)?-1:1)),505,p2,false,2.15f,pose2,anim,p2Lane);
-  if(pose1==1&&cellPhase>0.3f)line(p1X+62,424,p1X+118,416,FIGHTERS[p1].accent,4);
-  if(pose2==1&&cellPhase>0.3f)line(p2X-62,424,p2X-118,416,FIGHTERS[p2].accent,4);
+  if(pose1==1&&cellPhase>0.3f){line(p1X+62,424,p1X+118,416,FIGHTERS[p1].accent,4);line(p1X+74,436,p1X+134,430,{245,246,248},1);}
+  if(pose2==1&&cellPhase>0.3f){line(p2X-62,424,p2X-118,416,FIGHTERS[p2].accent,4);line(p2X-74,436,p2X-134,430,{245,246,248},1);}
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
-  float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;for(auto &p:particles){p.x+=p.vx*particleScale;p.y+=p.vy*particleScale;p.vy+=.18f*particleScale;p.life-=.025f*particleScale;circle((int)p.x,(int)p.y,2,p.kind==0?Color{255,234,180}:Color{235,83,47});}particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
-  rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});drawPortrait(40,27,p1);drawPortrait(705,27,p2);text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
-  text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
-  text(48,105,"METER "+std::to_string(p1Meter)+" / "+std::to_string(p2Meter),{255,230,0});
-  text(920,105,"ATTACK / FOOTWORK / MOBILE GUARD",{245,246,248});if(cell>=6){rect(540,95,200,26,{184,47,39});text(560,114,"FINAL CELLS",{255,245,230});}if(Clock::now()<slowMoUntil){rect(440,130,400,36,{32,28,38});text(505,153,"JUST GUARD / 0.15x SLOW MOTION",{255,238,190});}panel(30,625,1220,62);for(int i=0;i<8;i++){int x=52+i*146;Color c=i==cell?Color{197,49,39}:i<cell?Color{172,195,149}:Color{224,213,192};rect(x,638,128,34,c);rect(x,638,128,34,{33,31,29},false);std::string leftCode=moves1[i].code;std::string rightCode=moves2[i].code;text(x+12,660,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,i==cell?Color{255,255,245}:Color{34,33,31});}
-  text(48,610,log.empty()?"RESOLVING...":log.back(),{255,255,255});if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}}
- void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
- void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
- void drawTraining(){
-  drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
-  panel(50,100,1180,520);
-  text(90,153,"ALL 15 FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
-  text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
-  text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
-  text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
-  text(90,354,"ROUTES",{255,230,0});
-  text(90,392,"PKK    AERIAL DIVE          3 INPUTS / 230 BASE DAMAGE",{190,196,205});
-  text(90,428,"PKPK   POLYSYLLABIC BARRAGE 4 INPUTS / 340 BASE DAMAGE",{190,196,205});
-  text(90,460,"MORA: phase-shift evasions and close-range guard reflect.",{177,145,255});
-  text(90,490,"IVAN: stronger two-input links and a low-health last stand.",{255,230,0});
-  text(90,520,"SHCHERBATY: ROW LEDGER steals a repeated action cell; close guard reflects 12.",{218,142,61});
-  text(90,550,"LOST FRUIT (KPGPK): +12% damage and guard break.",{218,142,61});
-  text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
- }
- void drawGallery(){
-  drawPaper();label(24,38,"CHARACTER ARCHIVE / 30 FIGHTERS");
-  text(24,65,"UNIQUE SIGNATURES, PASSIVES AND COUNTERPLAY",{190,196,205});
-  for(int i=0;i<static_cast<int>(FIGHTERS.size());++i){
-   const int col=i%6,row=i/6,x=24+col*205,y=94+row*98;
-   const Fighter&f=FIGHTERS[static_cast<std::size_t>(i)];
-   panel(x,y,197,92);drawPortrait(x+6,y+9,i);
-   text(x+76,y+18,f.name,{245,246,248});
-   text(x+76,y+37,std::string(f.alias).substr(0,17),f.accent);
-   text(x+76,y+56,std::string(f.archetype).substr(0,17),{190,196,205});
-   text(x+8,y+78,std::string(f.signatureName).substr(0,20),{245,246,248});
+  const float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
+  for(auto &p:particles){
+   p.x+=p.vx*particleScale;p.y+=p.vy*particleScale;p.vy+=.18f*particleScale;p.life-=.025f*particleScale;
+   const int radius=std::max(1,static_cast<int>(2.0f+3.0f*p.life));
+   circle((int)p.x,(int)p.y,radius,p.kind==0?Color{255,234,180}:Color{235,83,47});
   }
-  center(677,"ESC: BACK TO MAIN MENU",{245,246,248});
+  particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
+
+  const Color leftAccent=FIGHTERS[p1].accent;
+  const Color rightAccent=FIGHTERS[p2].accent;
+  hudPanel(20,16,556,96,leftAccent);
+  hudPanel(704,16,556,96,rightAccent);
+  drawPortrait(34,31,p1);
+  drawPortrait(1210,31,p2);
+  text(110,45,FIGHTERS[p1].name,{245,246,248},17);
+  text(110,64,std::string(FIGHTERS[p1].alias).substr(0,22),leftAccent,11);
+  text(110,82,"HEALTH",{153,166,185},10);
+  bar(174,73,372,hp1,maxHp(p1),false,leftAccent);
+  text(110,101,"METER",{153,166,185},10);
+  meterBar(174,92,208,p1Meter,leftAccent);
+  text(790,45,FIGHTERS[p2].name,{245,246,248},17);
+  text(790,64,std::string(FIGHTERS[p2].alias).substr(0,22),rightAccent,11);
+  text(790,82,"HEALTH",{153,166,185},10);
+  bar(790,73,372,hp2,maxHp(p2),true,rightAccent);
+  text(790,101,"METER",{153,166,185},10);
+  meterBar(854,92,208,p2Meter,rightAccent,true);
+  hudPanel(588,20,104,88,{255,230,0});
+  text(608,43,"ROUND",{180,191,207},10);
+  text(626,67,std::to_string(round),{255,230,0},18);
+  text(603,91,"CELL  "+std::to_string(cell+1)+"/8",{245,246,248},10);
+  if(cell>=6){rect(540,121,200,26,{75,37,33});rect(540,121,200,2,{255,105,83});text(559,140,"FINAL CELLS",{255,220,207});}
+  if(Clock::now()<slowMoUntil){hudPanel(422,147,436,35,{177,145,255});text(474,170,"JUST GUARD  /  0.15x SLOW MOTION",{245,238,255});}
+  text(42,594,log.empty()?"LIVE COMBAT  /  READ THE NEXT BEAT":log.back(),{238,242,249});
+  panel(24,615,1232,78);
+  text(46,635,"ROUND SEQUENCE",{150,163,183},10);
+  for(int i=0;i<8;++i){
+   const int x=52+i*146;
+   const bool current=i==cell,complete=i<cell;
+   const Color tint=current?Color{255,230,0}:complete?Color{77,105,83}:Color{39,48,63};
+   rect(x,644,128,34,tint);
+   rect(x,644,128,34,current?Color{255,230,0}:Color{68,79,98},false);
+   const std::string leftCode=moves1[static_cast<std::size_t>(i)].code;
+   const std::string rightCode=moves2[static_cast<std::size_t>(i)].code;
+   const Color ink=current?Color{255,230,0}:complete?Color{158,222,171}:Color{182,193,210};
+   text(x+10,666,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,ink,11);
+  }
+  if(paused){
+   rect(0,0,W,H,{4,7,12},false);
+   panel(400,268,480,160);
+   text(565,326,"PAUSED",{255,230,0},22);
+   text(475,366,"ENTER OR ESC  /  RESUME",{235,240,248},13);
+  }
  }
+ void bar(int x,int y,int ww,int hp,int max,bool reverse,Color accent){
+   rect(x,y,ww,14,{28,35,47});
+   const int safeMax=std::max(1,max);
+   const int clampedHp=std::clamp(hp,0,safeMax);
+   const int n=ww*clampedHp/safeMax;
+   const Color fill=clampedHp*4<safeMax?Color{248,85,76}:accent;
+   if(reverse)rect(x+ww-n,y+1,n,12,fill);else rect(x,y+1,n,12,fill);
+   if(n>0){
+    const int highlightX=reverse?x+ww-n:x;
+    rect(highlightX,y+1,n,2,{247,248,250});
+   }
+   for(int i=1;i<10;++i){const int sx=x+i*ww/10;line(sx,y+1,sx,y+13,{15,20,29},1);}
+   rect(x,y,ww,14,{76,88,108},false);
+  }
+  void drawResult(){
+   drawPaper();
+   const int winner=p1Won?p1:p2;
+   const Color winnerAccent=FIGHTERS[winner].accent;
+   text(0,104,"MATCH COMPLETE  /  THE LAST PANEL",{177,187,203},13);
+   panel(285,145,710,450);
+   rect(315,176,6,380,winnerAccent);
+   text(354,214,"VICTORY",{255,230,0},13);
+   text(354,270,FIGHTERS[winner].name,{245,246,248},30);
+   text(354,302,FIGHTERS[winner].alias,{winnerAccent},13);
+   drawFighterArt(815,505,winner,true,1.55f,0,anim);
+   line(354,346,934,346,{56,67,85},1);
+   text(354,385,"FINAL HEALTH",{151,164,184},11);
+   text(354,415,FIGHTERS[p1].name+"  "+std::to_string(hp1),FIGHTERS[p1].accent,14);
+   text(354,444,FIGHTERS[p2].name+"  "+std::to_string(hp2),FIGHTERS[p2].accent,14);
+   text(354,487,"ARENA  /  "+std::string(ARENAS[arena].name),{238,242,249},12);
+   text(354,516,"FINISHER  /  "+std::string(ARENAS[arena].finisher),{177,187,203},11);
+   text(354,551,"PROFILE  "+std::to_string(wins)+" WINS  /  "+std::to_string(losses)+" LOSSES",{177,187,203},11);
+   text(0,638,mode==Mode::Arcade?"STORY STAGE  "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{255,230,0},12);
+   text(0,676,"ENTER  CONTINUE / REMATCH     —     ESC  MAIN MENU",{245,246,248},13);
+  }
+  void drawTraining(){
+   drawPaper();
+   label(42,44,"TRAINING DOJO  /  COMBAT LAB");
+   text(42,74,"PRACTICE THE SYSTEM. LEARN THE RHYTHM.",{178,190,208});
+   panel(42,105,1196,522);
+   text(76,151,"THREE CORE ACTIONS",{245,246,248},18);
+   rect(76,173,4,42,{255,230,0});text(96,190,"P  /  ATTACK",{255,230,0},13);
+   text(96,212,"Jab, pressure and multi-beat routes.",{178,190,208});
+   rect(76,238,4,42,{177,145,255});text(96,255,"M  /  MANEUVER",{195,181,255},13);
+   text(96,277,"Footwork, angle changes, evasion and counter windows.",{178,190,208});
+   rect(76,303,4,42,{123,211,160});text(96,320,"G  /  MOBILE GUARD",{145,224,181},13);
+   text(96,342,"Protect while moving; manage spacing and meter.",{178,190,208});
+   line(76,370,1201,370,{55,66,84},1);
+   text(76,404,"ROUTE LAB  /  INPUT EXAMPLES",{245,246,248},15);
+   text(76,438,"PKK     AERIAL DIVE                 3 INPUTS  /  230 BASE DAMAGE",{255,230,0});
+   text(76,469,"PKPK   POLYSYLLABIC BARRAGE    4 INPUTS  /  340 BASE DAMAGE",{177,145,255});
+   text(76,511,"IVAN  /  stronger two-input links and a low-health last stand.",{255,230,0});
+   text(76,541,"MORA  /  phase-shift evasion and close-range guard reflection.",{177,145,255});
+   text(76,571,"SHCHERBATY  /  ROW LEDGER, LOST FRUIT and guard-break pressure.",{218,166,92});
+   text(76,605,"ENTER  TEST MATCH     /     ESC  BACK",{245,246,248});
+   hudPanel(842,147,350,186,{177,145,255});
+   text(873,183,"TRAINING PRINCIPLE",{177,145,255},12);
+   text(873,220,"SPACE",{245,246,248},20);
+   text(873,248,"Range is a resource.",{245,246,248},13);
+   text(873,279,"Timing is a decision.",{245,246,248},13);
+   text(873,310,"Recovery has a cost.",{245,246,248},13);
+  }
+  void drawGallery(){
+   drawPaper();
+   label(24,38,"CHARACTER ARCHIVE  /  30 FIGHTERS");
+   text(24,65,"SIGNATURES, PASSIVES AND DISTINCT COMBAT IDENTITIES",{178,190,208});
+   for(int i=0;i<static_cast<int>(FIGHTERS.size());++i){
+    const int col=i%6,row=i/6,x=24+col*205,y=94+row*98;
+    const Fighter&f=FIGHTERS[static_cast<std::size_t>(i)];
+    rect(x+4,y+5,197,92,{3,5,9});
+    rect(x,y,197,92,{15,20,29});
+    rect(x,y,197,92,{54,65,83},false);
+    rect(x,y,3,92,f.accent);
+    drawPortrait(x+8,y+12,i);
+    text(x+80,y+22,f.name,{245,246,248});
+    text(x+80,y+41,std::string(f.alias).substr(0,17),f.accent);
+    text(x+80,y+60,std::string(f.archetype).substr(0,17),{178,190,208});
+    text(x+10,y+84,std::string(f.signatureName).substr(0,22),{216,224,237});
+   }
+   text(24,677,"ESC  BACK TO MAIN MENU",{255,230,0},12);
+  }
  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
