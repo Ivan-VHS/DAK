@@ -118,7 +118,8 @@ run_case() {
             break
         fi
 
-        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied|\\[reaper\\].*failed' "$log"; then
+        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log" ||
+           grep -Fq "[reaper] freestanding stage-zero module failed" "$log"; then
             break
         fi
 
@@ -146,7 +147,7 @@ run_case() {
     fi
 
     printf 'verify-qemu: %s boot passed\n' "$mode"
-    grep -E 'DuckOS kernel bring-up|\[boot\]|\[initramfs\]' "$log" || true
+    grep -E 'DAK kernel bring-up|\\[reaper\\]|\\[boot\\]|\\[initramfs\\]' "$log" || true
 }
 
 run_case bios
