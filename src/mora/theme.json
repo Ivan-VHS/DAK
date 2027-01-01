@@ -10,7 +10,7 @@
       "text": "#F4F6F3",
       "secondary": "#D8DFDA",
       "muted": "#A2ABA4",
-      "brand": "#FFD84D",
+      "brand": "#FFD800",
       "brandHover": "#FFE78A",
       "onBrand": "#080A0C",
       "secondaryAccent": "#2A2B21",
@@ -25,28 +25,32 @@
   "spacing": [
     4,
     8,
-    12,
     16,
     24,
-    32
+    32,
+    40,
+    48,
+    64
   ],
   "interaction": {
     "minimumTargetPx": 44,
-    "focusRingPx": 2
+    "preferredTargetPx": 48,
+    "focusRingPx": 2,
+    "keyboardFocusOffsetPx": 3
   },
   "motion": {
-    "fastMs": 140,
+    "fastMs": 120,
     "standardMs": 180,
-    "spatialMs": 220,
-    "reduceMotionMaxMs": 80,
+    "spatialMs": 240,
+    "reducedMotionMs": 0,
     "ecoVisualsMaxMs": 80
   },
   "typography": {
-    "ui": "Lato",
-    "display": "Lato",
-    "reading": "PT Serif",
-    "code": "PT Mono",
-    "cyrillicFallback": "DejaVu Sans"
+    "ui": "Inter",
+    "display": "Space Grotesk",
+    "reading": "Literata",
+    "code": "JetBrains Mono",
+    "cyrillicFallback": "Noto Sans, Segoe UI, sans-serif"
   },
   "defaultPalette": "DAK",
   "appearance": {
