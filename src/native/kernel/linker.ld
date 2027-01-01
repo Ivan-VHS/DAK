@@ -5,6 +5,7 @@ PHDRS
     text PT_LOAD FLAGS(5);
     rodata PT_LOAD FLAGS(4);
     data PT_LOAD FLAGS(6);
+    note PT_NOTE FLAGS(4);
 }
 
 SECTIONS
@@ -23,6 +24,11 @@ SECTIONS
         KEEP(*(.limine_requests_end))
         *(.rodata .rodata.*)
     } :rodata
+
+    .note.dak.abi ALIGN(4) :
+    {
+        KEEP(*(.note.dak.abi))
+    } :rodata :note
 
     .data ALIGN(0x1000) :
     {
