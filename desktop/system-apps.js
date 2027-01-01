@@ -122,12 +122,12 @@ function createOverlay(app) {
   overlay.innerHTML = `
     <section class="mora-system-window" role="dialog" aria-modal="true" aria-labelledby="mora-system-title">
       <header class="mora-system-head">
-        <div class="mora-system-brand"><span class="mora-system-mark">D</span><span>Duck <i>/</i> MORA <small>SYSTEM APPLICATIONS</small></span></div>
+        <div class="mora-system-brand"><span class="mora-system-mark">D</span><span>DAK <i>/</i> MORA <small>SYSTEM APPLICATIONS</small></span></div>
         <div class="mora-system-app-heading"><span class="mora-system-kicker">${escapeHTML(app.category)} · LOCAL HOST PANEL</span><h1 id="mora-system-title">${escapeHTML(app.name)}</h1><p>${escapeHTML(app.description)}</p></div>
         <button class="mora-system-close" type="button" data-system-close aria-label="Закрыть приложение">×</button>
       </header>
       <div class="mora-system-content" id="mora-system-content"></div>
-      <footer class="mora-system-foot"><span>Duck · MORA</span><span>Пользовательская панель · без привилегий ядра</span></footer>
+      <footer class="mora-system-foot"><span>DAK · MORA</span><span>Пользовательская панель · без привилегий ядра</span></footer>
     </section>`;
   document.body.append(overlay);
   overlay.addEventListener("click", (event) => {
@@ -181,14 +181,14 @@ function renderStore(target) {
   const apps = registryState.ready ? registryState.apps : SYSTEM_APPS;
   const requests = new Set(readJSON(REQUEST_KEY, []).filter((id) => SYSTEM_APP_IDS.includes(id)));
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APP DIRECTORY / 01</span><h2>Каталог приложений</h2><p>Локальные адаптеры Mora и системные панели Duck.</p></div><span class="mora-system-status">${registryState.ready ? "РЕЕСТР ПРОЧИТАН" : "ЛОКАЛЬНЫЙ РЕЖИМ"}</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APP DIRECTORY / 01</span><h2>Каталог приложений</h2><p>Локальные адаптеры Mora и системные панели DAK.</p></div><span class="mora-system-status">${registryState.ready ? "РЕЕСТР ПРОЧИТАН" : "ЛОКАЛЬНЫЙ РЕЖИМ"}</span></div>
     ${registryState.error ? '<div class="mora-system-notice warning"><strong>Реестр недоступен</strong><span>' + escapeHTML(registryState.error) + '</span></div>' : ""}
     <div class="mora-system-app-grid">${apps.map((app) => {
       const definition = APP_BY_ID.get(app.id);
       const queued = requests.has(app.id);
       return `<article class="mora-system-app-card">
         <div class="mora-system-app-icon">${escapeHTML(definition?.icon || "◇")}</div>
-        <div class="mora-system-app-copy"><span>${escapeHTML(app.category || definition?.category || "Duck")}</span><h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description || definition?.description || "")}</p></div>
+        <div class="mora-system-app-copy"><span>${escapeHTML(app.category || definition?.category || "DAK")}</span><h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description || definition?.description || "")}</p></div>
         <div class="mora-system-app-actions"><span class="mora-system-chip">${app.canonical_id ? "КАНОНИЧЕСКОЕ ПРИЛОЖЕНИЕ" : "BROWSER PANEL"}</span><button type="button" class="mora-system-button secondary" data-request="${escapeHTML(app.id)}" ${queued ? "disabled" : ""}>${queued ? "В очереди" : "Запросить подключение"}</button></div>
       </article>`;
     }).join("")}</div>
@@ -210,7 +210,7 @@ function renderTerminal(target) {
     <div class="mora-system-toolbar"><div><span class="mora-system-kicker">REAPER / COMMAND PALETTE</span><h2>Командная строка Mora</h2><p>Только разрешённые команды интерфейса. Произвольное выполнение отключено.</p></div><span class="mora-system-status">ALLOW-LIST</span></div>
     <section class="mora-terminal">
       <div class="mora-terminal-bar"><span></span><span></span><span></span><b>mora://user-session</b></div>
-      <div class="mora-terminal-output" id="mora-terminal-output"><p>Duck Reaper Terminal · browser command surface</p><p>Введите <b>help</b> для списка безопасных команд.</p></div>
+      <div class="mora-terminal-output" id="mora-terminal-output"><p>DAK Reaper Terminal · browser command surface</p><p>Введите <b>help</b> для списка безопасных команд.</p></div>
       <form class="mora-terminal-form" id="mora-terminal-form"><label for="mora-terminal-input">mora $</label><input id="mora-terminal-input" autocomplete="off" spellcheck="false" maxlength="240" aria-label="Команда"><button class="mora-system-button" type="submit">Выполнить</button></form>
     </section>
     <div class="mora-system-footer-note">Команды не запускают Bash, PowerShell, cmd.exe, процессы или интерпретатор Reaper. Терминал управляет только панелями этого интерфейса.</div>`;
@@ -248,7 +248,7 @@ function renderWorkspaces(target) {
           <span class="mora-workspace-orbit">${item.id === state.activeId ? "●" : "○"}</span><h3>${escapeHTML(item.name)}</h3><small>Создано ${new Date(item.createdAt).toLocaleDateString("ru-RU")}</small>
           <div><button class="mora-system-button secondary" type="button" data-switch="${item.id}" ${item.id === state.activeId ? "disabled" : ""}>${item.id === state.activeId ? "Активно" : "Переключить"}</button><button class="mora-system-icon-button" type="button" data-remove="${item.id}" aria-label="Удалить ${escapeHTML(item.name)}" ${state.workspaces.length === 1 ? "disabled" : ""}>×</button></div>
         </article>`).join("")}</div>
-      <form class="mora-system-inline-form" id="mora-workspace-create"><label for="mora-workspace-name">Новое пространство</label><input id="mora-workspace-name" name="name" maxlength="48" required placeholder="Например, Разработка Duck"><button class="mora-system-button" type="submit" ${state.workspaces.length >= 20 ? "disabled" : ""}>Создать</button></form>
+      <form class="mora-system-inline-form" id="mora-workspace-create"><label for="mora-workspace-name">Новое пространство</label><input id="mora-workspace-name" name="name" maxlength="48" required placeholder="Например, Разработка DAK"><button class="mora-system-button" type="submit" ${state.workspaces.length >= 20 ? "disabled" : ""}>Создать</button></form>
       <div class="mora-system-footer-note">Сохраняются только названия, идентификаторы и активный выбор. Окна и процессы между профилями не изолируются.</div>`;
     target.querySelectorAll("[data-switch]").forEach((button) => button.addEventListener("click", () => {
       state = { ...state, activeId: button.dataset.switch };
@@ -280,7 +280,7 @@ function renderControlCenter(target) {
   const storageAvailable = Boolean(navigator.storage?.estimate);
   const preferences = getPreferences();
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">SYSTEM / OVERVIEW</span><h2>Состояние оболочки</h2><p>Сводка пользовательского browser-hosted слоя Duck.</p></div><span class="mora-system-status">HOST SURFACE</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">SYSTEM / OVERVIEW</span><h2>Состояние оболочки</h2><p>Сводка пользовательского browser-hosted слоя DAK.</p></div><span class="mora-system-status">HOST SURFACE</span></div>
     <div class="mora-system-metrics">${metric("Сетевой статус", online, "navigator.onLine")}${metric("Реестр приложений", registryState.ready ? "Доступен" : "Не прочитан", "Локальный JSON")}${metric("Хранилище", storageAvailable ? "Storage API" : "Не раскрывается", "Браузерная квота")}${metric("Профиль", "Локальный", "Без внешней синхронизации")}</div>
     <div class="mora-system-section"><div><span class="mora-system-kicker">SESSION APPEARANCE</span><h3>Параметры интерфейса</h3></div><div class="mora-system-inline-status">Масштаб ${Math.round(preferences.scale * 100)}% · Контраст ${preferences.highContrast ? "повышен" : "обычный"} · Движение ${preferences.reducedMotion ? "снижено" : "стандартное"}</div><button class="mora-system-button" type="button" data-open-settings>Открыть настройки</button></div>
     <div class="mora-system-footer-note">Это центр управления оболочкой, а не аппаратный Control Center ядра. Управление питанием, сетью, драйверами и службами ОС здесь недоступно.</div>`;
@@ -448,9 +448,9 @@ function downloadJSON(name, value) {
 
 function renderCloud(target) {
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">BACKUP / LOCAL SNAPSHOT</span><h2>Duck Cloud</h2><p>Упакуйте пользовательские настройки в переносимый JSON-снимок.</p></div><span class="mora-system-status">PROVIDER OFFLINE</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">BACKUP / LOCAL SNAPSHOT</span><h2>DAK Cloud</h2><p>Упакуйте пользовательские настройки в переносимый JSON-снимок.</p></div><span class="mora-system-status">PROVIDER OFFLINE</span></div>
     <div class="mora-cloud-grid">
-      <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇧</div><h3>Экспорт снимка</h3><p>Рабочие пространства, предпочтения Mora и очередь запросов Duck Store.</p><button class="mora-system-button" type="button" id="mora-cloud-export">Создать резервную копию</button></article>
+      <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇧</div><h3>Экспорт снимка</h3><p>Рабочие пространства, предпочтения Mora и очередь запросов DAK Store.</p><button class="mora-system-button" type="button" id="mora-cloud-export">Создать резервную копию</button></article>
       <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇩</div><h3>Восстановление</h3><p>Проверка схемы и границ перед импортом локальных пользовательских данных.</p><label class="mora-system-button secondary" for="mora-cloud-import">Выбрать снимок</label><input id="mora-cloud-import" type="file" accept="application/json,.json"></article>
     </div>
     <div class="mora-system-notice warning"><strong>Удалённое облако не подключено</strong><span>Эта версия не синхронизирует данные с сервером и не передаёт файлы в сеть.</span></div>
@@ -485,19 +485,12 @@ function renderCloud(target) {
 
 function renderSettings(target) {
   const preferences = getPreferences();
-  const typography = window.DuckTypography;
-  const fontChoices = Array.isArray(typography?.choices) ? typography.choices : [];
-  const currentFontId = typography?.current?.().id || "ubuntu-evo";
-  const fontOptions = fontChoices.map((choice) =>
-    `<option value="${choice.id}" ${choice.id === currentFontId ? "selected" : ""}>${escapeHTML(choice.family)} — ${escapeHTML(choice.description)}</option>`
-  ).join("");
   target.innerHTML = `
     <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APPEARANCE / ACCESSIBILITY</span><h2>Настройки Mora</h2><p>Локальные параметры оболочки и читаемости.</p></div><span class="mora-system-status">LOCAL PROFILE</span></div>
     <div class="mora-settings-list">
       <label class="mora-setting-row"><span><strong>Уменьшить движение</strong><small>Отключить необязательные переходы и анимации панелей.</small></span><input type="checkbox" id="mora-pref-motion" ${preferences.reducedMotion ? "checked" : ""}></label>
       <label class="mora-setting-row"><span><strong>Повышенный контраст</strong><small>Усилить границы, фокус и контраст вспомогательных подписей.</small></span><input type="checkbox" id="mora-pref-contrast" ${preferences.highContrast ? "checked" : ""}></label>
       <label class="mora-setting-row scale"><span><strong>Масштаб интерфейса</strong><small><output id="mora-pref-scale-value">${Math.round(preferences.scale * 100)}%</output></small></span><input type="range" id="mora-pref-scale" min="0.9" max="1.2" step="0.05" value="${preferences.scale}"></label>
-      <label class="mora-setting-row typography"><span><strong>Системная гарнитура</strong><small>30 гарнитур с кириллицей; применяется к тексту оболочки.</small></span><select id="mora-pref-typography" ${fontChoices.length ? "" : "disabled"}>${fontOptions || '<option value="ubuntu-evo">Duck Ubuntu Evo — системный вариант</option>'}</select></label>
     </div>
     <div class="mora-system-actions"><button type="button" class="mora-system-button secondary" id="mora-pref-reset">Сбросить настройки</button><span class="mora-system-inline-status">Изменения сохраняются в профиле браузера.</span></div>
     <div class="mora-system-footer-note">Настройки этого экрана не меняют параметры ядра, дисплейного драйвера или системные службы.</div>`;
@@ -516,12 +509,6 @@ function renderSettings(target) {
     $("#" + id, target).addEventListener("input", save);
     $("#" + id, target).addEventListener("change", save);
   });
-  $("#mora-pref-typography", target).addEventListener("change", (event) => {
-    const selected = typography?.select?.(event.target.value);
-    notify(selected
-      ? "Шрифт интерфейса: " + typography.current().family
-      : "Каталог системных шрифтов недоступен.");
-  });
   $("#mora-pref-reset", target).addEventListener("click", () => {
     const defaults = defaultPreferences();
     if (writeJSON(PREFERENCES_KEY, defaults)) {
@@ -530,18 +517,6 @@ function renderSettings(target) {
       notify("Настройки сброшены.");
     }
   });
-}
-
-function renderPorogSchool(target) {
-  target.classList.add("mora-porog-content");
-  const frame = document.createElement("iframe");
-  frame.className = "mora-porog-frame";
-  frame.title = "Порог — школа графики";
-  frame.loading = "eager";
-  frame.referrerPolicy = "no-referrer";
-  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals");
-  frame.src = "../mobile-dak/apps/porog/index.html";
-  target.replaceChildren(frame);
 }
 
 function openPanel(id) {
@@ -558,8 +533,7 @@ function openPanel(id) {
     kavun: renderKavun,
     "vhs-visual-studio": renderVisualStudio,
     "dak-cloud": renderCloud,
-    setupup: renderSettings,
-    "porog-school": renderPorogSchool
+    setupup: renderSettings
   };
   renderers[id](target);
 }
