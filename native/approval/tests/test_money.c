@@ -1,5 +1,8 @@
 #include "dak/approval/money.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
