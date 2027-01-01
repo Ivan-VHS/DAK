@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "repository": "Ivan-VHS/DAK",
+  "project": "DAK",
+  "role": "format-owner-and-system-loader",
+  "format_version": "1.0",
+  "payload_target": "wasm32-wasip1",
+  "runtime": {
+    "engine": "Wasmtime",
+    "launcher": "Python reference CLI dak_exec.py; native launchers are platform-specific",
+    "host_policy": "least-privilege-wasi"
+  },
+  "host_compatibility": {
+    "DAK": "DABI64/WASI in-process host adapter planned; not hardware-validated",
+    "Windows": "portable .dak payload with compatible Wasmtime; native launcher and OS packaging require separate builds",
+    "Linux": "portable .dak payload with compatible Wasmtime; native launcher and OS packaging require separate builds",
+    "macOS": "portable .dak payload with compatible Wasmtime; native launcher and OS packaging require separate builds"
+  },
+  "contract": {
+    "inputs": [
+      "DAKEXE v1 header and bounded sections",
+      "UTF-8 JSON manifest",
+      "WebAssembly 1.0 wasm32-wasip1 module"
+    ],
+    "outputs": [
+      "portable .dak container",
+      "pack, verify, inspect, extract and run reference commands"
+    ],
+    "capabilities": [],
+    "conformance": [
+      "validate DAKEXE v1.0 header and section bounds",
+      "verify payload SHA-256 and WASM 1.0 magic",
+      "reject native payloads and implicit host grants",
+      "run tests on Windows, Linux and macOS"
+    ]
+  },
+  "security": {
+    "native_payloads_allowed": false,
+    "hash_semantics": "integrity-only",
+    "publisher_authentication": "not-defined-in-v1",
+    "host_grants": "runtime-controlled"
+  },
+  "integration_state": "implemented-v1-core"
+}
