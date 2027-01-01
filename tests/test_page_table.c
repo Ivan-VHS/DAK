@@ -14,6 +14,7 @@ typedef struct test_page_pool {
     uint64_t pages[TEST_PAGE_COUNT][DUCKOS_PAGE_TABLE_ENTRIES];
     uint8_t used[TEST_PAGE_COUNT];
     uint32_t next_page;
+    uint32_t allocation_limit;
     uint32_t invalidations;
 } test_page_pool;
 
@@ -24,12 +25,13 @@ static void reset_pool(void) {
         pool.used[index] = 0u;
     }
     pool.next_page = 0u;
+    pool.allocation_limit = TEST_PAGE_COUNT;
     pool.invalidations = 0u;
 }
 
 static uint64_t test_allocate(void *context) {
     test_page_pool *pool = (test_page_pool *)context;
-    for (uint32_t index = pool->next_page; index < TEST_PAGE_COUNT; ++index) {
+    for (uint32_t index = pool->next_page; index < pool->allocation_limit; ++index) {
         if (pool->used[index] == 0u) {
             pool->used[index] = 1u;
             pool->next_page = index + 1u;
@@ -570,7 +572,9 @@ static void test_five_level_address_space(void) {
 
 int main(void) {
     test_canonical_addresses();
-    test_five_level_address_space();
+    test_translate_rejects_noncanonical_address();
+    test_clone_failure_reclaims_every_owned_table();
+    test_rejects_invalid_page_table_configuration();
     test_map_translate_protect_and_unmap();
     test_maps_2m_pages_and_splits_only_on_subpage_change();
     test_splits_two_megabyte_mapping_before_modifying_one_page();
@@ -581,6 +585,6 @@ int main(void) {
     test_kernel_shared_clone_keeps_supervisor_tree_borrowed();
     test_kernel_clone_rejects_inherited_user_mappings();
     test_rejects_writable_executable_and_unsupported_nx();
-    puts("DuckOS x86_64 page-table tests passed");
+    puts("DAK x86_64 page-table conformance passed");
     return 0;
 }

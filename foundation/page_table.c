@@ -735,12 +735,10 @@ duckos_page_table_status duckos_page_table_translate(
     uint64_t *physical_address,
     uint64_t *effective_flags
 ) {
-    if (space == NULL || space->root_physical == 0u ||
-        physical_address == NULL || !duckos_page_table_is_canonical_for_levels(virtual_address, space->levels)) {
+    if (space == NULL || space->root_physical == 0u || physical_address == NULL) {
         return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    if (!duckos_page_table_is_canonical_for_levels(
-            virtual_address, space->paging_levels)) {
+    if (!duckos_page_table_is_canonical(virtual_address)) {
         return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
 

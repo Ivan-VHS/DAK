@@ -1,6 +1,6 @@
 # DAK x86-64 paging — Stage 2
 
-**Status:** the active DAK-owned C11 page-table manager and Limine takeover bridge now support both four-level and five-level x86-64 page tables. The default API remains four-level compatible; the boot entry requests the highest available mode with a four-level fallback. Host CTest, freestanding build, and BIOS/UEFI QEMU results are separate gates and must be read from CI for the exact PR head.
+**Status:** native four-level page-table bootstrap is present in `main`. This increment adds host CTest registration and requires BIOS/UEFI QEMU to assert owned-CR3, kernel-section permissions and the live map/protect/unmap path. D2 remains partial: demand paging, process address spaces, COW and SMP-safe TLB maintenance are still absent.
 
 ## Implemented in the active source graph
 
@@ -28,4 +28,18 @@ The previous duckos_page_table_space.reserved byte now records the selected pagi
 - Confirm that the five-level selection and kernel takeover are visible in serial boot evidence.
 - Keep the disconnected legacy Multiboot2 memory manager and older alternate virtual-memory source out of the active build graph until their ownership and test contracts are reconciled. They still contain four-level assumptions and are not claimed as migrated by this active Limine-path change.
 
-See docs/X86_64_PAGE_TABLES_V1.md for the implementation contract and test command.
+Host CTest covers canonical addresses, mapping, permissions, clone ownership, clone-failure cleanup, huge-page splitting, unmapping and invalid configuration. The BIOS and UEFI QEMU gate requires:
+- the CPU exception IDT marker;
+- an owned-CR3 marker;
+- a live map/protect/unmap marker;
+- `DAK_STAGE_OK stage=1` for the validated boot handoff and early frame allocator.
+- `DAK_STAGE_OK stage=2` for owned CR3 and kernel-section permission verification.
+- `DAK_BOOT_OK stage=2` after the live page-mapping probe.
+
+These are required checks, not evidence of a passed run until GitHub Actions reports success on the current PR head.
+
+## Not yet implemented
+
+This is not a complete VM subsystem. The branch does not yet provide a buddy allocator, demand paging, copy-on-write, recoverable page-fault handling, SMP-safe allocator locks, cross-CPU TLB shootdown, per-process address spaces, user-mode memory isolation or an MMIO/DMA mapping policy. Five-level paging is rejected rather than partially supported. IDT/APIC/timer scheduling, processes, Ring 3, DABI64, filesystem, drivers, native desktop and the remaining Full System domains are separate follow-up work.
+
+The privileged bridge uses narrow freestanding C11 and x86_64 Assembly. Reaper remains the intended native system language and policy/runtime direction; the existing Reaper VM/process files are policy contracts, not the privileged paging implementation.
