@@ -23,6 +23,8 @@ make BUILD_ID_RE := re["compile"]("^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$")
 make PARTITION_RE := re["compile"]("^[a-zA-Z0-9_.-]{1,64}$")
 make SHA256_RE := re["compile"]("^[0-9a-f]{64}$")
 make DEVICE_KEYS := ["vendor", "model", "codename", "board_revision", "soc_vendor", "soc_model", "soc_revision"]
+make DEVICE_ARCHITECTURES := ["arm64", "x86_64", "riscv64", "other"]
+make DEVICE_CLASSES := ["smartphone", "tablet", "foldable", "rugged_handheld", "mobile_pc", "other_mobile"]
 make PROTECTED_PARTITIONS := ["persist", "efs", "modem", "modemst1", "modemst2", "fsg", "fsc", "frp", "userdata", "metadata", "keymaster", "keystore", "devinfo", "protect1", "protect2", "nvram", "nvdata", "sec", "ssd"]
 # class BringupError(ValueError)
 # A deterministic, user-actionable validation failure.
@@ -112,12 +114,20 @@ craft validate_profile(profile) {
     if (not isinstance(profile, dict)) {
         # py-stmt: raise BringupError('profile_must_be_object')
     }
-    make _ := _expect_keys(profile, ["id", "status", "device", "boot", "partitions", "manifest_public_key_sha256"], "profile")
+    make _ := _expect_keys(profile, ["id", "status", "architecture", "device_class", "device", "boot", "partitions", "manifest_public_key_sha256"], "profile")
     make profile_id := _text(profile["id"], "profile.id")
     if (not PROFILE_ID_RE["fullmatch"](profile_id)) {
         # py-stmt: raise BringupError('profile_id_invalid')
     }
     make status := _text(profile["status"], "profile.status")
+    make architecture := _text(profile["architecture"], "profile.architecture")
+    if (not (architecture in DEVICE_ARCHITECTURES)) {
+        # py-stmt: raise BringupError('profile_architecture_unsupported')
+    }
+    make device_class := _text(profile["device_class"], "profile.device_class")
+    if (not (device_class in DEVICE_CLASSES)) {
+        # py-stmt: raise BringupError('profile_device_class_unsupported')
+    }
     if (not (status in ["supported", "test-only"])) {
         # py-stmt: raise BringupError('profile_status_must_be_supported_or_test_only')
     }
@@ -168,7 +178,7 @@ craft validate_profile(profile) {
         # py-assign: clean_partitions[name] = {'capacity_bytes': capacity}
         vary _tmp_assign := {"capacity_bytes": capacity}
     }
-    yield {"id": profile_id, "status": status, "manifest_public_key_sha256": key_fingerprint, "device": device, "boot": {"requires_unlocked": boot["requires_unlocked"], "min_battery_percent": min_battery, "recovery_required": boot["recovery_required"], "rollback_floor": rollback_floor}, "partitions": clean_partitions}
+    yield {"id": profile_id, "status": status, "architecture": architecture, "device_class": device_class, "manifest_public_key_sha256": key_fingerprint, "device": device, "boot": {"requires_unlocked": boot["requires_unlocked"], "min_battery_percent": min_battery, "recovery_required": boot["recovery_required"], "rollback_floor": rollback_floor}, "partitions": clean_partitions}
 }
 
 craft load_profile(profiles_path, profile_id, allow_test_profile) {
