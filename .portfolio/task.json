@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task_id": "2027-01-01-rift-warden-reaper-dak",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Add Rift Warden as a Reaper-only Illidia game: deterministic 60 Hz orbital combat rules, parry/phase/boss progression, validated DAK transform-command envelopes, conformance fixture, manifest and catalog integration.",
+  "contribution": "Add Rift Warden as a Reaper-only Illidia game: deterministic 60 Hz orbital combat, three-frame buffered input, parry/phase/boss progression, validated DAK transform-command envelopes, conformance fixture, manifest and catalog integration.",
   "deliverables": [
     "src/applications/illidia/games/rift_warden.rpr",
     "tests/rift_warden_game.rpr",
@@ -12,6 +12,6 @@
     "src/applications/illidia/games/README.md",
     ".portfolio/task.json"
   ],
-  "evidence": "Reaper gameplay source and acceptance fixture are committed on feat/rift-warden-reaper-2027-01-01. Catalog status stays in_review and launchable=false. Local static delimiter/keyword checks and an independent six-hit arithmetic simulation passed; the Reaper CLI, native host presentation, asset pack and device qualification remain pending.",
+  "evidence": "Reaper gameplay source and acceptance fixture are committed on feat/rift-warden-reaper-2027-01-01. The implementation includes a three-frame bounded input buffer, integer Q16.16 orbit, parry windows, phase-aligned Pulse Vault and six-strike victory. Catalog status stays in_review and launchable=false. Static syntax-surface checks and an independent six-hit arithmetic simulation passed; Reaper VM execution, native host presentation, assets and device qualification remain pending.",
   "status": "implemented"
 }
