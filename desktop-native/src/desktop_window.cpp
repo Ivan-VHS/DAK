@@ -13,10 +13,8 @@
 #include <QTabWidget>
 #include <QUrl>
 #include <QComboBox>
-#include <QDir>
-#include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QCheckBox>
+#include <QSignalBlocker>
 #include <QDateTime>
 #include <QDialog>
 #include <QFrame>
@@ -348,31 +346,31 @@ void DesktopWindow::buildUi()
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
-    auto *hero = new QFrame(root);
-    hero->setObjectName(QStringLiteral("moraHeroPanel"));
-    hero->setMinimumHeight(132);
-    hero->setMaximumHeight(156);
-    auto *heroLayout = new QHBoxLayout(hero);
-    heroLayout->setContentsMargins(22, 17, 22, 17);
-    auto *heroCopy = new QVBoxLayout;
-    heroCopy->setSpacing(7);
-    auto *heroEyebrow = new QLabel(QStringLiteral("MORA / FIELD NOTES    ·    NATIVE HOST"), hero);
-    heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
-    auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
-    heroTitle->setObjectName(QStringLiteral("heroTitle"));
-    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
-    heroText->setObjectName(QStringLiteral("heroText"));
-    heroText->setWordWrap(true);
-    heroCopy->addWidget(heroEyebrow);
-    heroCopy->addWidget(heroTitle);
-    heroCopy->addWidget(heroText);
-    auto *heroSeal = new QLabel(QStringLiteral("MORA\nDAK"), hero);
-    heroSeal->setObjectName(QStringLiteral("heroSeal"));
-    heroSeal->setAlignment(Qt::AlignCenter);
-    heroSeal->setMinimumWidth(86);
-    heroLayout->addLayout(heroCopy, 1);
-    heroLayout->addWidget(heroSeal, 0, Qt::AlignRight | Qt::AlignVCenter);
-    layout->addWidget(hero);
+    auto *chronoRow = new QHBoxLayout;
+    auto *chronoConsent = new QCheckBox(
+        QStringLiteral("CHRONO-SYNAPSE · разрешить локальные интервалы событий внутри DAK"),
+        root);
+    chronoConsent->setStyleSheet(QStringLiteral("color:#dddddd; font-size:16px;"));
+    chronoStatus_ = new QLabel(QStringLiteral("OFF · события не собираются"), root);
+    chronoStatus_->setStyleSheet(QStringLiteral("color:#a1a1a1; font-size:14px;"));
+    chronoRow->addWidget(chronoConsent);
+    chronoRow->addStretch();
+    chronoRow->addWidget(chronoStatus_);
+    layout->addLayout(chronoRow);
+    connect(chronoConsent, &QCheckBox::toggled, this, [this, chronoConsent](bool enabled) {
+        if (!enabled) {
+            chronoSession_.stop();
+            chronoStatus_->setText(QStringLiteral("OFF · буфер очищен"));
+            return;
+        }
+        if (!chronoSession_.start()) {
+            const QSignalBlocker blocker(chronoConsent);
+            chronoConsent->setChecked(false);
+            chronoStatus_->setText(QStringLiteral("UNAVAILABLE · локальная сессия не запущена"));
+            return;
+        }
+        chronoStatus_->setText(QStringLiteral("ON · только тип события и интервалы · без содержимого"));
+    });
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
@@ -761,8 +759,16 @@ void DesktopWindow::buildUi()
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
-        if (clock_ != nullptr) {
-            clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm")));
+        clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
+        const auto chrono = chronoSession_.snapshot();
+        if (chrono.enabled) {
+            chronoStatus_->setText(
+                QStringLiteral("ON · key intervals %1 · scroll intervals %2 · pointer-action intervals %3")
+                    .arg(chrono.keyIntervalSamples)
+                    .arg(chrono.scrollIntervalSamples)
+                    .arg(chrono.pointerActionIntervalSamples));
+        } else {
+            chronoStatus_->setText(QStringLiteral("OFF · события не собираются"));
         }
         refreshContinuumContext();
     });

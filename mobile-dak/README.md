@@ -16,24 +16,26 @@ Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for s
 
 The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
 
-## Download center
+- safe-area aware portrait layout and compact responsive viewport;
+- touch-sized app shortcuts, app library search, navigation and informational app panels;
+- an Android-only, explicit opt-in CHRONO-SYNAPSE accelerometer/gyroscope summary with foreground lifecycle cleanup;
+- live local clock and explicit host-preview/kernel-disconnected status;
+- local appearance control and reduced-motion support;
+- web app manifest and offline static-asset cache.
 
 Open the [DAK / DAK ANTHEM Download Center](installer/) for the supported target catalog, verified release links and browser SHA-256 check. The companion Python CLI is documented in [tools/dak_device_loader.py](../tools/dak_device_loader.py). The center does not flash devices or claim universal phone support.
 
-## Native Android companion
+This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image, native system service or privileged device-control layer. App cards are informational surfaces; they do not execute host processes. The service worker caches only this static shell. The PWA does not collect telemetry. The Android CHRONO-SYNAPSE module separately requires an explicit foreground opt-in and keeps only bounded motion magnitudes in process memory; it clears them on stop/background and does not collect text, key data, coordinates, network data or telemetry.
 
 The Android target is under `android/` and uses Jetpack Compose plus a shared native C11/C++20 Continuum library. Current peer integration boundaries:
 
-| Repository | Mobile state | Connected scope |
-|---|---|---|
-| Reaper | Native-limited | Pure signed-int64 expression evaluation; not general `.rpr` execution |
-| Pytyliki | Native-limited | Read-only CPU topology and memory snapshot; no benchmark or temperature sampler |
-| Kaskad | Native-limited | Canonical K3 signed-int64 integer evaluation; not arbitrary precision |
-| VentuSample | Native-limited | Bounded deterministic offline PCM generation and waveform metadata; no realtime DAW |
-| OPlague | Adapter required | Typed native summary contract exists; Android importer and schema/digest validation are not connected |
-| MEMENTO | Native-limited | RIFT C11 record lifecycle, CRC32 Capsule persistence, search and due projection; no Android notification delivery or sync |
-| SAM | Catalogue only | Read-only queue-plan review mapped; no GitHub writes or merge action |
-| Ynifed | Catalogue only | Read-only archive reader mapped; no federation writes or general `.ynq` execution |
-| Kungen | Catalogue only | Curriculum reader mapped; offline content and bookmarks are not connected |
+1. Reconcile the mobile UI against the DAK interaction/accessibility contract and Mora catalogue.
+2. Define a versioned mobile session, input and capability contract in Reaper before any native service connection.
+3. Complete Android host integration around the initial motion collector, then prove device/emulator sensor lifecycle and sampling behavior; assess iOS only as a separate target.
+4. Connect only implemented DAK services; surface unavailable capabilities as unavailable, never synthetic live readings.
+5. Add release signing, app packaging, update and rollback policy after the native target is buildable.
 
-**Current status:** Mobile UI/PWA foundation implemented; native package and OS session integration remain unimplemented.
+**Current status:** Mobile UI/PWA foundation and an initial Android foreground motion collector are implemented as partial foundations. Desktop/mobile peer synchronization, full OS session integration, graph rendering and production-signed packages remain unimplemented.
+
+
+DAK ANTHEM is the canonical product name; BLACKLINE is its interface design language. The native Android companion scaffold is under android/. This is not yet a ROM or privileged OS integration.

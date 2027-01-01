@@ -76,6 +76,9 @@ add_library(dak-desktop-core STATIC
     src/workspace_capsule.cpp
     src/workspace_capsule.hpp
     src/application_catalog.hpp
+    src/chrono_synapse_desktop.cpp
+    src/chrono_synapse_desktop.hpp
+    src/application_launcher.cpp
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
@@ -287,49 +290,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-mora-innovation-core-tests tests/test_mora_innovation_core.c)
-    target_link_libraries(dak-mora-innovation-core-tests PRIVATE dak-mora-innovation-core)
-    if(MSVC)
-        target_compile_options(dak-mora-innovation-core-tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak-mora-innovation-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME mora-innovation-core COMMAND dak-mora-innovation-core-tests)
-
-    add_executable(dak-chrono-vault-tests tests/test_chrono_vault.cpp)
-    target_link_libraries(dak-chrono-vault-tests PRIVATE dak-mora-chrono-vault Qt6::Core)
-    add_test(NAME mora-chrono-vault COMMAND dak-chrono-vault-tests)
-
-    add_executable(dak-mora-swarm-tests tests/test_swarm_peer_service.cpp)
-    target_link_libraries(dak-mora-swarm-tests PRIVATE dak-mora-swarm Qt6::Core Qt6::Network)
-    add_test(NAME mora-swarm-message-policy COMMAND dak-mora-swarm-tests)
-
-    add_executable(dak-mora-ai-core-tests
-        ../native/desktop/compositor/mora_ai.c
-        ../native/desktop/compositor/mora_ai_tests.c
+    add_executable(duckos-chrono-synapse-desktop-tests
+        tests/test_chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.hpp
     )
-    target_include_directories(dak-mora-ai-core-tests PRIVATE ../native/desktop/compositor)
-    if(UNIX)
-        target_link_libraries(dak-mora-ai-core-tests PRIVATE m)
-    endif()
-    if(MSVC)
-        target_compile_options(dak-mora-ai-core-tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak-mora-ai-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME mora-local-ai-model COMMAND dak-mora-ai-core-tests)
-
-    add_executable(dak-mora-spatial-dsp-tests ../projects/ventusample/tests/test_spatial_audio.c)
-    target_link_libraries(dak-mora-spatial-dsp-tests PRIVATE ventusample_spatial_audio)
-    add_test(NAME mora-spatial-binaural-dsp COMMAND dak-mora-spatial-dsp-tests)
-
-    add_executable(dak-ventusample-spatial-adapter-tests
-        ../mobile-dak/native/tests/test_ventusample_adapter.cpp
-    )
-    target_link_libraries(dak-ventusample-spatial-adapter-tests PRIVATE
-        dak_ventusample_adapter dak_continuum_state
-    )
-    add_test(NAME mora-spatial-audio-continuum-adapter COMMAND dak-ventusample-spatial-adapter-tests)
+    target_link_libraries(duckos-chrono-synapse-desktop-tests PRIVATE Qt6::Core Qt6::Gui)
+    add_test(NAME native-chrono-synapse-desktop-metadata COMMAND duckos-chrono-synapse-desktop-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)

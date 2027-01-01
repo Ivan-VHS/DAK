@@ -2,6 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "chrono_synapse_desktop.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -9,6 +10,7 @@
 #include <cstdint>
 
 class QComboBox;
+class QCheckBox;
 class QGridLayout;
 class QLabel;
 class QLineEdit;
@@ -68,8 +70,6 @@ private:
     QLabel *date_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *continuumStatus_ = nullptr;
-    QLabel *workspaceHeading_ = nullptr;
-    QLabel *workspaceDescription_ = nullptr;
-    QLabel *appCount_ = nullptr;
-    QLabel *hostContext_ = nullptr;
+    QLabel *chronoStatus_ = nullptr;
+    ChronoSynapseDesktopSession chronoSession_;
 };
