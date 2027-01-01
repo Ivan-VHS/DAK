@@ -79,6 +79,8 @@ private:
     QComboBox *workspaceSelector_ = nullptr;
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
+    QComboBox *theme_ = nullptr;
+    void applyTheme();
     QGridLayout *grid_ = nullptr;
     QGridLayout *pinnedGrid_ = nullptr;
     QWidget *gridHost_ = nullptr;

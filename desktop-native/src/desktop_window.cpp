@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 #include "ui_layout_policy.h"
 
+#include <algorithm>
 #include <QApplication>
 #include <QDir>
 #include <QDesktopServices>
@@ -355,6 +356,12 @@ DesktopWindow::DesktopWindow(
         QToolTip { background:#171717; color:#FFFFFF; border:1px solid #FFD700; padding:6px 8px; }
     )")); 
     buildUi();
+    QSettings settings;
+    const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
+        QStringLiteral("triad-1-volcanic-amber")).toString();
+    const int savedIndex = theme_->findData(savedTheme);
+    theme_->setCurrentIndex(savedIndex >= 0 ? savedIndex : 0);
+    applyTheme();
 }
 
 bool DesktopWindow::shellContractSatisfied() const
