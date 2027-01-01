@@ -121,8 +121,8 @@ jobs:
           test -d build/dak-shell/dak-desktop.app
       - name: Assemble macOS application ZIP
         run: |
-          "$(brew --prefix qt@6)/bin/macdeployqt" build/dak-shell/dak-desktop.app
-          ditto -c -k --sequesterRsrc --keepParent build/dak-shell/dak-desktop.app dak-shell-macos-arm64.zip
+          macdeployqt build/dak-shell/dak-desktop.app
+          ditto -c -k --sequesterRsrc --keepParent build/dak-shell/dak-desktop.app dak-shell-macos.zip
       - uses: actions/upload-artifact@v4
         with:
           name: dak-shell-macos-arm64
@@ -144,6 +144,10 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install pinned Android build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Compile Android resources from the DAK token source
+        run: |
+          node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+          cp build/dak-shell-theme-tokens/android/*.xml src/desktop-native/android-launcher/app/src/main/res/values/
       - name: Run Android unit tests and build preview APK
         run: |
           gradle -p src/desktop-native/android-launcher :app:testDebugUnitTest
