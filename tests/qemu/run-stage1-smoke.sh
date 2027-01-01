@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory]}"
+IMAGE_PATH="${1:?Usage: run-stage2-smoke.sh <ISO-or-raw-image> [output-directory]}"
 OUT_DIR="${2:-build/qemu-smoke}"
 TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
 SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_STAGE1_SMOKE_OK}"
@@ -154,9 +154,9 @@ fi
 
 run_mode() {
     local mode="$1"
-    local serial_log="$OUT_DIR/stage1-$mode.serial.log"
-    local qemu_log="$OUT_DIR/stage1-$mode.qemu.log"
-    local stderr_log="$OUT_DIR/stage1-$mode.stderr.log"
+    local serial_log="$OUT_DIR/stage2-$mode.serial.log"
+    local qemu_log="$OUT_DIR/stage2-$mode.qemu.log"
+    local stderr_log="$OUT_DIR/stage2-$mode.stderr.log"
     local vars_copy="$OUT_DIR/OVMF_VARS-$mode.fd"
     local started_at
     local qemu_status=0
@@ -182,14 +182,14 @@ run_mode() {
     rm -f "$serial_log" "$qemu_log" "$stderr_log"
 
     if [[ "$mode" == "bios" ]]; then
-        echo "=== QEMU BIOS Stage 1: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU BIOS Stage 2: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
     elif [[ "$mode" == "uefi" ]]; then
         cp "$OVMF_VARS_PATH" "$vars_copy"
         qemu_args+=(
             -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE_PATH"
             -drive "if=pflash,format=raw,unit=1,file=$vars_copy"
         )
-        echo "=== QEMU UEFI Stage 1: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU UEFI Stage 2: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
     else
         fail "unsupported QEMU mode: $mode"
     fi
@@ -267,4 +267,4 @@ run_mode() {
 run_mode bios
 run_mode uefi
 
-echo "All DAK Stage 1 QEMU smoke checks passed (BIOS and UEFI)."
+echo "All DAK Stage 2 QEMU smoke checks passed (BIOS and UEFI)."

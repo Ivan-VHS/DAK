@@ -2525,14 +2525,14 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
     add_custom_target(dakos-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
-            --output "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
+            --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
+            --output "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the Dak x86_64 BIOS/UEFI Stage 2 VM ISO"
     )
     # Transitional CMake aliases for older automation.
     add_custom_target(dakos-boot-iso DEPENDS dak-boot-iso)
