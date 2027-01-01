@@ -13,7 +13,8 @@ SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c \
 	src/desktop_bootstrap.c
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
-	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
+	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/page-ownership.o \
+	$(BUILD_DIR)/desktop-core.o \
 	$(BUILD_DIR)/resource-governor.o
 
 .PHONY: all clean
@@ -26,6 +27,9 @@ $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/page-ownership.o: ../../kernel/core/page_ownership.c ../../kernel/core/page_ownership.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/desktop_core.h | $(BUILD_DIR)

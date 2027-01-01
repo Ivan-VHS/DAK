@@ -27,7 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "dak/desktop/cursor_provider.h"
+#include "../foundation/mora_window_constraints.h"
 
 #define TITLE_HEIGHT 30
 #define BORDER_WIDTH 1
