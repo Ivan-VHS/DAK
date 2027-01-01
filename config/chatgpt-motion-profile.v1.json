@@ -1,0 +1,52 @@
+{
+  "schema": "ivhs.chatgpt-motion-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "product_role": "desktop_and_mobile_os_product_visualization",
+  "purpose": "Produce accurate GIF/video demonstrations of DAK OS desktop/Mora and DAK Anthem mobile OS as two separate product tracks.",
+  "handoff": {
+    "generation_surface": "ChatGPT user interface",
+    "invocation": "manual_copy_paste_and_manual_download",
+    "direct_chatgpt_api_assumed": false,
+    "credentials": "none stored in repository"
+  },
+  "motion_outputs": {
+    "gif": "desktop/mobile shell interactions and system setting loops (4–8 seconds)",
+    "video": "boot sequence, architecture and product tours (20–60 seconds)"
+  },
+  "visual_direction": {
+    "style": "native operating-system product animation, precise system diagrams, clear device framing, calm high-end motion",
+    "palette": [
+      "black",
+      "white",
+      "signal yellow"
+    ],
+    "continuity_invariants": [
+      "Keep DAK OS desktop/Mora and DAK Anthem mobile OS separate in every storyboard and prompt.",
+      "Use only UI states, services, boot stages and device targets evidenced by repository source.",
+      "A roadmap or design mockup is not proof of a working feature; label concept visuals explicitly.",
+      "Do not claim universal device support, stable release status, secure boot, hardware acceleration or driver coverage without verified implementation evidence."
+    ],
+    "exclusions": [
+      "desktop/mobile product conflation",
+      "invented boot logs",
+      "fake security indicators",
+      "unverified hardware compatibility",
+      "unsupported device lists",
+      "destructive firmware actions",
+      "fake successful update/recovery states"
+    ]
+  },
+  "quality_gates": [
+    "canonical_reference_attached",
+    "claims_verified_against_source",
+    "typography_and_symbols_exact",
+    "identity_and_layout_stable",
+    "no_flicker_or_unintended_motion",
+    "rights_and_provenance_recorded"
+  ],
+  "integration": {
+    "prompt_pack": "prompts/CHATGPT_GIF_VIDEO_PROMPTS.md",
+    "workflow": "docs/CHATGPT_GIF_VIDEO_WORKFLOW.md"
+  }
+}
