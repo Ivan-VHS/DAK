@@ -181,6 +181,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
         box->addWidget(activate);
         connect(activate, &QPushButton::clicked, this, [this, id = space.first, profile = space.second] {
             activeWorkspace_ = id;
+            if (windowTaskbar_ != nullptr) windowTaskbar_->setActiveWorkspace(id);
             QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
             settings.setValue(QStringLiteral("workspace/active"), id);
             settings.sync();
