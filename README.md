@@ -131,4 +131,16 @@ The host-native shell and browser preview are presentation surfaces. They do not
 
 ## Search terms
 
-Duck operating system · experimental x86_64 OS · C11 kernel · Limine bootloader · DABI64 ABI · native system services · kernel architecture · Mora desktop shell · operating-system research
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+
+## New contributor resources
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Human Agency
+
+[Human Agency implementation and verification](docs/HUMAN_AGENCY_V1.md)
