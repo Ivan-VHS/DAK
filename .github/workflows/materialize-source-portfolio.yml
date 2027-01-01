@@ -2,14 +2,8 @@ name: Materialize pinned source portfolio
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'federation/repositories.v4.json'
-      - 'tools/federate_repositories.py'
-      - 'tests/test_repository_federation.py'
-      - '.github/workflows/materialize-source-portfolio.yml'
-  push:
     branches:
+      - main
       - integration/direct-source-files-20261226
     paths:
       - 'federation/repositories.v4.json'
@@ -43,9 +37,6 @@ jobs:
       - name: Export all pinned upstream source trees
         run: python3 tools/federate_repositories.py sync --json
 
-      - name: Materialize all eleven peer repositories directly in DAK
-        run: python tools/federate_repositories.py sync --json
-
       - name: Validate materialized source inventories
         run: |
           python3 -m unittest tests.test_repository_federation tests.test_portfolio_catalog -v
@@ -53,6 +44,7 @@ jobs:
       - name: Open a reviewable source materialization pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: automation/source-materialization-${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -63,3 +55,9 @@ jobs:
           fi
           git commit -m "chore: materialize all eleven peer repositories as DAK files"
           git push origin "HEAD:${BRANCH_NAME}"
+          gh pr create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --base main \
+            --head "${BRANCH_NAME}" \
+            --title "chore: materialize pinned source portfolio" \
+            --body "Automated, reviewable update of the pinned peer source trees and their inventory manifest."
