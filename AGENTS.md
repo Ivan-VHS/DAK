@@ -132,3 +132,10 @@ node tools/validate_continuity_doctrine.mjs --self-test
 node tools/validate_continuity_doctrine.mjs
 ```
 
+
+
+## ALL-REPOSITORIES / ZERO-N/A — mandatory for DAK
+
+Every assigned task participates in all 13 repositories in Reaper's live registry. DAK must own a concrete Duck-specific deliverable and update `.portfolio/task.json` with the shared task ID, real paths and exact evidence; Reaper owns the 13-row work order and global gate. Never use a not-applicable or skipped row. Follow `docs/ALL_REPOSITORIES_ZERO_NA_DAK_ADOPTION_V1.md` for DAK's ownership boundaries, inspection sequence, local checks, evidence rules and safety constraints.
+
+Before closing a task, run `python3 -m unittest discover -s tests -p 'test_portfolio_task_gate.py' -v` and `python3 scripts/validate_portfolio_task.py --expected-repository Ivan-VHS/DAK`, followed by the canonical tests for each affected subsystem. The local validator cannot certify the global portfolio or native OS capabilities; do not mark `verified` until Reaper's portfolio gate passes.
