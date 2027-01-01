@@ -1,0 +1,245 @@
+{
+  "schema": "dak.mora-lanthem.experience.v1",
+  "version": 1,
+  "updated": "2027-01-01",
+  "products": {
+    "desktop": {
+      "id": "dak",
+      "name": "DAK",
+      "target": "desktop-workstation",
+      "shell": {
+        "id": "mora",
+        "name": "Mora",
+        "kind": "native-desktop-shell",
+        "owner": "src/desktop-native",
+        "reference": "src/desktop"
+      }
+    },
+    "mobile": {
+      "id": "dak-anthem",
+      "name": "DAK Anthem",
+      "target": "mobile-device-family",
+      "shell": {
+        "id": "lanthem",
+        "name": "Lanthem",
+        "kind": "adaptive-mobile-shell",
+        "owner": "src/mobile-dak",
+        "android": "src/mobile-dak/android"
+      }
+    }
+  },
+  "shared": {
+    "palette": {
+      "black": "#080808",
+      "white": "#FFFFFF",
+      "signal": "#FFE600",
+      "panel": "#151515",
+      "raised": "#202020",
+      "muted": "#A6A6A6",
+      "border": "#3A3A3A"
+    },
+    "invariants": [
+      "separate operating-system products and native platform boundaries",
+      "shared versioned design and app metadata contracts",
+      "no fabricated device telemetry",
+      "capability decisions do not grant native privileges",
+      "no arbitrary shell command execution from UI surfaces",
+      "stable app IDs and explicit compatibility/maturity states",
+      "audio and DSP implementation remains owned by VentuSample"
+    ],
+    "semanticRoles": [
+      "page",
+      "surface",
+      "surface-raised",
+      "text-primary",
+      "text-secondary",
+      "text-muted",
+      "brand",
+      "on-brand",
+      "border",
+      "selection",
+      "focus",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "availabilityStates": [
+      "unknown",
+      "unavailable",
+      "stale",
+      "pending",
+      "ready",
+      "degraded",
+      "failed"
+    ],
+    "operationStates": [
+      "idle",
+      "queued",
+      "running",
+      "completed",
+      "failed",
+      "cancelled"
+    ],
+    "accessibility": {
+      "minimumTargetLogicalPx": 44,
+      "preferredTouchTargetDp": 48,
+      "normalTextContrastMinimum": 4.5,
+      "largeTextContrastMinimum": 3,
+      "supportsReducedMotion": true,
+      "supportsHighContrast": true,
+      "supportsTextScaling": true,
+      "colorIsNeverSoleStateCue": true
+    },
+    "truth": {
+      "unknownIsNotZero": true,
+      "metricsRequireProvider": true,
+      "metricsRequireTimestamp": true,
+      "metricsRequireUnits": true,
+      "previewMustBeLabelled": true,
+      "catalogueEntryDoesNotImplyLaunchability": true
+    },
+    "sharedContracts": [
+      "application-identity",
+      "application-catalogue",
+      "capability-request",
+      "capability-decision",
+      "notification-record",
+      "portable-preferences",
+      "localization",
+      "authenticated-continuity-envelope"
+    ],
+    "forbiddenSharedRuntimeAssumptions": [
+      "shared-kernel",
+      "shared-process-abi",
+      "shared-device-abi",
+      "shared-compositor",
+      "shared-window-manager",
+      "shared-input-router",
+      "shared-driver-implementation",
+      "shared-power-provider"
+    ]
+  },
+  "mora": {
+    "layout": [
+      "top-system-bar",
+      "left-application-rail",
+      "central-workspace",
+      "right-orbit-rail",
+      "bottom-dock-taskbar"
+    ],
+    "workspaces": [
+      "home",
+      "studio",
+      "play",
+      "system"
+    ],
+    "keyboard": {
+      "commandPalette": "Ctrl+K",
+      "workspaceSwitch": "Alt+1..Alt+4"
+    },
+    "conceptProfiles": [
+      "mora-core",
+      "nxe-noir",
+      "nxe-white",
+      "workflow-pro",
+      "creative-studio",
+      "game-zone",
+      "developer-core",
+      "study-life",
+      "home-family",
+      "focus-zen",
+      "media-hub",
+      "minimal-one",
+      "multi-workspace",
+      "accessibility",
+      "future-dak"
+    ],
+    "defaultProfile": "mora-core",
+    "surfaces": [
+      "top-system-bar",
+      "left-application-rail",
+      "central-workspace",
+      "right-orbit-rail",
+      "bottom-dock-taskbar",
+      "command-deck",
+      "quick-panel",
+      "notification-center",
+      "window-switcher",
+      "settings",
+      "session-recovery"
+    ],
+    "inputModes": [
+      "keyboard",
+      "pointer",
+      "touch",
+      "assistive"
+    ],
+    "layoutAuthority": "DAK desktop compositor and window manager"
+  },
+  "lanthem": {
+    "formFactors": [
+      "phone",
+      "tablet",
+      "foldable",
+      "rugged-handheld",
+      "docked-mobile-pc"
+    ],
+    "surfaces": [
+      "lock-and-setup",
+      "home-today",
+      "application-launcher",
+      "quick-control-center",
+      "notification-shade",
+      "task-switcher",
+      "settings",
+      "recovery"
+    ],
+    "minimumTouchTargetDp": 48,
+    "defaultBodyTextSp": 16,
+    "compactBodyTextSp": 14,
+    "safeAreaAware": true,
+    "noHorizontalPageOverflow": true,
+    "supportsReducedMotion": true,
+    "supportsHighContrast": true,
+    "navigation": {
+      "backStack": true,
+      "focusRestoration": true,
+      "oneHandMode": true
+    },
+    "defaultProfile": "lanthem-signal",
+    "profiles": [
+      "lanthem-signal",
+      "blackline",
+      "sapphire-white",
+      "quiet",
+      "focus",
+      "accessibility"
+    ],
+    "inputModes": [
+      "touch",
+      "gesture",
+      "keyboard",
+      "pointer",
+      "stylus",
+      "hardware-key",
+      "assistive"
+    ],
+    "layoutAuthority": "DAK Anthem mobile platform and window/session services"
+  },
+  "$schema": "./mora-lanthem.v1.schema.json",
+  "boundaries": {
+    "desktopBuild": "src/desktop-native",
+    "desktopReference": "src/mora",
+    "mobilePreview": "src/mobile-dak",
+    "androidCompanion": "src/mobile-dak/android",
+    "mobilePlatform": "mobile-os",
+    "anthemVisualSystem": "src/mobile",
+    "desktopKernel": "kernel",
+    "sharedPortableCore": "mobile-os/native",
+    "separateBuilds": true,
+    "separateReleaseProcesses": true,
+    "separateDeviceQualification": true,
+    "pwaOrCompanionIsNotOsImage": true
+  }
+}
