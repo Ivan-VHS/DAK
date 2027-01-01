@@ -105,6 +105,8 @@ export craft policy_probe() {
     make supervisor_ok := supervisor["decide"](1, 0, 3)[0] == "restart"
     make update_ok := updater["version_valid"]([1, 0, 0])
     make telemetry_ok := telemetry["trace_valid"]([], 16)
+    make sam_ok := sam_accounting["contracts_valid"]()
+    make kernel_ok := sovereign_kernel["kernel_contracts_valid"]()
 
     yield [
         ["boot-order", boot_ok],
@@ -126,7 +128,9 @@ export craft policy_probe() {
         ["framebuffer", graphics_ok],
         ["service-supervision", supervisor_ok],
         ["update-version", update_ok],
-        ["telemetry-bounds", telemetry_ok]
+        ["telemetry-bounds", telemetry_ok],
+        ["sam-bit-byte-accounting", sam_ok],
+        ["sovereign-kernel", kernel_ok]
     ]
 }
 

@@ -188,6 +188,10 @@ static uint64_t report_memory_map(void)
         serial_write("[memory] memory map unavailable\n");
         return 0U;
     }
+    if (duckos_limine_map_validate(memmap_request.response) != DUCKOS_LIMINE_MAP_OK) {
+        serial_write("[memory] malformed, overlapping or oversized Limine map rejected\n");
+        return 0U;
+    }
 
     const struct limine_memmap_response *map = memmap_request.response;
     uint64_t usable_bytes = 0U;
