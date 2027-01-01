@@ -1300,6 +1300,22 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-kernel-device-classes COMMAND dak_kernel_device_classes_tests)
 
+    add_executable(dak_kernel_device_classes_tests tests/test_device_classes.c)
+    target_link_libraries(dak_kernel_device_classes_tests PRIVATE dak_kernel_device_classes)
+    set_target_properties(dak_kernel_device_classes_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_device_classes_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_device_classes_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-device-classes COMMAND dak_kernel_device_classes_tests)
+
     add_executable(dak_hid_input_tests tests/test_hid_input.c)
     target_link_libraries(dak_hid_input_tests PRIVATE dak_input_stack)
     add_executable(dak_bluetooth_input_tests tests/test_bluetooth_input.c)

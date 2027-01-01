@@ -110,7 +110,8 @@ int dak_usb_parse_configuration(
     size_t total_length;
     uint8_t expected_interfaces;
 
-    if (bytes == NULL || summary == NULL || available_length < 9u) return 0;
+    if (bytes == NULL || summary == NULL ||
+        available_length < 9u) return 0;
     for (size_t index = 0u; index < sizeof(*summary); ++index) {
         ((uint8_t *)summary)[index] = 0u;
     }
