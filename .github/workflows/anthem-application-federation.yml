@@ -1,0 +1,49 @@
+name: DAK ANTHEM application federation
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    paths:
+      - "config/catalogs/duck-applications.v1.json"
+      - "config/federation/repositories.v5.json"
+      - "src/mobile-dak/catalog/**"
+      - "src/mobile-dak/android/app/src/main/assets/mobile-app-catalog.v1.json"
+      - "src/mobile-dak/tests/application-federation.test.mjs"
+      - "src/mobile-os/native/**"
+      - ".github/workflows/anthem-application-federation.yml"
+  pull_request:
+    paths:
+      - "config/catalogs/duck-applications.v1.json"
+      - "config/federation/repositories.v5.json"
+      - "src/mobile-dak/catalog/**"
+      - "src/mobile-dak/android/app/src/main/assets/mobile-app-catalog.v1.json"
+      - "src/mobile-dak/tests/application-federation.test.mjs"
+      - "src/mobile-os/native/**"
+      - ".github/workflows/anthem-application-federation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  federation-and-native-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate app and repository federation
+        run: node --test src/mobile-dak/tests/application-federation.test.mjs
+
+      - name: Configure portable C11 contracts
+        run: cmake -S src/mobile-os/native -B build/anthem-native -DDAK_MOBILE_POLICY_BUILD_TESTS=ON
+
+      - name: Compile core, runtime and lifecycle policy
+        run: cmake --build build/anthem-native --parallel 2
+
+      - name: Run C11 contract tests
+        run: ctest --test-dir build/anthem-native --output-on-failure
