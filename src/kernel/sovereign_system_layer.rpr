@@ -8,10 +8,11 @@ import "./duck_storage.rpr" as storage
 import "./duck_net.rpr" as network
 import "./system_manager.rpr" as system_manager
 import "./security.rpr" as security
+import "../DAK/gaming/potreby_session.rpr" as game_session
 
 export make DAK_SYSTEM_LAYER_SCHEMA := "dak.sovereign-system-layer.v1"
 export make DAK_SYSTEM_LAYER_VERSION := 1
-export make DAK_SYSTEM_LAYER_COUNT := 22
+export make DAK_SYSTEM_LAYER_COUNT := 23
 
 # Record:
 # [id, key, pillar, maturity, dependency_ids, owner, required_capabilities,
@@ -108,7 +109,11 @@ export craft system_layer_catalog() {
         [22, "build-pipeline", "recovery-delivery", 3, [14, 16, 19, 21], "DAK Delivery",
          ["build.release"],
          "Kernel/initramfs/ISO build, checksum publication and evidence capture",
-         "Checksum publication is not signing; signed release is a separate promotion gate."]
+         "Checksum publication is not signing; signed release is a separate promotion gate."],
+        [23, "game-session-broker", "service-storage", 1, [3, 7, 8, 9, 10, 12], "DAK Game Services",
+         ["process.isolate", "service.control", "display.present", "game.session"],
+         "Generation-bound game lifecycle, scoped capabilities, fixed-tick input, surface leases and resource budgets",
+         "Privileged process, GPU and device effects still require trusted native providers."]
     ]
 }
 
@@ -230,7 +235,8 @@ export craft existing_policy_surface() {
         ["storage-policy", "kernel/duck_storage.rpr", "storage.volume_write_plan"],
         ["network-policy", "kernel/duck_net.rpr", "network.network_request_admission"],
         ["service-policy", "kernel/system_manager.rpr", "system_manager.process_registry_valid"],
-        ["security-policy", "kernel/security.rpr", "security.deny_by_default"]
+        ["security-policy", "kernel/security.rpr", "security.deny_by_default"],
+        ["game-session-policy", "../DAK/gaming/potreby_session.rpr", "game_session.session_lease_valid"]
     ]
 }
 
