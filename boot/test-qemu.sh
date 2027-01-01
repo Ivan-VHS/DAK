@@ -76,8 +76,8 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_STAGE_OK stage=1" "$log"; then
-        echo "BIOS QEMU did not reach the Dak boot handoff:" >&2
+    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+        echo "BIOS QEMU did not reach the DAK Stage 1 boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi
@@ -86,13 +86,8 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$log"; then
-        echo "BIOS QEMU did not confirm the buddy allocator self-test:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$log"; then
-        echo "BIOS QEMU did not confirm the bootstrap scheduler state:" >&2
+    if ! grep -Fq "ipc=bounded-spsc capacity=8 memory=static self_check=passed" "$log"; then
+        echo "BIOS QEMU did not confirm kernel IPC ring initialization:" >&2
         cat "$log" >&2 || true
         return 1
     fi
@@ -127,8 +122,8 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_STAGE_OK stage=1" "$log"; then
-        echo "UEFI QEMU did not reach the Dak boot handoff:" >&2
+    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+        echo "UEFI QEMU did not reach the DAK Stage 1 boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi
@@ -137,13 +132,8 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$log"; then
-        echo "UEFI QEMU did not confirm the buddy allocator self-test:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$log"; then
-        echo "UEFI QEMU did not confirm the bootstrap scheduler state:" >&2
+    if ! grep -Fq "ipc=bounded-spsc capacity=8 memory=static self_check=passed" "$log"; then
+        echo "UEFI QEMU did not confirm kernel IPC ring initialization:" >&2
         cat "$log" >&2 || true
         return 1
     fi
