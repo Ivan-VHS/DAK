@@ -63,7 +63,7 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
+    setWindowTitle(QStringLiteral("MORA // SIGNAL GLASS"));
     resize(1600, 960);
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
@@ -71,7 +71,10 @@ BlacklineShellWindow::BlacklineShellWindow(
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
-    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
+    const QString preferredProfile = settings.contains(QStringLiteral("appearance/profile"))
+        ? settings.value(QStringLiteral("appearance/profile")).toString()
+        : QStringLiteral("mora-signal-glass");
+    applyProfile(preferredProfile, false);
     refreshSystemFacts();
     refreshNotifications();
 
@@ -116,11 +119,11 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->setContentsMargins(12, 14, 12, 14);
     sidebarLayout->setSpacing(8);
 
-    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
+    auto *brand = new QLabel(QStringLiteral("MORA\nSIGNAL GLASS"), sidebar);
     brand->setObjectName(QStringLiteral("brandMark"));
     brand->setWordWrap(true);
     sidebarLayout->addWidget(brand);
-    sidebarLayout->addWidget(makeEyebrow(QStringLiteral("NATIVE DESKTOP // v1"), sidebar));
+    sidebarLayout->addWidget(makeEyebrow(QStringLiteral("DAK DESKTOP SESSION // v1"), sidebar));
 
     const QStringList names = {
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
@@ -146,7 +149,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->addWidget(workspaceStatus_);
     auto *power = makeAction(QStringLiteral("ЗАВЕРШИТЬ ОБОЛОЧКУ"), sidebar);
     connect(power, &QPushButton::clicked, this, [this] {
-        const auto answer = QMessageBox::question(this, QStringLiteral("DUCK BLACKLINE"),
+        const auto answer = QMessageBox::question(this, QStringLiteral("MORA / SIGNAL GLASS"),
             QStringLiteral("Закрыть только окно нативной оболочки DAK? Системное питание компьютера не будет изменено."),
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
         if (answer == QMessageBox::Yes) close();
@@ -173,6 +176,7 @@ void BlacklineShellWindow::buildUi()
         if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) continue;
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
+    profileSelector_->addItem(QStringLiteral("MORA / SIGNAL GLASS"), QStringLiteral("mora-signal-glass"));
     topbarLayout->addWidget(profileSelector_);
     auto *pulseIndicator = createSystemPulseIndicator(topbar);
     connect(pulseIndicator, &QPushButton::clicked, this, [this] { navigateTo(9); });
@@ -514,23 +518,26 @@ void BlacklineShellWindow::refreshDynamicWallpaper()
 
 void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
 {
-    const QByteArray id = profileId.toUtf8();
+    const bool isSignalGlass = profileId == QStringLiteral("mora-signal-glass");
+    const QByteArray id = (isSignalGlass ? QStringLiteral("mora-home") : profileId).toUtf8();
     const dak_blackline_profile *profile = dak_blackline_profile_find(id.constData());
     if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) {
         profile = dak_blackline_profile_at(0U);
     }
     if (profile == nullptr) return;
 
-    activeProfileId_ = QString::fromUtf8(profile->id);
-    const QString profileBackground = colorHex(profile->background);
-    const QString surface = colorHex(profile->surface);
-    const QString raised = colorHex(profile->raised);
-    const QString text = colorHex(profile->text);
-    const QString secondary = colorHex(profile->secondary);
-    const QString accent = colorHex(profile->accent);
-    const QString onAccent = colorHex(profile->on_accent);
-    const QString border = colorHex(profile->border);
-    const QString focus = colorHex(profile->focus);
+    activeProfileId_ = isSignalGlass ? QStringLiteral("mora-signal-glass") : QString::fromUtf8(profile->id);
+    const QString profileBackground = isSignalGlass ? QStringLiteral("#090B0D") : colorHex(profile->background);
+    const QString surface = isSignalGlass ? QStringLiteral("#14181C") : colorHex(profile->surface);
+    const QString raised = isSignalGlass ? QStringLiteral("#20262B") : colorHex(profile->raised);
+    const QString text = isSignalGlass ? QStringLiteral("#F3F5F7") : colorHex(profile->text);
+    const QString secondary = isSignalGlass ? QStringLiteral("#AEB7BF") : colorHex(profile->secondary);
+    const QString accent = isSignalGlass ? QStringLiteral("#FFE600") : colorHex(profile->accent);
+    const QString onAccent = isSignalGlass ? QStringLiteral("#111111") : colorHex(profile->on_accent);
+    const QString border = isSignalGlass ? QStringLiteral("#59646D") : colorHex(profile->border);
+    const QString focus = isSignalGlass ? QStringLiteral("#FFE600") : colorHex(profile->focus);
+    const QString profileLabel = isSignalGlass ? QStringLiteral("MORA / SIGNAL GLASS")
+        : QString::fromUtf8(profile->name);
     QSettings appearance(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     const QString wallpaperMode = appearance.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString();
     QString background = profileBackground;
@@ -650,7 +657,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
         settings.setValue(QStringLiteral("appearance/profile"), activeProfileId_);
         settings.sync();
-        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)));
+        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(profileLabel));
     }
     if (applicationCategory_ != nullptr) {
         const QString category = profile->layout == DAK_BLACKLINE_LAYOUT_STUDIO
@@ -691,6 +698,6 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     rebuildApplicationCards();
 
     if (status_ != nullptr) {
-        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(QString::fromUtf8(profile->name)));
+        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(profileLabel));
     }
 }
