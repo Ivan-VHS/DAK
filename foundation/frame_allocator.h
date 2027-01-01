@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+/* Legacy default used by dakos_frame_allocator_init(); x86-64 Stage-1 profile. */
 #define DAK_FRAME_PAGE_SIZE 4096u
 #define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
 
@@ -26,8 +27,10 @@ typedef struct DAK_frame_allocator {
     uint64_t allocated_pages;
     uint64_t reserved_pages;
     uint64_t managed_pages;
-    DAK_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
-} DAK_frame_allocator;
+    uint64_t page_size;
+    dakos_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
+    dakos_frame_allocation allocations[DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS];
+} dakos_frame_allocator;
 
 typedef enum DAK_frame_allocator_status {
     DAK_FRAME_ALLOCATOR_OK = 0,
@@ -51,15 +54,56 @@ DAK_frame_allocator_status DAK_frame_allocator_init(
     uint32_t region_count,
     uint64_t min_address
 );
+/*
+ * Architecture-aware initializer. page_size must be a non-zero power of two
+ * reported as usable by the selected architecture/platform profile. The
+ * allocator does not bake a page-size ceiling into its arithmetic. The legacy
+ * initializer above remains a 4 KiB wrapper for the current x86-64 boot path.
+ */
+dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
+    dakos_frame_allocator *allocator,
+    const dakos_memory_region *regions,
+    uint32_t region_count,
+    uint64_t min_address,
+    uint64_t page_size
+);
 
 /* Verify free + allocated + reserved == managed for complete physical pages. */
 int DAK_frame_allocator_accounting_valid(
     const DAK_frame_allocator *allocator
 );
 
-/* Returns one aligned 4 KiB physical page. Pages are never returned twice. */
-DAK_frame_allocator_status DAK_frame_allocator_allocate(
-    DAK_frame_allocator *allocator,
+/* Returns one physical page aligned to allocator->page_size. */
+dakos_frame_allocator_status dakos_frame_allocator_allocate(
+    dakos_frame_allocator *allocator,
+    uint64_t *physical_address
+);
+
+/* Allocates a bounded, contiguous run with power-of-two page alignment. */
+dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+
+/* Frees an exact subrange of a previously allocated extent. */
+dakos_frame_allocator_status dakos_frame_allocator_free(
+    dakos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+
+/* Compatibility synonym for free(). */
+dakos_frame_allocator_status dakos_frame_allocator_release(
+    dakos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+
+/* Legacy DuckOS names are thin wrappers over the canonical dakos API. */
+duckos_frame_allocator_status duckos_frame_allocator_allocate(
+    duckos_frame_allocator *allocator,
     uint64_t *physical_address
 );
 duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
