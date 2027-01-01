@@ -34,7 +34,8 @@ bool isTaskbarCandidate(const QWidget *window, const QWidget *shellWindow)
     if (type == Qt::ToolTip || type == Qt::SplashScreen || type == Qt::Tool || type == Qt::Popup) {
         return false;
     }
-    if (window->property("moraTaskbarIgnore").toBool()) {
+    if (window->property("moraTaskbarIgnore").toBool()
+        || window->property("dak.shell.panel").toBool()) {
         return false;
     }
     return !window->windowTitle().trimmed().isEmpty();
