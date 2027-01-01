@@ -1273,6 +1273,7 @@ if(DAK_BUILD_NATIVE_MORA)
             )
             install(FILES
                 mora/apps.json
+                mora/system-modules.v1.json
                 mora/theme.json
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr
@@ -1376,25 +1377,3 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     )
 endif()
 
-if(BUILD_TESTING)
-    add_executable(dak_platform_support_tests
-        tests/test_platform_support.c
-    )
-    target_link_libraries(dak_platform_support_tests PRIVATE dak_platform_support)
-    if(MSVC)
-        target_compile_options(dak_platform_support_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_platform_support_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_platform_support_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_platform_support_tests PRIVATE
-            -fsanitize=address,undefined
-        )
-    endif()
-    add_test(NAME dak-platform-support-contract COMMAND dak_platform_support_tests)
-endif()

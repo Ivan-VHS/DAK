@@ -2,6 +2,7 @@ export const PREFERENCES_KEY = "DAK.mora.preferences.v1";
 export const RECOVERY_KEY = "DAK.mora.recovery.v1";
 
 export const APP_IDS = Object.freeze([
+  "dak-system",
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
   "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
   "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",

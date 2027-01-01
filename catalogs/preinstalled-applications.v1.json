@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
+  "note": "Product scope and module contracts. DAK System is the single top-level application; module records describe internal surfaces and do not prove kernel integration or binary readiness.",
   "applications": [
     {
       "id": "dak-system",
@@ -192,19 +192,6 @@
       "name": "Unify",
       "domain": "device_connectivity",
       "maturity_status": "specified",
-      "capabilities": [
-        "paired_device_clipboard",
-        "phone_notification_forwarding",
-        "one_touch_file_transfer",
-        "selected_settings_sync",
-        "browser_tab_sync",
-        "lost_device_discovery"
-      ],
-      "boundaries": [
-        "Pairing must be authenticated and revocable",
-        "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
-      ],
       "capabilities": [
         "component_formula_parser",
         "bounded_integration_graph",

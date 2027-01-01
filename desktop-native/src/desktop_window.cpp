@@ -2,6 +2,14 @@
 #include "native_apps.hpp"
 
 #include <QApplication>
+#include <QDesktopServices>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QTabWidget>
+#include <QUrl>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -158,7 +166,7 @@ DesktopWindow::DesktopWindow(
       continuumStore_(continuumStore)
 {
     Q_UNUSED(continuumStore_);
-    setWindowTitle(QStringLiteral("Duck · Mora Desktop"));
+    setWindowTitle(QStringLiteral("DAK · Mora Desktop"));
     setObjectName(QStringLiteral("moraDesktopWindow"));
     setMinimumSize(1200, 675);
     resize(1600, 900);
@@ -203,7 +211,7 @@ void DesktopWindow::buildUi()
     mark->setAlignment(Qt::AlignCenter);
     auto *brandStack = new QVBoxLayout;
     brandStack->setSpacing(0);
-    auto *brand = new QLabel(QStringLiteral("Duck"), top);
+    auto *brand = new QLabel(QStringLiteral("DAK"), top);
     brand->setObjectName(QStringLiteral("brandName"));
     auto *brandNote = new QLabel(QStringLiteral("MORA  /  NATIVE DESKTOP"), top);
     brandNote->setObjectName(QStringLiteral("hostContext"));
@@ -319,7 +327,7 @@ void DesktopWindow::buildUi()
     categorySelector_->setObjectName(QStringLiteral("categorySelector"));
     categorySelector_->addItem(QStringLiteral("Все категории"), QString());
     QSet<QString> categories;
-    for (const ApplicationInfo &entry : catalog_.applications()) {
+    for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
         if (!entry.category.isEmpty() && !categories.contains(entry.category)) {
             categories.insert(entry.category);
             categorySelector_->addItem(entry.category, entry.category);
@@ -356,7 +364,7 @@ void DesktopWindow::buildUi()
     auto *catalogTitle = new QLabel(QStringLiteral("Каталог"), catalogCard);
     catalogTitle->setObjectName(QStringLiteral("sectionTitle"));
     auto *catalogCount = new QLabel(
-        QStringLiteral("%1 записей в каталоге").arg(catalog_.applications().size()), catalogCard);
+        QStringLiteral("1 приложение · %1 внутренних модулей").arg(qMax(0, catalog_.applications().size() - 1)), catalogCard);
     catalogCount->setObjectName(QStringLiteral("mutedText"));
     catalogLayout->addWidget(catalogTitle);
     catalogLayout->addWidget(catalogCount);
@@ -407,19 +415,11 @@ void DesktopWindow::buildUi()
     auto *quickCard = makeCard(rightRail, QStringLiteral("orbitCard"));
     auto *quickLayout = qobject_cast<QVBoxLayout *>(quickCard->layout());
     quickLayout->addWidget(makeEyebrow(QStringLiteral("QUICK ACTIONS"), quickCard));
-    auto *filesButton = new QPushButton(QStringLiteral("Открыть файлы"), quickCard);
-    auto *notesButton = new QPushButton(QStringLiteral("Открыть заметки"), quickCard);
-    quickLayout->addWidget(filesButton);
-    quickLayout->addWidget(notesButton);
-    connect(filesButton, &QPushButton::clicked, this, [this] {
-        const QStringList ids{QStringLiteral("desktop"), QStringLiteral("files"), QStringLiteral("orriganize")};
-        for (const QString &id : ids) if (catalog_.find(id) != nullptr) { openApplication(id); return; }
-        showLauncher(QStringLiteral("file"));
-    });
-    connect(notesButton, &QPushButton::clicked, this, [this] {
-        const QStringList ids{QStringLiteral("poi"), QStringLiteral("notes")};
-        for (const QString &id : ids) if (catalog_.find(id) != nullptr) { openApplication(id); return; }
-        showLauncher(QStringLiteral("note"));
+    auto *systemButton = new QPushButton(QStringLiteral("Открыть DAK System"), quickCard);
+    systemButton->setObjectName(QStringLiteral("primaryButton"));
+    quickLayout->addWidget(systemButton);
+    connect(systemButton, &QPushButton::clicked, this, [this] {
+        openApplication(QStringLiteral("dak-system"));
     });
     rightLayout->addWidget(quickCard);
     rightLayout->addStretch(1);
@@ -447,10 +447,7 @@ void DesktopWindow::buildUi()
         connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
         dockLayout->addWidget(button);
     };
-    addDockApp(QStringLiteral("Файлы"), QStringLiteral("desktop"));
-    addDockApp(QStringLiteral("Заметки"), QStringLiteral("poi"));
-    addDockApp(QStringLiteral("Фото"), QStringLiteral("kavun"));
-    addDockApp(QStringLiteral("Игры"), QStringLiteral("illidia"));
+    addDockApp(QStringLiteral("DAK System"), QStringLiteral("dak-system"));
     dockLayout->addStretch(1);
     status_ = new QLabel(QStringLiteral("NATIVE HOST  ·  Qt 6 Widgets"), dock);
     status_->setObjectName(QStringLiteral("statusText"));
@@ -829,51 +826,16 @@ void DesktopWindow::rebuildPinnedApps()
         delete item;
     }
 
-    QStringList preferred;
-    if (activeWorkspace_ == QStringLiteral("studio")) {
-        preferred = {QStringLiteral("reaper-workbench"), QStringLiteral("ventusample-workbench"),
-                     QStringLiteral("pytyliki-workbench"), QStringLiteral("poi"),
-                     QStringLiteral("setupup"), QStringLiteral("kavun")};
-    } else if (activeWorkspace_ == QStringLiteral("play")) {
-        preferred = {QStringLiteral("illidia"), QStringLiteral("gamecharager"),
-                     QStringLiteral("mora-boost"), QStringLiteral("gamepad-hardware"),
-                     QStringLiteral("hardware-monitor"), QStringLiteral("unify")};
-    } else if (activeWorkspace_ == QStringLiteral("system")) {
-        preferred = {QStringLiteral("sestem"), QStringLiteral("setupup"),
-                     QStringLiteral("security"), QStringLiteral("updates"),
-                     QStringLiteral("hardware-monitor"), QStringLiteral("driver-manager")};
-    } else {
-        preferred = {QStringLiteral("abriganza"), QStringLiteral("poi"),
-                     QStringLiteral("kavun"), QStringLiteral("orriganize"),
-                     QStringLiteral("sestem"), QStringLiteral("setupup")};
-    }
-
-    QSet<QString> used;
-    QStringList selected;
-    for (const QString &id : preferred) {
-        if (catalog_.find(id) != nullptr && !used.contains(id) && selected.size() < 8) {
-            selected.push_back(id);
-            used.insert(id);
-        }
-    }
-    for (const ApplicationInfo &entry : catalog_.applications()) {
-        if (selected.size() >= 8) break;
-        if (!used.contains(entry.id)) {
-            selected.push_back(entry.id);
-            used.insert(entry.id);
-        }
-    }
-
-    for (int index = 0; index < selected.size(); ++index) {
-        const ApplicationInfo *entry = catalog_.find(selected.at(index));
-        if (entry == nullptr) continue;
-        auto *button = new QPushButton(
-            QStringLiteral("%1\n%2").arg(glyphForCategory(entry->category), entry->name), this);
+    int index = 0;
+    for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
+        auto *button = new QPushButton(QStringLiteral("D\nDAK System"), this);
         button->setObjectName(QStringLiteral("shortcutTile"));
-        button->setToolTip(QStringLiteral("%1\n%2").arg(entry->name, statusText(*entry)));
+        button->setToolTip(QStringLiteral("Единый центр · %1 внутренних модулей")
+            .arg(qMax(0, catalog_.applications().size() - 1)));
         button->setMinimumHeight(70);
-        connect(button, &QPushButton::clicked, this, [this, id = entry->id] { openApplication(id); });
+        connect(button, &QPushButton::clicked, this, [this, id = entry.id] { openApplication(id); });
         pinnedGrid_->addWidget(button, index / 2, index % 2);
+        ++index;
     }
 }
 
@@ -888,7 +850,7 @@ void DesktopWindow::rebuildGrid()
     const QString query = search_->text().trimmed().toCaseFolded();
     const QString selectedCategory = categorySelector_->currentData().toString();
     int visible = 0;
-    for (const ApplicationInfo &entry : catalog_.applications()) {
+    for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
         if (!selectedCategory.isEmpty() && entry.category != selectedCategory) continue;
         if (!query.isEmpty() && !entry.name.toCaseFolded().contains(query)
             && !entry.id.toCaseFolded().contains(query)
@@ -936,9 +898,8 @@ void DesktopWindow::rebuildGrid()
     for (int column = 0; column < kMaximumGridColumns; ++column)
         appGrid_->setColumnStretch(column, column < gridColumns_ ? 1 : 0);
 
-    appCount_->setText(QStringLiteral("%1 из %2  ·  %3 native  ·  %4 ready")
-        .arg(visible).arg(catalog_.applications().size())
-        .arg(catalog_.nativeCount()).arg(catalog_.launchableCount()));
+    appCount_->setText(QStringLiteral("%1 верхнеуровневое приложение · %2 внутренних модулей")
+        .arg(visible).arg(qMax(0, catalog_.applications().size() - 1)));
 }
 
 void DesktopWindow::updateGridColumns()
@@ -981,15 +942,15 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Duck · Start"));
+    dialog->setWindowTitle(QStringLiteral("DAK System · Пуск"));
     dialog->resize(720, 560);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
     layout->setContentsMargins(20, 18, 20, 18);
-    auto *title = new QLabel(QStringLiteral("Поиск по приложениям"), dialog);
+    auto *title = new QLabel(QStringLiteral("DAK System"), dialog);
     title->setObjectName(QStringLiteral("heroTitle"));
     auto *search = new QLineEdit(dialog);
-    search->setPlaceholderText(QStringLiteral("Название, категория или описание…"));
+    search->setPlaceholderText(QStringLiteral("DAK System — единая точка входа"));
     search->setText(initialQuery);
     auto *category = new QComboBox(dialog);
     category->addItem(QStringLiteral("Все категории"), QString());
@@ -1018,7 +979,7 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
         const QString query = search->text().trimmed().toCaseFolded();
         const QString filter = category->currentData().toString();
         int index = 0;
-        for (const ApplicationInfo &entry : catalog_.applications()) {
+        for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
             if (!filter.isEmpty() && entry.category != filter) continue;
             if (!query.isEmpty() && !entry.name.toCaseFolded().contains(query)
                 && !entry.id.toCaseFolded().contains(query)
@@ -1080,9 +1041,7 @@ void DesktopWindow::showQuickSettings()
     auto *system = new QPushButton(QStringLiteral("Открыть системные настройки"), dialog);
     connect(system, &QPushButton::clicked, dialog, [this, dialog] {
         dialog->close();
-        const QStringList ids{QStringLiteral("setupup"), QStringLiteral("settings")};
-        for (const QString &id : ids) if (catalog_.find(id) != nullptr) { openApplication(id); return; }
-        showLauncher(QStringLiteral("settings"));
+        openApplication(QStringLiteral("dak-system"));
     });
     layout->addWidget(title);
     layout->addWidget(details);
@@ -1092,6 +1051,146 @@ void DesktopWindow::showQuickSettings()
     auto *close = new QPushButton(QStringLiteral("Закрыть"), dialog);
     connect(close, &QPushButton::clicked, dialog, &QDialog::close);
     layout->addWidget(close);
+    dialog->show();
+}
+
+
+void DesktopWindow::showSystemCenter()
+{
+    const QString manifestPath = QDir(catalog_.rootPath()).filePath(QStringLiteral("mora/system-modules.v1.json"));
+    QFile file(manifestPath);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 1024 * 1024) {
+        QMessageBox::warning(this, QStringLiteral("DAK System"),
+            QStringLiteral("Локальный реестр системных модулей недоступен или превышает лимит размера."));
+        return;
+    }
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        QMessageBox::warning(this, QStringLiteral("DAK System"),
+            QStringLiteral("Реестр модулей повреждён: %1").arg(parseError.errorString()));
+        return;
+    }
+    const QJsonObject registry = document.object();
+    const QJsonArray sections = registry.value(QStringLiteral("sections")).toArray();
+    const QJsonArray modules = registry.value(QStringLiteral("modules")).toArray();
+    if (registry.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.mora.system-modules.v1")
+        || registry.value(QStringLiteral("version")).toInt() != 1
+        || sections.isEmpty() || modules.isEmpty() || modules.size() > 64) {
+        QMessageBox::warning(this, QStringLiteral("DAK System"),
+            QStringLiteral("Реестр DAK System имеет неподдерживаемую схему."));
+        return;
+    }
+
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("DAK System · Единый центр управления"));
+    dialog->resize(1180, 780);
+    dialog->setStyleSheet(desktopStyle());
+    auto *layout = new QVBoxLayout(dialog);
+    layout->setContentsMargins(20, 18, 20, 18);
+    auto *heading = new QLabel(QStringLiteral("DAK System"), dialog);
+    heading->setObjectName(QStringLiteral("heroTitle"));
+    auto *copy = new QLabel(
+        QStringLiteral("Один системный интерфейс для ядра, устройств, безопасности, разработки и пользовательских проектов. "
+                       "Модули сохраняют собственные технические границы и открываются только по выбору пользователя."),
+        dialog);
+    copy->setObjectName(QStringLiteral("mutedText"));
+    copy->setWordWrap(true);
+    auto *tabs = new QTabWidget(dialog);
+    tabs->setDocumentMode(true);
+    layout->addWidget(heading);
+    layout->addWidget(copy);
+    layout->addWidget(tabs, 1);
+
+    for (const QJsonValue &sectionValue : sections) {
+        const QJsonObject section = sectionValue.toObject();
+        const QString sectionId = section.value(QStringLiteral("id")).toString();
+        const QString sectionName = section.value(QStringLiteral("name")).toString();
+        auto *page = new QWidget(tabs);
+        auto *pageLayout = new QVBoxLayout(page);
+        auto *description = new QLabel(section.value(QStringLiteral("description")).toString(), page);
+        description->setObjectName(QStringLiteral("mutedText"));
+        description->setWordWrap(true);
+        pageLayout->addWidget(description);
+        auto *scroll = new QScrollArea(page);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        auto *host = new QWidget(scroll);
+        auto *grid = new QGridLayout(host);
+        grid->setContentsMargins(2, 2, 8, 8);
+        grid->setHorizontalSpacing(12);
+        grid->setVerticalSpacing(12);
+        int index = 0;
+        for (const QJsonValue &moduleValue : modules) {
+            const QJsonObject module = moduleValue.toObject();
+            if (module.value(QStringLiteral("section")).toString() != sectionId) continue;
+            auto *card = makeCard(host, QStringLiteral("appCard"));
+            auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+            const QString name = module.value(QStringLiteral("name")).toString();
+            const QString details = module.value(QStringLiteral("description")).toString();
+            const QString maturity = module.value(QStringLiteral("maturity")).toString();
+            auto *title = new QLabel(name, card);
+            title->setObjectName(QStringLiteral("appName"));
+            title->setWordWrap(true);
+            auto *state = new QLabel(maturity, card);
+            state->setObjectName(QStringLiteral("statusText"));
+            auto *summary = new QLabel(details + QStringLiteral("\n\n") +
+                module.value(QStringLiteral("status_note")).toString(), card);
+            summary->setObjectName(QStringLiteral("softText"));
+            summary->setWordWrap(true);
+            summary->setMinimumHeight(82);
+            cardLayout->addWidget(title);
+            cardLayout->addWidget(state);
+            cardLayout->addWidget(summary, 1);
+            const QString panelId = module.value(QStringLiteral("panel_id")).toString();
+            const QString repositoryUrl = module.value(QStringLiteral("repository_url")).toString();
+            auto *open = new QPushButton(panelId.isEmpty()
+                ? QStringLiteral("Открыть репозиторий")
+                : QStringLiteral("Открыть внутренний модуль"), card);
+            open->setObjectName(QStringLiteral("launchButton"));
+            connect(open, &QPushButton::clicked, dialog, [this, panelId, repositoryUrl, name] {
+                if (!panelId.isEmpty()) {
+                    const ApplicationInfo *entry = catalog_.find(panelId);
+                    if (entry != nullptr) {
+                        if (entry->nativeAction == QStringLiteral("settings")) {
+                            NativeApps::open(QStringLiteral("settings"), entry->id, entry->name, catalog_.rootPath(), this);
+                        } else if (!entry->nativeAction.isEmpty() || entry->launchable) {
+                            openApplication(panelId);
+                        } else {
+                            showApplicationInfo(*entry);
+                        }
+                        return;
+                    }
+                }
+                if (!repositoryUrl.isEmpty()) {
+                    QDesktopServices::openUrl(QUrl(repositoryUrl));
+                } else {
+                    QMessageBox::information(this, name, QStringLiteral("Для этого модуля пока нет установленного адаптера."));
+                }
+            });
+            cardLayout->addWidget(open);
+            grid->addWidget(card, index / 2, index % 2);
+            ++index;
+        }
+        if (index == 0) {
+            auto *empty = new QLabel(QStringLiteral("В этой группе пока нет модулей."), host);
+            empty->setObjectName(QStringLiteral("mutedText"));
+            grid->addWidget(empty, 0, 0);
+        }
+        scroll->setWidget(host);
+        pageLayout->addWidget(scroll, 1);
+        tabs->addTab(page, sectionName);
+    }
+
+    auto *footer = new QLabel(
+        QStringLiteral("Один верхнеуровневый app · %1 внутренних модулей · без shell, auto-build и повышения привилегий. "
+                       "Статусы Ring 3, ELF и installed desktop подтверждаются отдельными QEMU/boot evidence.")
+            .arg(modules.size()),
+        dialog);
+    footer->setObjectName(QStringLiteral("mutedText"));
+    footer->setWordWrap(true);
+    layout->addWidget(footer);
     dialog->show();
 }
 
@@ -1135,6 +1234,10 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     status_->setText(QStringLiteral("Открывается: %1").arg(application->name));
+    if (application->nativeAction == QStringLiteral("dak-system-center")) {
+        showSystemCenter();
+        return;
+    }
     if (!application->nativeAction.isEmpty()) {
         NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
         return;
