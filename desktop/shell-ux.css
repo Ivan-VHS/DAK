@@ -52,3 +52,12 @@
     scroll-behavior: auto !important;
   }
 }
+#shell[data-theme="light"] .ux-sheet-head small,
+#shell[data-theme="light"] .ux-undo { color: #806200; }
+#shell[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+#shell[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+#shell[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }
