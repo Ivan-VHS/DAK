@@ -4,6 +4,7 @@
   "title": "Ivan-VHS recursive repository mesh v1",
   "type": "object",
   "required": [
+    "$schema",
     "schema",
     "version",
     "authority",
@@ -43,6 +44,7 @@
       "maxItems": 8,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "id",
           "repository",
@@ -166,12 +168,18 @@
       "type": "array",
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
+          "id",
           "from",
           "to",
           "reason"
         ],
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*\\.v1$"
+          },
           "from": {
             "type": "string"
           },
