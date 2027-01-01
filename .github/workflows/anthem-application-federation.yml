@@ -6,6 +6,8 @@ on:
       - "config/catalogs/duck-applications.v1.json"
       - "config/federation/repositories.v5.json"
       - "src/mobile-dak/catalog/**"
+      - "config/source-portfolio/Reaper/reaper/apps/manifest.json"
+      - "src/mora/**"
       - "src/mobile-dak/android/app/src/main/assets/mobile-app-catalog.v1.json"
       - "src/mobile-dak/tests/application-federation.test.mjs"
       - "src/mobile-os/native/**"
