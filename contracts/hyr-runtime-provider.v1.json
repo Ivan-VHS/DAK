@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "contract": "duck.hyr-user-space-provider/v1",
+  "authority": {
+    "world": "hope-you-rise-c17",
+    "policy": "reaper-rpr",
+    "host_services": "duck-user-space",
+    "gpu_device": "duck-user-space-provider",
+    "audio_assets_and_offline_dsp": "ventusample"
+  },
+  "providers": [
+    {
+      "id": "clock",
+      "version": 1,
+      "operations": ["monotonic_now_ns"],
+      "capabilities": ["clock.read"],
+      "must_not": ["wall_clock_in_simulation", "set_system_time"]
+    },
+    {
+      "id": "input",
+      "version": 1,
+      "operations": ["poll_ordered_input"],
+      "capabilities": ["input.read"],
+      "must_not": ["mutate_world", "reorder_confirmed_ticks"]
+    },
+    {
+      "id": "surface",
+      "version": 1,
+      "operations": ["create_surface", "resize_surface", "destroy_surface"],
+      "capabilities": ["display.surface"],
+      "must_not": ["claim_present_without_receipt", "access_kernel_memory"]
+    },
+    {
+      "id": "graphics",
+      "version": 1,
+      "operations": ["query_adapter", "create_device", "submit_frame", "present_frame"],
+      "capabilities": ["graphics.query", "graphics.submit", "display.present"],
+      "must_not": ["driver_admin", "implicit_device_privilege", "unverified_acceleration_claim"]
+    }
+  ],
+  "abi": {
+    "calling_convention": "c",
+    "integer_widths": "fixed-width",
+    "pointer_ownership": "borrowed-unless-explicitly-transferred",
+    "buffer_lengths": "always-explicit",
+    "error_model": "versioned-status-code",
+    "thread_model": "provider-declared"
+  },
+  "failure_policy": {
+    "stale_generation": "reject",
+    "missing_capability": "return-unavailable",
+    "surface_lost": "invalidate-surface-generation",
+    "device_lost": "invalidate-device-generation-and-recreate-through-host",
+    "unknown_contract_version": "reject"
+  },
+  "python_in_hyr_distribution": false
+}
