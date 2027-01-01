@@ -311,17 +311,16 @@ The existing implemented/partial boundary list above remains authoritative. This
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
 
 
-## Duck NVMe Controller Bring-up Contract v1 — 2026-12-26
+## ClipVault Reaper-native subsystem — 2026-12-14
 
-- [x] Added a strict C11, injectable NVMe controller register contract under `kernel/drivers/nvme/`.
-- [x] Decoded `CAP`/`VS`, retained the full 32-bit `MQES + 1` range, and validated NVM command-set support, queue sizes, page-size exponent, DMA address width, alignment, overflow and queue overlap.
-- [x] Added legacy `CAP.TO` handling and NVMe 2.x `CAP.CRMS`/`CRTO.CRWMT` ready-with-media handling. Controllers without the required ready-with-media mode fail closed.
-- [x] Added admin queue register programming, bounded ready polling, controller-fatal handling and `DSTRD`-aware doorbell offset bounds.
-- [x] Added register-model tests, strict compiler warnings and AddressSanitizer/UndefinedBehaviorSanitizer test commands; registered the contract in the root CMake/CTest graph.
-- [ ] Bind the contract to a discovered PCI NVMe function and a real BAR mapping backend.
-- [ ] Connect the existing DMA/IOMMU and interrupt resource managers; allocate and pin verified DMA queue buffers.
-- [ ] Implement Admin command submission/completion, Identify Controller/Namespace, namespace lifecycle and I/O queues.
-- [ ] Implement PRP/SGL data transfers, timeout/abort/recovery handling and a block-device/VFS adapter.
-- [ ] Verify with QEMU NVMe emulation, fault injection and physical NVMe hardware before promoting beyond host-tested maturity.
+- [x] Added Reaper .rpr kernel policy for bounded entries, profile ownership, generation checks, revisions, pinning, tombstones and deterministic unpinned-entry eviction.
+- [x] Added Reaper .rpr storage protocol for payload/prepare/commit flush ordering, append-journal validation, crash-recovery replay, checkpoint retention, quiescent compaction and safe tombstone reclamation.
+- [x] Added Reaper .rpr DABI64/IPC admission for trusted kernel-derived caller context, capabilities, sequence freshness, idempotent retries, bounded mailboxes and explicit backpressure.
+- [x] Added a Reaper .rpr MORA client/view-model contract for explicit text import, search, copy/pin/delete action mapping, draft preservation and disabled automatic clipboard capture.
+- [x] Added 512-entry / 16 KiB-per-entry / 8 MiB live-payload policy limits and reference/VM load-conformance fixtures.
+- [x] Added a dedicated GitHub Actions workflow that checks and runs the Reaper sources on both the reference runtime and Reaper VM.
+- [ ] Reaper native AOT does not yet compile the collection/module/effect features used by these contracts or emit a kernel ELF object; the current active kernel does not execute these .rpr modules.
+- [ ] Writable block-device and filesystem drivers, durable kernel VFS integration, real DABI64 syscall/IPC transport, authenticated process handles and MORA host renderer binding are not implemented by this Reaper-only increment.
+- [ ] Run the dedicated ClipVault Reaper contracts workflow and require both reference-runtime and VM results before merging.
 
-**Maturity:** host-tested controller-register contract only. The new code does not perform SSD discovery or block I/O and does not qualify any physical NVMe device.
+**Evidence boundary:** these are executable Reaper reference/VM policy contracts and deterministic test fixtures. They specify what the future kernel, storage adapter and MORA host must enforce; they do not claim that data is already being written to physical media or that the current boot kernel provides a running ClipVault service. See [ClipVault v1](CLIPVAULT_V1.md).

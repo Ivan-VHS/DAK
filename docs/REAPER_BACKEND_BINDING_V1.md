@@ -28,3 +28,17 @@ The IPC contract validates message metadata and mailbox capacity; it is not itse
 ## Integration maturity
 
 The repository already contains Reaper-authored IPC admission, supervisor and journal contracts and a dedicated Reaper contract workflow. The binding connects those modules to the central backend contract. It does not claim that every service is scheduled, that every file operation is durable, or that the OS has a complete security sandbox.
+
+
+## ClipVault Reaper binding
+
+ClipVault adds Reaper-owned source contracts for the kernel data model, storage journal, DABI64 admission and MORA desktop view model:
+
+- kernel/reaper-heritage/clipvault_kernel.rpr
+- kernel/reaper-heritage/clipvault_storage.rpr
+- kernel/reaper-heritage/clipvault_ipc.rpr
+- desktop-native/reaper/clipvault_desktop.rpr
+
+The Reaper code defines bounded operations, profile-scoped access, commit receipts, crash-recovery visibility and backpressure. The MORA descriptor is mora/reaper/clipvault.v1.json. Its operation identifiers remain provisional until registered in the authoritative Reaper System Runtime catalogue.
+
+This is a Reaper reference/VM contract, not an active freestanding kernel service. The current Reaper AOT subset cannot yet lower these collection/module/effect constructs into an ELF kernel module. A writable DAK block/filesystem adapter, trusted DABI64 transport and native MORA renderer remain required before persistent kernel execution can be claimed.
