@@ -1,193 +1,182 @@
 #include "dak/system/pulse_json.h"
 
-#include <stdbool.h>
-#include <stdint.h>
+#include <string.h>
 
-#define DAK_PULSE_KNOWN_FLAGS ( \
-    DAK_SYSTEM_PULSE_FLAG_NO_SERVICE_DATA | \
-    DAK_SYSTEM_PULSE_FLAG_REQUIRED_SERVICE_UNAVAILABLE | \
-    DAK_SYSTEM_PULSE_FLAG_OPTIONAL_SERVICE_UNAVAILABLE | \
-    DAK_SYSTEM_PULSE_FLAG_STALE_SERVICE | \
-    DAK_SYSTEM_PULSE_FLAG_REQUIRED_LAYER_UNINTEGRATED | \
-    DAK_SYSTEM_PULSE_FLAG_LAYER_NOT_TARGET_TESTED | \
-    DAK_SYSTEM_PULSE_FLAG_HARDWARE_NOT_QUALIFIED | \
-    DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA)
-
-typedef struct dak_json_writer {
-    char *buffer;
-    size_t capacity;
+typedef struct pulse_json_writer {
+    char data[DAK_SYSTEM_PULSE_JSON_MAX_BYTES];
     size_t length;
-} dak_json_writer;
+} pulse_json_writer;
 
-static bool snapshot_is_valid(const dak_system_pulse_snapshot_v1 *snapshot)
+static int append_bytes(
+    pulse_json_writer *writer,
+    const char *value,
+    size_t length
+)
 {
-    uint32_t service_state_total;
-
-    if (snapshot == NULL ||
-        snapshot->struct_size != (uint32_t)sizeof(*snapshot) ||
-        snapshot->version != DAK_SYSTEM_PULSE_ABI_VERSION ||
-        snapshot->health > (uint32_t)DAK_SYSTEM_PULSE_BLOCKED ||
-        (snapshot->flags & ~(uint32_t)DAK_PULSE_KNOWN_FLAGS) != 0u) {
-        return false;
+    if (writer == NULL || value == NULL ||
+        length >= sizeof(writer->data) - writer->length) {
+        return 0;
     }
 
-    if (snapshot->services_seen > DAK_SYSTEM_PULSE_MAX_SERVICES ||
-        snapshot->services_online > snapshot->services_seen ||
-        snapshot->services_transitioning > snapshot->services_seen ||
-        snapshot->services_stopped > snapshot->services_seen ||
-        snapshot->services_failed > snapshot->services_seen ||
-        snapshot->services_quarantined > snapshot->services_seen ||
-        snapshot->services_stale > snapshot->services_seen ||
-        snapshot->required_services_unavailable > snapshot->services_seen) {
-        return false;
-    }
-
-    service_state_total = snapshot->services_online +
-        snapshot->services_transitioning + snapshot->services_stopped +
-        snapshot->services_failed + snapshot->services_quarantined;
-    if (service_state_total != snapshot->services_seen) {
-        return false;
-    }
-
-    if (snapshot->layers_seen > DAK_SYSTEM_PULSE_MAX_LAYERS ||
-        snapshot->layers_integrated > snapshot->layers_seen ||
-        snapshot->layers_target_tested > snapshot->layers_seen ||
-        snapshot->layers_hardware_qualified > snapshot->layers_seen ||
-        snapshot->required_layers_unintegrated > snapshot->layers_seen) {
-        return false;
-    }
-
-    return true;
+    (void)memcpy(&writer->data[writer->length], value, length);
+    writer->length += length;
+    writer->data[writer->length] = '\0';
+    return 1;
 }
 
-static bool append_char(dak_json_writer *writer, char value)
+static int append_literal(pulse_json_writer *writer, const char *value)
 {
-    if (writer->length == SIZE_MAX) {
-        return false;
+    size_t length = 0u;
+
+    while (value[length] != '\0') {
+        ++length;
     }
-    if (writer->buffer != NULL) {
-        if (writer->length >= writer->capacity) {
-            return false;
+    return append_bytes(writer, value, length);
+}
+
+static int append_u32(pulse_json_writer *writer, uint32_t value)
+{
+    char digits[10];
+    size_t count = 0u;
+
+    do {
+        digits[count] = (char)('0' + (value % 10u));
+        value /= 10u;
+        ++count;
+    } while (value != 0u && count < sizeof(digits));
+
+    while (count > 0u) {
+        --count;
+        if (!append_bytes(writer, &digits[count], 1u)) {
+            return 0;
         }
-        writer->buffer[writer->length] = value;
     }
-    ++writer->length;
-    return true;
+    return 1;
 }
 
-static bool append_text(dak_json_writer *writer, const char *value)
-{
-    size_t index = 0u;
-
-    while (value[index] != '\0') {
-        if (!append_char(writer, value[index])) {
-            return false;
-        }
-        ++index;
-    }
-    return true;
-}
-
-static bool append_u64(dak_json_writer *writer, uint64_t value)
+static int append_u64(pulse_json_writer *writer, uint64_t value)
 {
     char digits[20];
     size_t count = 0u;
 
     do {
-        digits[count] = (char)('0' + (char)(value % UINT64_C(10)));
-        ++count;
+        digits[count] = (char)('0' + (value % UINT64_C(10)));
         value /= UINT64_C(10);
-    } while (value != 0u);
+        ++count;
+    } while (value != 0u && count < sizeof(digits));
 
     while (count > 0u) {
         --count;
-        if (!append_char(writer, digits[count])) {
-            return false;
+        if (!append_bytes(writer, &digits[count], 1u)) {
+            return 0;
         }
     }
-    return true;
+    return 1;
 }
 
-static bool append_named_u32(
-    dak_json_writer *writer,
-    const char *name,
-    uint32_t value,
-    bool comma
+static int snapshot_is_valid(const dak_system_pulse_snapshot_v1 *snapshot)
+{
+    uint64_t classified_services;
+
+    if (snapshot == NULL ||
+        snapshot->struct_size != (uint32_t)sizeof(*snapshot) ||
+        snapshot->version != DAK_SYSTEM_PULSE_ABI_VERSION ||
+        snapshot->health > (uint32_t)DAK_SYSTEM_PULSE_BLOCKED) {
+        return 0;
+    }
+
+    classified_services =
+        (uint64_t)snapshot->services_online +
+        (uint64_t)snapshot->services_transitioning +
+        (uint64_t)snapshot->services_stopped +
+        (uint64_t)snapshot->services_failed +
+        (uint64_t)snapshot->services_quarantined;
+
+    if (classified_services != (uint64_t)snapshot->services_seen ||
+        snapshot->services_stale > snapshot->services_seen ||
+        snapshot->required_services_unavailable > snapshot->services_seen) {
+        return 0;
+    }
+
+    if (snapshot->layers_integrated > snapshot->layers_seen ||
+        snapshot->layers_target_tested > snapshot->layers_seen ||
+        snapshot->layers_hardware_qualified > snapshot->layers_seen ||
+        snapshot->required_layers_unintegrated > snapshot->layers_seen) {
+        return 0;
+    }
+
+    return 1;
+}
+
+static int encode_snapshot(
+    const dak_system_pulse_snapshot_v1 *snapshot,
+    pulse_json_writer *writer
 )
 {
-    return (!comma || append_char(writer, ',')) &&
-        append_char(writer, '"') && append_text(writer, name) &&
-        append_text(writer, "\":") && append_u64(writer, (uint64_t)value);
+    if (!append_literal(writer, "{\"schema\":\"" DAK_SYSTEM_PULSE_JSON_SCHEMA
+        "\",\"version\":1,\"observed_ticks\":") ||
+        !append_u64(writer, snapshot->observed_ticks) ||
+        !append_literal(writer, ",\"health\":\"") ||
+        !append_literal(writer, dak_system_pulse_health_name(snapshot->health)) ||
+        !append_literal(writer, "\",\"flags\":") ||
+        !append_u32(writer, snapshot->flags) ||
+        !append_literal(writer, ",\"services\":{\"seen\":") ||
+        !append_u32(writer, snapshot->services_seen) ||
+        !append_literal(writer, ",\"online\":") ||
+        !append_u32(writer, snapshot->services_online) ||
+        !append_literal(writer, ",\"transitioning\":") ||
+        !append_u32(writer, snapshot->services_transitioning) ||
+        !append_literal(writer, ",\"stopped\":") ||
+        !append_u32(writer, snapshot->services_stopped) ||
+        !append_literal(writer, ",\"failed\":") ||
+        !append_u32(writer, snapshot->services_failed) ||
+        !append_literal(writer, ",\"quarantined\":") ||
+        !append_u32(writer, snapshot->services_quarantined) ||
+        !append_literal(writer, ",\"stale\":") ||
+        !append_u32(writer, snapshot->services_stale) ||
+        !append_literal(writer, ",\"required_unavailable\":") ||
+        !append_u32(writer, snapshot->required_services_unavailable) ||
+        !append_literal(writer, "},\"layers\":{\"seen\":") ||
+        !append_u32(writer, snapshot->layers_seen) ||
+        !append_literal(writer, ",\"integrated\":") ||
+        !append_u32(writer, snapshot->layers_integrated) ||
+        !append_literal(writer, ",\"target_tested\":") ||
+        !append_u32(writer, snapshot->layers_target_tested) ||
+        !append_literal(writer, ",\"hardware_qualified\":") ||
+        !append_u32(writer, snapshot->layers_hardware_qualified) ||
+        !append_literal(writer, ",\"required_unintegrated\":") ||
+        !append_u32(writer, snapshot->required_layers_unintegrated) ||
+        !append_literal(writer, "}}")) {
+        return 0;
+    }
+
+    return 1;
 }
 
-static bool write_document(
-    dak_json_writer *writer,
-    const dak_system_pulse_snapshot_v1 *snapshot
-)
-{
-    return append_text(writer, "{\"schema\":\"dak.system-pulse.v1\",\"version\":") &&
-        append_u64(writer, DAK_SYSTEM_PULSE_JSON_VERSION) &&
-        append_text(writer, ",\"health\":\"") &&
-        append_text(writer, dak_system_pulse_health_name(snapshot->health)) &&
-        append_text(writer, "\",\"flags\":") &&
-        append_u64(writer, (uint64_t)snapshot->flags) &&
-        append_text(writer, ",\"observed_ticks\":") &&
-        append_u64(writer, snapshot->observed_ticks) &&
-        append_text(writer, ",\"services\":{") &&
-        append_named_u32(writer, "seen", snapshot->services_seen, false) &&
-        append_named_u32(writer, "online", snapshot->services_online, true) &&
-        append_named_u32(writer, "transitioning", snapshot->services_transitioning, true) &&
-        append_named_u32(writer, "stopped", snapshot->services_stopped, true) &&
-        append_named_u32(writer, "failed", snapshot->services_failed, true) &&
-        append_named_u32(writer, "quarantined", snapshot->services_quarantined, true) &&
-        append_named_u32(writer, "stale", snapshot->services_stale, true) &&
-        append_named_u32(writer, "required_unavailable",
-            snapshot->required_services_unavailable, true) &&
-        append_text(writer, "},\"layers\":{") &&
-        append_named_u32(writer, "seen", snapshot->layers_seen, false) &&
-        append_named_u32(writer, "integrated", snapshot->layers_integrated, true) &&
-        append_named_u32(writer, "target_tested", snapshot->layers_target_tested, true) &&
-        append_named_u32(writer, "hardware_qualified", snapshot->layers_hardware_qualified, true) &&
-        append_named_u32(writer, "required_unintegrated",
-            snapshot->required_layers_unintegrated, true) &&
-        append_text(writer, "}}");
-}
-
-dak_system_pulse_json_status dak_system_pulse_json_encode_v1(
+dak_system_pulse_json_status dak_system_pulse_json_encode(
     const dak_system_pulse_snapshot_v1 *snapshot,
     char *buffer,
     size_t capacity,
-    size_t *required_capacity
+    size_t *written
 )
 {
-    dak_json_writer measure = {NULL, 0u, 0u};
-    dak_json_writer output;
+    pulse_json_writer writer = {{0}, 0u};
 
-    if (required_capacity == NULL || (buffer == NULL && capacity != 0u)) {
+    if (snapshot == NULL || buffer == NULL || capacity == 0u || written == NULL) {
         return DAK_SYSTEM_PULSE_JSON_INVALID_ARGUMENT;
     }
-    *required_capacity = 0u;
-
     if (!snapshot_is_valid(snapshot)) {
         return DAK_SYSTEM_PULSE_JSON_INVALID_SNAPSHOT;
     }
-    if (!write_document(&measure, snapshot) || measure.length == SIZE_MAX) {
-        return DAK_SYSTEM_PULSE_JSON_INVALID_SNAPSHOT;
+    if (!encode_snapshot(snapshot, &writer)) {
+        return DAK_SYSTEM_PULSE_JSON_INTERNAL_LIMIT;
     }
-
-    *required_capacity = measure.length + 1u;
-    if (buffer == NULL || capacity < *required_capacity) {
+    if (writer.length >= capacity) {
         return DAK_SYSTEM_PULSE_JSON_BUFFER_TOO_SMALL;
     }
 
-    output.buffer = buffer;
-    output.capacity = capacity - 1u;
-    output.length = 0u;
-    if (!write_document(&output, snapshot) || output.length != measure.length) {
-        buffer[0] = '\0';
-        return DAK_SYSTEM_PULSE_JSON_INVALID_SNAPSHOT;
-    }
-    buffer[output.length] = '\0';
+    (void)memcpy(buffer, writer.data, writer.length + 1u);
+    *written = writer.length;
     return DAK_SYSTEM_PULSE_JSON_OK;
 }
 
@@ -196,10 +185,11 @@ const char *dak_system_pulse_json_status_name(
 )
 {
     switch (status) {
-    case DAK_SYSTEM_PULSE_JSON_OK: return "ok";
-    case DAK_SYSTEM_PULSE_JSON_INVALID_ARGUMENT: return "invalid-argument";
-    case DAK_SYSTEM_PULSE_JSON_INVALID_SNAPSHOT: return "invalid-snapshot";
-    case DAK_SYSTEM_PULSE_JSON_BUFFER_TOO_SMALL: return "buffer-too-small";
-    default: return "unknown";
+        case DAK_SYSTEM_PULSE_JSON_OK: return "ok";
+        case DAK_SYSTEM_PULSE_JSON_INVALID_ARGUMENT: return "invalid-argument";
+        case DAK_SYSTEM_PULSE_JSON_INVALID_SNAPSHOT: return "invalid-snapshot";
+        case DAK_SYSTEM_PULSE_JSON_BUFFER_TOO_SMALL: return "buffer-too-small";
+        case DAK_SYSTEM_PULSE_JSON_INTERNAL_LIMIT: return "internal-limit";
+        default: return "unknown";
     }
 }
