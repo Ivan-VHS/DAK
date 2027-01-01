@@ -421,6 +421,7 @@ int main(void) {
     test_slot_reuse_changes_generation();
     test_authority_forced_revocation();
     test_invalid_inputs_and_expired_issue();
+    test_extended_resource_domains_are_valid();
     puts("DAK capability-ledger v1: all native contract tests passed");
     return 0;
 }

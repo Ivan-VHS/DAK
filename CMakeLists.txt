@@ -2595,6 +2595,15 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-kernel-app-sessions COMMAND dak_app_session_tests)
 
+    add_executable(dak_platform_fabric_tests tests/test_platform_fabric.c)
+    target_link_libraries(dak_platform_fabric_tests PRIVATE dak_platform_fabric)
+    if(MSVC)
+        target_compile_options(dak_platform_fabric_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_platform_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-platform-fabric COMMAND dak_platform_fabric_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
