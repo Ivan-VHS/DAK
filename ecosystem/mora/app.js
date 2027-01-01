@@ -74,6 +74,7 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  moi: { name: "Moi", subtitle: "AI-примерочная и виртуальный гардероб", color: DAK_ACCENT, glyph: "M" },
   "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
 const APP_ICON_SPRITE = new URL("./artwork/app-icons.svg", import.meta.url).href;

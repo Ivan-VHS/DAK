@@ -2064,6 +2064,22 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-boot-log-assert-contracts COMMAND dak_boot_log_assert_tests)
 
+    add_executable(dak_moi_photo_contract_tests
+        projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c
+    )
+    target_link_libraries(dak_moi_photo_contract_tests PRIVATE dak_moi_photo_contract)
+    set_target_properties(dak_moi_photo_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-moi-photo-asset-contract COMMAND dak_moi_photo_contract_tests)
+
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
     set_target_properties(dak_mora_theme_contract_tests PROPERTIES
