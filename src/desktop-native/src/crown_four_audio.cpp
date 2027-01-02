@@ -4,6 +4,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 
 #ifdef DAK_HAS_QT_MULTIMEDIA
@@ -54,7 +55,6 @@ protected:
     {
         if (data == nullptr || maximumSize <= 0) return 0;
         const qint64 samples = maximumSize / static_cast<qint64>(sizeof(std::int16_t));
-        auto *output = reinterpret_cast<std::int16_t *>(data);
         const std::uint8_t requestedCue = pendingCue_.exchange(0U, std::memory_order_acq_rel);
         if (requestedCue != 0U) {
             cueKind_ = requestedCue;
@@ -91,7 +91,10 @@ protected:
                 cueFrames_ = 0U;
             }
 
-            output[index] = static_cast<std::int16_t>(std::clamp(mixed, -7000, 7000));
+            const std::int16_t sample = static_cast<std::int16_t>(std::clamp(mixed, -7000, 7000));
+            const auto byteOffset = static_cast<std::size_t>(index)
+                * sizeof(std::int16_t);
+            std::memcpy(data + byteOffset, &sample, sizeof(sample));
             ++frame_;
         }
         return samples * static_cast<qint64>(sizeof(std::int16_t));
@@ -163,6 +166,7 @@ void CrownFourAudio::stop() noexcept
 void CrownFourAudio::setEnabled(bool enabled) noexcept
 {
     impl_->enabled.store(enabled, std::memory_order_release);
+    if (!enabled) impl_->pendingCue.store(0U, std::memory_order_release);
 }
 
 bool CrownFourAudio::enabled() const noexcept
@@ -177,5 +181,6 @@ bool CrownFourAudio::available() const noexcept
 
 void CrownFourAudio::cue(Cue cueValue) noexcept
 {
+    if (!impl_->enabled.load(std::memory_order_acquire)) return;
     impl_->pendingCue.store(static_cast<std::uint8_t>(cueValue), std::memory_order_release);
 }
