@@ -41,6 +41,14 @@ public:
 
     bool isSequential() const override { return true; }
 
+    qint64 bytesAvailable() const override
+    {
+        // The stream synthesizes samples on demand; advertise a bounded rolling
+        // window so QAudioSink does not mistake the live source for an empty file.
+        return static_cast<qint64>(kSampleRate) * static_cast<qint64>(sizeof(std::int16_t))
+            + QIODevice::bytesAvailable();
+    }
+
 protected:
     qint64 readData(char *data, qint64 maximumSize) override
     {
