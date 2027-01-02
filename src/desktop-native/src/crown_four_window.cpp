@@ -85,6 +85,7 @@ void CrownFourWindow::restart()
 {
     state_ = dak::games::crown_four::newGame();
     selectedSquare_ = -1;
+    cursorSquare_ = 7;
     hintVisible_ = false;
     rulesVisible_ = false;
     opponentThinking_ = false;
@@ -96,6 +97,7 @@ void CrownFourWindow::applyHint()
 {
     if (state_.checkmate || state_.failed) return;
     hintVisible_ = true;
+    cursorSquare_ = dak::games::crown_four::hintFor(state_.playerMoves).from;
     audio_.cue(CrownFourAudio::Cue::Move);
     update();
 }
@@ -105,6 +107,7 @@ void CrownFourWindow::handleSquare(std::uint8_t square)
     if (opponentThinking_ || state_.checkmate || state_.failed
         || square >= dak::games::crown_four::kSquareCount) return;
 
+    cursorSquare_ = static_cast<int>(square);
     const auto piece = state_.board[square];
     if (selectedSquare_ < 0) {
         if (piece.side == Side::Light) selectedSquare_ = static_cast<int>(square);
@@ -132,6 +135,9 @@ void CrownFourWindow::handleSquare(std::uint8_t square)
                     audio_.cue(CrownFourAudio::Cue::Check);
                 } else {
                     audio_.cue(CrownFourAudio::Cue::Move);
+                }
+                if (!state_.failed && !state_.checkmate) {
+                    cursorSquare_ = dak::games::crown_four::hintFor(state_.playerMoves).from;
                 }
                 update();
             });
@@ -204,6 +210,21 @@ void CrownFourWindow::keyPressEvent(QKeyEvent *event)
     } else if (event->key() == Qt::Key_T) {
         rulesVisible_ = !rulesVisible_;
         update();
+        event->accept();
+    } else if (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right
+               || event->key() == Qt::Key_Up || event->key() == Qt::Key_Down) {
+        int row = cursorSquare_ / 5;
+        int column = cursorSquare_ % 5;
+        if (event->key() == Qt::Key_Left) column = std::max(0, column - 1);
+        if (event->key() == Qt::Key_Right) column = std::min(4, column + 1);
+        if (event->key() == Qt::Key_Up) row = std::max(0, row - 1);
+        if (event->key() == Qt::Key_Down) row = std::min(4, row + 1);
+        cursorSquare_ = row * 5 + column;
+        update();
+        event->accept();
+    } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter
+               || event->key() == Qt::Key_Space) {
+        handleSquare(static_cast<std::uint8_t>(cursorSquare_));
         event->accept();
     } else {
         QDialog::keyPressEvent(event);
@@ -344,6 +365,11 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
         if (selectedSquare_ == static_cast<int>(square)) {
             painter.fillRect(QRectF(x + 6, y + 6, kCell - 12, kCell - 12), px(20, 183, 166, 130));
         }
+        if (cursorSquare_ == static_cast<int>(square)) {
+            painter.setPen(QPen(px(20, 183, 166), 4));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRect(QRectF(x + 3, y + 3, kCell - 6, kCell - 6));
+        }
     }
 
     if (selectedSquare_ >= 0) {
@@ -437,6 +463,7 @@ void CrownFourWindow::drawOverlay(QPainter &painter) const
         blockText(painter, QRectF(335, 384, 530, 56), QStringLiteral("Move the two towers to trap Madara's king.\nThe dark king replies automatically."), 16,
                   px(255, 239, 198), Qt::AlignLeft | Qt::AlignVCenter);
         blockText(painter, QRectF(335, 454, 530, 40), QStringLiteral("Press T or click RULES to close."), 14, px(255, 221, 58));
+        blockText(painter, QRectF(335, 490, 530, 26), QStringLiteral("ARROWS + ENTER TO PLAY  ·  R TO RETRY"), 13, px(20, 183, 166));
     }
 }
 
