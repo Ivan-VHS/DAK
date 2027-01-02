@@ -11,16 +11,17 @@
 #include <array>
 #include <cmath>
 #include <iterator>
+#include <string_view>
 
 namespace {
 using dak::games::crown_four::Move;
 using dak::games::crown_four::Side;
 
-constexpr qreal kWidth = 1200.0;
-constexpr qreal kHeight = 760.0;
-constexpr qreal kBoardX = 410.0;
-constexpr qreal kBoardY = 176.0;
-constexpr qreal kCell = 76.0;
+constexpr qreal kWidth = 320.0;
+constexpr qreal kHeight = 200.0;
+constexpr qreal kBoardX = 120.0;
+constexpr qreal kBoardY = 56.0;
+constexpr qreal kCell = 16.0;
 constexpr qreal kBoardExtent = kCell * 5.0;
 
 QColor px(int r, int g, int b, int a = 255) { return QColor(r, g, b, a); }
@@ -48,8 +49,8 @@ CrownFourWindow::CrownFourWindow(QWidget *parent)
     : QDialog(parent), state_(dak::games::crown_four::newGame())
 {
     setWindowTitle(QStringLiteral("CROWN//FOUR · Illidia"));
-    setMinimumSize(900, 590);
-    resize(1200, 760);
+    setMinimumSize(640, 400);
+    resize(960, 600);
     setFocusPolicy(Qt::StrongFocus);
     setStyleSheet(QStringLiteral("QDialog{background:#08090d;color:#fff;border:1px solid #ffd400;}"));
     const bool audioReady = audio_.start();
@@ -64,7 +65,9 @@ CrownFourWindow::~CrownFourWindow()
 
 QPointF CrownFourWindow::canvasPoint(const QPointF &point) const
 {
-    const qreal scale = std::min(width() / kWidth, height() / kHeight);
+    const qreal scale = std::max(1.0, std::floor(std::min(
+        static_cast<qreal>(width()) / kWidth,
+        static_cast<qreal>(height()) / kHeight)));
     const qreal offsetX = (static_cast<qreal>(width()) - kWidth * scale) / 2.0;
     const qreal offsetY = (static_cast<qreal>(height()) - kHeight * scale) / 2.0;
     return {(point.x() - offsetX) / scale, (point.y() - offsetY) / scale};
@@ -166,25 +169,27 @@ void CrownFourWindow::mousePressEvent(QMouseEvent *event)
     }
     const QPointF point = canvasPoint(event->position());
 
-    if (QRectF(72, 676, 160, 48).contains(point)) {
+    if (QRectF(6, 181, 68, 15).contains(point)) {
         applyHint();
         event->accept();
         return;
     }
-    if (QRectF(250, 676, 160, 48).contains(point)) {
+    if (QRectF(80, 181, 56, 15).contains(point)) {
         rulesVisible_ = !rulesVisible_;
         update();
         event->accept();
         return;
     }
-    if (QRectF(932, 676, 120, 48).contains(point)) {
+    if (QRectF(224, 181, 44, 15).contains(point)) {
         restart();
         event->accept();
         return;
     }
-    if (QRectF(1064, 676, 120, 48).contains(point)) {
-        soundEnabled_ = !soundEnabled_;
-        audio_.setEnabled(soundEnabled_);
+    if (QRectF(274, 181, 40, 15).contains(point)) {
+        if (audio_.available()) {
+            soundEnabled_ = !soundEnabled_;
+            audio_.setEnabled(soundEnabled_);
+        }
         event->accept();
         update();
         return;
@@ -214,6 +219,13 @@ void CrownFourWindow::keyPressEvent(QKeyEvent *event)
         rulesVisible_ = !rulesVisible_;
         update();
         event->accept();
+    } else if (event->key() == Qt::Key_S) {
+        if (audio_.available()) {
+            soundEnabled_ = !soundEnabled_;
+            audio_.setEnabled(soundEnabled_);
+        }
+        update();
+        event->accept();
     } else if (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right
                || event->key() == Qt::Key_Up || event->key() == Qt::Key_Down) {
         int row = cursorSquare_ / 5;
@@ -240,7 +252,12 @@ void CrownFourWindow::paintEvent(QPaintEvent *event)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, false);
     painter.setRenderHint(QPainter::TextAntialiasing, false);
-    const qreal scale = std::min(width() / kWidth, height() / kHeight);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    painter.fillRect(rect(), px(8, 9, 13));
+
+    const qreal scale = std::max(1.0, std::floor(std::min(
+        static_cast<qreal>(width()) / kWidth,
+        static_cast<qreal>(height()) / kHeight)));
     const qreal offsetX = (static_cast<qreal>(width()) - kWidth * scale) / 2.0;
     const qreal offsetY = (static_cast<qreal>(height()) - kHeight * scale) / 2.0;
     painter.translate(offsetX, offsetY);
