@@ -18,9 +18,9 @@ using dak::games::crown_four::Side;
 
 constexpr qreal kWidth = 1200.0;
 constexpr qreal kHeight = 760.0;
-constexpr qreal kBoardX = 385.0;
-constexpr qreal kBoardY = 184.0;
-constexpr qreal kCell = 88.0;
+constexpr qreal kBoardX = 410.0;
+constexpr qreal kBoardY = 176.0;
+constexpr qreal kCell = 76.0;
 constexpr qreal kBoardExtent = kCell * 5.0;
 
 QColor px(int r, int g, int b, int a = 255) { return QColor(r, g, b, a); }
@@ -166,23 +166,23 @@ void CrownFourWindow::mousePressEvent(QMouseEvent *event)
     }
     const QPointF point = canvasPoint(event->position());
 
-    if (QRectF(72, 658, 160, 48).contains(point)) {
+    if (QRectF(72, 676, 160, 48).contains(point)) {
         applyHint();
         event->accept();
         return;
     }
-    if (QRectF(250, 658, 160, 48).contains(point)) {
+    if (QRectF(250, 676, 160, 48).contains(point)) {
         rulesVisible_ = !rulesVisible_;
         update();
         event->accept();
         return;
     }
-    if (QRectF(932, 658, 120, 48).contains(point)) {
+    if (QRectF(932, 676, 120, 48).contains(point)) {
         restart();
         event->accept();
         return;
     }
-    if (QRectF(1064, 658, 120, 48).contains(point)) {
+    if (QRectF(1064, 676, 120, 48).contains(point)) {
         soundEnabled_ = !soundEnabled_;
         audio_.setEnabled(soundEnabled_);
         event->accept();
@@ -404,32 +404,32 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
 
     for (int column = 0; column < 5; ++column) {
         const QString file = QString(QChar('A' + column));
-        blockText(painter, QRectF(kBoardX + static_cast<qreal>(column) * kCell, 632, kCell, 20),
+        blockText(painter, QRectF(kBoardX + static_cast<qreal>(column) * kCell, 560, kCell, 20),
                   file, 12, px(255, 224, 94));
     }
     for (int row = 0; row < 5; ++row) {
-        blockText(painter, QRectF(350, kBoardY + static_cast<qreal>(row) * kCell + 30, 24, 26),
+        blockText(painter, QRectF(375, kBoardY + static_cast<qreal>(row) * kCell + 25, 24, 26),
                   QString::number(5 - row), 12, px(255, 224, 94));
     }
 }
 
 void CrownFourWindow::drawOverlay(QPainter &painter) const
 {
-    pixelRect(painter, 42, 568, 1116, 2, px(255, 212, 0));
-    blockText(painter, QRectF(62, 580, 420, 32),
-              QStringLiteral("LIGHT MOVES: %1 / 4").arg(state_.playerMoves), 19, px(255, 221, 58),
+    pixelRect(painter, 42, 590, 1116, 2, px(255, 212, 0));
+    blockText(painter, QRectF(62, 600, 420, 32),
+              QStringLiteral("KAIRO MOVES: %1 / 4").arg(state_.playerMoves), 19, px(255, 221, 58),
               Qt::AlignLeft | Qt::AlignVCenter);
     const QString status = state_.checkmate ? QStringLiteral("CHECKMATE!")
         : state_.failed ? QStringLiteral("LINE LOST — PRESS R TO RETRY")
         : opponentThinking_ ? QStringLiteral("MADARA IS THINKING…")
         : QStringLiteral("SELECT A TOWER AND FIND THE FOUR-MOVE MATE");
-    blockText(painter, QRectF(500, 580, 640, 32), status, 14,
+    blockText(painter, QRectF(500, 600, 640, 32), status, 14,
               state_.failed ? px(255, 105, 105) : px(244, 232, 207),
               Qt::AlignRight | Qt::AlignVCenter);
 
     const std::array<QRectF, 4U> buttons{{
-        QRectF(72, 658, 160, 48), QRectF(250, 658, 160, 48),
-        QRectF(932, 658, 120, 48), QRectF(1064, 658, 120, 48)
+        QRectF(72, 676, 160, 48), QRectF(250, 676, 160, 48),
+        QRectF(932, 676, 120, 48), QRectF(1064, 676, 120, 48)
     }};
     const std::array<QString, 4U> labels{{
         QStringLiteral("HINT  [H]"), QStringLiteral("RULES  [T]"),
