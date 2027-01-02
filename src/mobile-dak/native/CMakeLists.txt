@@ -23,8 +23,13 @@ endif()
 set(REAPER_BUILD_TESTS OFF)
 set(VENTU_BUILD_DESKTOP OFF)
 set(VENTU_BUILD_TESTS OFF)
+set(VENTU_BUILD_CSHARP_MUSIC_ENGINE OFF)
 get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
+set(VENTU_SAMPLE_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/../config/source-portfolio/VentuSample")
+if(NOT EXISTS "${VENTU_SAMPLE_SOURCE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "VentuSample source snapshot is missing: ${VENTU_SAMPLE_SOURCE_DIR}")
+endif()
 
 # The shared OS policy/runtime/IPC core is the single source used by both
 # the desktop-native and Android-native frontends.
@@ -82,7 +87,7 @@ add_subdirectory(
 unset(REAPER_BUILD_TESTS)
 
 add_subdirectory(
-    "${DAK_REPOSITORY_ROOT}/projects/ventusample"
+    "${VENTU_SAMPLE_SOURCE_DIR}"
     "${CMAKE_CURRENT_BINARY_DIR}/ventusample"
     EXCLUDE_FROM_ALL
 )
@@ -106,20 +111,7 @@ foreach(_ventu_target IN ITEMS
     endif()
 endforeach()
 
-set(MEMENTO_RIFT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/memento-rift")
-add_library(dak_memento_rift STATIC
-    "${MEMENTO_RIFT_DIR}/src/rift.c"
-    "${MEMENTO_RIFT_DIR}/src/capsule.c"
-    "${MEMENTO_RIFT_DIR}/include/memento/rift.h"
-)
-target_include_directories(dak_memento_rift PUBLIC "${MEMENTO_RIFT_DIR}/include")
 set_target_properties(dak_memento_rift PROPERTIES POSITION_INDEPENDENT_CODE ON)
-if(NOT MSVC)
-    target_compile_options(dak_memento_rift PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    target_link_libraries(dak_memento_rift PUBLIC m)
-else()
-    target_compile_options(dak_memento_rift PRIVATE /W4 /sdl)
-endif()
 
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
@@ -157,8 +149,8 @@ add_library(dak_ventusample_adapter STATIC
 )
 target_include_directories(dak_ventusample_adapter
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    PRIVATE "${DAK_REPOSITORY_ROOT}/projects/ventusample/src"
-            "${DAK_REPOSITORY_ROOT}/projects/ventusample/src/native_dsp"
+    PRIVATE "${VENTU_SAMPLE_SOURCE_DIR}/src"
+            "${VENTU_SAMPLE_SOURCE_DIR}/src/native_dsp"
 )
 target_link_libraries(dak_ventusample_adapter
     PUBLIC dak_continuum_state ventusample_core ventusample_spatial_audio

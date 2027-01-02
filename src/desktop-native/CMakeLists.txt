@@ -10,6 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent Network)
+find_package(Qt6 6.4 QUIET COMPONENTS Multimedia)
 
 set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
 add_subdirectory(
@@ -93,6 +94,21 @@ if(MSVC)
 else()
     target_compile_options(dak-live-activity-model PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
+add_library(dak-mora-theme-contract STATIC
+    ../../config/foundation/mora_theme_contract.c
+    ../../config/foundation/mora_theme_contract.h
+)
+target_include_directories(dak-mora-theme-contract PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../config/foundation"
+)
+if(UNIX)
+    target_link_libraries(dak-mora-theme-contract PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak-mora-theme-contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-mora-theme-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 set_target_properties(dak-mora-theme-contract PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -122,8 +138,7 @@ target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-mora-theme-contract)
-target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_link_libraries(dak-desktop-core PUBLIC dak-mora-theme-contract)
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
         setupapi newdev cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
@@ -259,6 +274,17 @@ if(MSVC)
 else()
     target_compile_options(dak-triad-arcade-rules PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
+
+add_library(dak-crown-four-rules STATIC
+    src/crown_four_rules.cpp
+    src/crown_four_rules.hpp
+)
+target_include_directories(dak-crown-four-rules PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-crown-four-rules PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-crown-four-rules PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 set_target_properties(dak-game-catalog PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -293,6 +319,11 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/triad_arcade_window.cpp
     src/triad_arcade_window.hpp
+    src/crown_four_rules.hpp
+    src/crown_four_window.cpp
+    src/crown_four_window.hpp
+    src/crown_four_audio.cpp
+    src/crown_four_audio.hpp
     src/system_center.cpp
     src/system_center.hpp
     src/native_hardware_panels.cpp
@@ -309,7 +340,11 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite dak-crown-four-rules Qt6::Widgets Qt6::Concurrent)
+if(TARGET Qt6::Multimedia)
+    target_link_libraries(dak-desktop PRIVATE Qt6::Multimedia)
+    target_compile_definitions(dak-desktop PRIVATE DAK_HAS_QT_MULTIMEDIA=1)
+endif()
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -362,6 +397,10 @@ if(BUILD_TESTING)
             TIMEOUT 20
         )
     endif()
+
+    add_executable(dak-crown-four-rules-tests tests/test_crown_four_rules.cpp)
+    target_link_libraries(dak-crown-four-rules-tests PRIVATE dak-crown-four-rules)
+    add_test(NAME native-crown-four-mate-in-four COMMAND dak-crown-four-rules-tests)
 
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)

@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 #include "office_suite.hpp"
 #include "game_catalog.hpp"
+#include "crown_four_window.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
@@ -1405,8 +1406,12 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
     GameCatalog gameCatalog;
     QString catalogueError;
     QVector<QFrame *> gameCards;
-    if (!GameCatalog::load(QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json")),
-                           &gameCatalog, &catalogueError)) {
+    QString gameCatalogPath = QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json"));
+    if (!QFileInfo(gameCatalogPath).isFile()) {
+        const QString sourceTreeCatalog = QDir(rootPath).filePath(QStringLiteral("../config/catalogs/games.v1.json"));
+        if (QFileInfo(sourceTreeCatalog).isFile()) gameCatalogPath = sourceTreeCatalog;
+    }
+    if (!GameCatalog::load(gameCatalogPath, &gameCatalog, &catalogueError)) {
         catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
         auto *problem = new QLabel(
             QStringLiteral("Список игр не загружен. Каталог не подменён пустыми или выдуманными данными.\n%1")
@@ -1419,7 +1424,8 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         int launchableCount = 0;
         int index = 0;
         for (const GameCatalogEntry &entry : gameCatalog.games()) {
-            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) ++launchableCount;
+            if (entry.launchable || entry.id == QStringLiteral("triad-shift")
+                || entry.id == QStringLiteral("crown-four")) ++launchableCount;
 
             auto *card = new QFrame(gameGridHost);
             card->setObjectName(QStringLiteral("gameCard"));
@@ -1471,6 +1477,19 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
                     "QPushButton#gameLaunchBuiltIn:hover{background:#ffe76a;}"));
                 QObject::connect(launch, &QPushButton::clicked, dialog, [dialog] {
                     TriadArcadeWindow game(dialog);
+                    game.exec();
+                });
+            } else if (entry.id == QStringLiteral("crown-four")) {
+                launch->setText(QStringLiteral("ИГРАТЬ  /  MATE IN FOUR"));
+                launch->setObjectName(QStringLiteral("gameLaunchBuiltIn"));
+                launch->setEnabled(true);
+                launch->setToolTip(QStringLiteral("Миниатюрная 8-bit шахматная головоломка: мат за четыре хода."));
+                launch->setStyleSheet(QStringLiteral(
+                    "QPushButton#gameLaunchBuiltIn{background:#ffd400;color:#080808;"
+                    "border:1px solid #fff0a0;border-radius:9px;padding:9px 16px;font-weight:900;}"
+                    "QPushButton#gameLaunchBuiltIn:hover{background:#ffe76a;}"));
+                QObject::connect(launch, &QPushButton::clicked, dialog, [dialog] {
+                    CrownFourWindow game(dialog);
                     game.exec();
                 });
             } else {

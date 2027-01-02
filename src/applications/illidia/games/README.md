@@ -1,39 +1,69 @@
-# TRI//SHIFT
+# CROWN//FOUR · DAK Illidia native game
 
-**One game. Three equal mechanics. One simultaneous pulse.**
+CROWN//FOUR is a self-contained, deterministic 5×5 pixel-art chess puzzle hosted by the DAK desktop's Illidia Gaming Center.
 
-TRI//SHIFT is not a rotation of three separate modes. It is one fused survival arena in which **Orbit, Overdrive and Circus remain active together on every 120-tick gate** (2 seconds at 60 Hz).
+## Objective
 
-One rising-edge PULSE performs all three original actions at once:
+Play the ivory side as **Kairo** and trap Madara's dark king in checkmate in exactly four player moves. The dark king makes its unique legal reply after each of the first three moves.
 
-| World | Preserved mechanic | What every pulse does |
-|---|---|---|
-| ORBIT | Auto-orbiting ship, radial weapon, meteor targets and three-hit boss cores | Fires the radial shot and damages the current core |
-| OVERDRIVE | Endless three-lane highway, traffic gates, drift timing and automatic forward motion | Moves the car one lane clockwise and opens a short drift window |
-| CIRKUS | Circus canopy, aerial hoops, high/low gates and gravity physics | Reverses gravity and launches the acrobat |
+This is an authored, reduced-rules puzzle—not a general chess engine or standard 8×8 chess. Only kings and rook-like towers are present. Pawns, bishops, knights, queens, castling, promotion, en passant, clocks, multiplayer, accounts, network play and telemetry are intentionally outside this game's scope.
 
-All three hazards spawn together. At each shared gate the game evaluates the orbit target, road lane and circus altitude independently. Each clean system contributes to the same score and tri-combo; any missed system resets the combo and costs one shared life, with at most one life lost per checkpoint. Boss cores appear on every fifth gate and require three radial hits. Clean road gates charge automatic nitro; the racer accelerates every five seconds and records distance. Perfect three-system gates grant a shared shield that can absorb one failed checkpoint.
+## Arcade presentation
 
-The player has one shared score, one combo, three lives and one locally saved best. There are no mode-select screens, no separate level transitions and no loadouts. The highway, orbit ring and circus stage are drawn together as one panoramic arena for the full run.
+- 320×200 logical canvas with integer-only scaling.
+- Hard-edged rendering: antialiasing and smooth image transforms are disabled.
+- Eight-color locked palette; no gradients, blur, bloom, scanlines or photographic textures.
+- 5×5 board built from 16×16 tiles.
+- Kairo and Madara are code-authored 32×48 pixel sprites. Kairo is a fictional character; no photo or personal-likeness source is used.
+- Character maps are embedded in the native renderer. A standalone PNG sprite atlas has not been exported.
 
 ## Controls
 
-- **Mouse click / Space / Enter:** one PULSE = radial fire + lane shift + gravity flip.
-- **Escape:** pause or resume.
-- Holding the control does not repeat the pulse; a new press edge is required.
+- **Mouse:** select an ivory piece, then select its destination.
+- **Arrow keys:** move the keyboard cursor around the 5×5 board.
+- **Enter / Space:** select a piece or play the cursor's destination.
+- **H:** show the next winning move.
+- **T:** open or close the rules/tutorial overlay.
+- **R:** restart the puzzle.
+- **S:** toggle audio when Qt Multimedia and an audio output device are available.
+- **Escape:** close the game.
+
+Illegal moves are ignored without changing the board. A legal move outside the authored winning line ends the attempt; restart to try again. Hints mark the next source and destination without playing the move for you.
+
+## Features
+
+- Native Qt 6 scene with integer-scaled 320×200 arcade output.
+- Deterministic king and tower movement, attack, check and checkmate rules.
+- A validated four-move winning line and three forced opponent replies.
+- Mouse and keyboard play, legal-destination markers, move hints and an in-game tutorial.
+- Distinct victory, failed-attempt and opponent-thinking states.
+- Original procedural 8-bit music and move/check/mate/error cues generated locally at runtime. Audio is optional and remains unavailable when Qt Multimedia or a compatible output device is missing.
+- No external assets, remote runtime, user account, telemetry or network dependency.
 
 ## Architecture
 
-- `../../../desktop-native/src/triad_arcade_rules.cpp` — deterministic native host implementation of the Reaper-authored rules.
-- `triad_shift.rpr` — source-level canonical rule contract, state validator and Graphics Minimums scene contract.
-- `../../../desktop-native/src/triad_arcade_window.cpp` — Qt 6 native presentation, input and fixed-tick host.
-- `../../../catalogs/games.v1.json` — built-in Illidia catalogue entry.
-- `../../../desktop-native/src/native_apps.cpp` — explicit, built-in-only launch route from DAK Gaming Center.
+- `crown_four_rules.hpp/.cpp` owns board state, legal moves, attack detection, checkmate and the canonical puzzle line.
+- `crown_four_window.hpp/.cpp` owns the pixel renderer, input, hints, tutorial, terminal presentation and opponent-reply timing.
+- `crown_four_audio.hpp/.cpp` owns the optional local procedural soundtrack and event cues.
+- `config/catalogs/games.v1.json` registers the game in Illidia.
+- `native-crown-four-mate-in-four` verifies the authored line, forced replies, terminal mate and rejection behavior.
 
-No browser surface, HTML/CSS/JavaScript runtime, network service or third-party executable is introduced. Best score stays in the local DAK desktop settings. The game does not collect telemetry or change host performance settings.
+See [CROWN FOUR pixel renderer v1](../../docs/CROWN_FOUR_PIXEL_RENDERER_V1.md) for the locked canvas, palette, sprite map and rendering rules.
 
 ## Build and verify
 
-The DAK desktop CMake target includes the native host and a deterministic rules test. Build the desktop as documented in `desktop-native/CMakeLists.txt`, then run CTest. Reaper reference runtime checks are also supplied in `tests/triad_shift_game.rpr`.
+Run from the repository root with Qt 6.4+ and a C++20 compiler installed:
 
-The current graphics are drawn procedurally by the native Qt painter. They are not pre-rendered screenshots or GPU shader claims. The native Qt host is the execution path; Reaper remains the source-language rules contract.
+```sh
+cmake -S src/desktop-native -B build/crown-four -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build/crown-four --target dak-crown-four-rules-tests --parallel
+ctest --test-dir build/crown-four -R native-crown-four-mate-in-four --output-on-failure
+```
+
+Build the full Illidia host with:
+
+```sh
+cmake --build build/crown-four --target dak-desktop --parallel
+```
+
+The focused rules test is separate from a full desktop build and does not by itself qualify a packaged desktop release.
