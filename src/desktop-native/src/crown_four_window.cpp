@@ -104,7 +104,7 @@ void CrownFourWindow::applyHint()
 
 void CrownFourWindow::handleSquare(std::uint8_t square)
 {
-    if (opponentThinking_ || state_.checkmate || state_.failed
+    if (rulesVisible_ || opponentThinking_ || state_.checkmate || state_.failed
         || square >= dak::games::crown_four::kSquareCount) return;
 
     cursorSquare_ = static_cast<int>(square);
