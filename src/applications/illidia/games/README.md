@@ -1,33 +1,57 @@
 # CROWN//FOUR · DAK Illidia native game
 
-CROWN//FOUR is a compact, deterministic 5×5 chess puzzle for DAK Gaming Center.
+CROWN//FOUR is a self-contained, deterministic 5×5 pixel-art chess puzzle hosted by the DAK desktop's Illidia Gaming Center.
 
-## Play
-- You play the ivory side as **Kairo**, an original fictional arcade rival.
-- Madara's dark king is the puzzle opponent.
-- You have exactly four player turns to checkmate.
-- Only three piece rules are used: king (one square in any direction) and tower (any unobstructed straight line).
-- The dark king makes its forced reply after each correct player move.
-- No castling, promotion, en passant, clocks, multiplayer, account, network access or telemetry.
+## Objective
 
-The board is a deliberately authored mate-in-four puzzle, not a general chess AI. A legal move outside the authored line ends the attempt and allows a local retry. Invalid moves are rejected without changing state.
+Play the ivory side as **Kairo** and trap Madara's dark king in checkmate in exactly four player moves. The dark king makes its unique legal reply after each of the first three moves.
+
+This is an authored, reduced-rules puzzle—not a general chess engine or standard 8×8 chess. Only kings and rook-like towers are present. Pawns, bishops, knights, queens, castling, promotion, en passant, clocks, multiplayer, accounts, network play and telemetry are intentionally outside this game's scope.
 
 ## Controls
-- Mouse: select an ivory piece, then select its destination.
-- H: reveal the next winning move.
-- T: show/hide the three-rule tutorial.
-- R: restart.
-- Escape: close.
-- SOUND: toggle the original procedural 8-bit loop and move/check/mate cues when Qt Multimedia and a supported output device are available.
 
-## Character privacy
-Kairo is a new fictional design: short asymmetrical indigo hair with an amber fringe, an angular pixel visor and a teal/charcoal jacket. The character does not reproduce a person's photograph, name, tattoos, jewelry or other personal identifiers.
+- **Mouse:** select an ivory piece, then select its destination.
+- **Arrow keys:** move the keyboard cursor around the 5×5 board.
+- **Enter / Space:** select a piece or play the cursor's destination.
+- **H:** show the next winning move.
+- **T:** open or close the three-rule tutorial.
+- **R:** restart the puzzle.
+- **Escape:** close the game.
 
-## Rules and verification
-- Canonical game state and legal move validation: `crown_four_rules.hpp/.cpp`.
-- Native pixel presentation: `crown_four_window.hpp/.cpp`.
-- The puzzle test verifies the complete four-move sequence, each forced reply, legal-move safety, check and final checkmate.
-- CTest target: `native-crown-four-mate-in-four`.
+Illegal moves are ignored without changing the board. A legal move outside the authored winning line ends the attempt; restart to try again. Hints highlight the move's source and destination without playing it for you.
 
-## Runtime boundary
-The game is hosted by the DAK native Qt 6 desktop and appears in the existing Illidia catalog. It does not add a browser runtime, background service or kernel component. Music is generated locally at runtime; it is not a downloaded or third-party composition. Audio playback is optional when Qt Multimedia or an output device is unavailable.
+## Features
+
+- Native Qt 6 pixel-art presentation with a responsive 5×5 board.
+- Deterministic king and tower movement, attack, check and checkmate rules.
+- A validated four-move winning line and three forced opponent replies.
+- Mouse and keyboard play, legal-destination markers, move hints and an in-game tutorial.
+- Retry and terminal win/failure states.
+- Original procedural 8-bit music and move/check/mate/error cues generated locally at runtime. Audio is optional and remains unavailable when Qt Multimedia or a compatible output device is missing.
+- No external assets, remote runtime, user account, telemetry or network dependency.
+
+## Architecture
+
+- `crown_four_rules.hpp/.cpp` owns board state, legal moves, attack detection, checkmate and the canonical puzzle line.
+- `crown_four_window.hpp/.cpp` owns Qt presentation, mouse/keyboard input, hints, tutorial and opponent-reply timing.
+- `crown_four_audio.hpp/.cpp` owns the optional local procedural soundtrack and event cues.
+- `config/catalogs/games.v1.json` registers the game in Illidia.
+- `native-crown-four-mate-in-four` verifies the authored line, forced replies, terminal mate and rejection behavior.
+
+## Build and verify
+
+Run from the repository root with Qt 6.4+ and a C++20 compiler installed:
+
+```sh
+cmake -S src/desktop-native -B build/crown-four -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build/crown-four --target dak-crown-four-rules-tests --parallel
+ctest --test-dir build/crown-four -R native-crown-four-mate-in-four --output-on-failure
+```
+
+Build the full Illidia host with:
+
+```sh
+cmake --build build/crown-four --target dak-desktop --parallel
+```
+
+The focused rules test is separate from a full desktop build and does not by itself qualify a packaged desktop release.
