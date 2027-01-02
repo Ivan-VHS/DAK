@@ -38,6 +38,7 @@ private:
     dak::games::crown_four::State state_;
     CrownFourAudio audio_;
     int selectedSquare_ = -1;
+    int cursorSquare_ = 7;
     bool hintVisible_ = false;
     bool rulesVisible_ = false;
     bool opponentThinking_ = false;
