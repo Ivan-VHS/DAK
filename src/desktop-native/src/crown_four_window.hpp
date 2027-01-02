@@ -6,6 +6,7 @@
 #include <QDialog>
 #include <QPointF>
 #include <QRectF>
+#include <cstdint>
 
 class QKeyEvent;
 class QMouseEvent;
@@ -43,4 +44,5 @@ private:
     bool rulesVisible_ = true;
     bool opponentThinking_ = false;
     bool soundEnabled_ = true;
+    std::uint64_t turnGeneration_ = 0U;
 };
