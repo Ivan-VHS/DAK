@@ -94,6 +94,21 @@ if(MSVC)
 else()
     target_compile_options(dak-live-activity-model PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
+add_library(dak-mora-theme-contract STATIC
+    ../../config/foundation/mora_theme_contract.c
+    ../../config/foundation/mora_theme_contract.h
+)
+target_include_directories(dak-mora-theme-contract PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../config/foundation"
+)
+if(UNIX)
+    target_link_libraries(dak-mora-theme-contract PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak-mora-theme-contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-mora-theme-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 set_target_properties(dak-mora-theme-contract PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -123,8 +138,7 @@ target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-mora-theme-contract)
-target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_link_libraries(dak-desktop-core PUBLIC dak-mora-theme-contract)
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
         setupapi newdev cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
