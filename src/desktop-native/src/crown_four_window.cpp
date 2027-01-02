@@ -272,68 +272,148 @@ void CrownFourWindow::paintEvent(QPaintEvent *event)
 
 void CrownFourWindow::drawScene(QPainter &painter) const
 {
-    painter.fillRect(QRectF(0, 0, kWidth, kHeight), px(8, 8, 13));
-    pixelRect(painter, 0, 0, kWidth, 108, px(14, 10, 17));
-    pixelRect(painter, 0, 108, kWidth, 6, px(255, 212, 0));
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(px(174, 34, 45));
-    painter.drawEllipse(QRectF(468, 28, 270, 190));
-    painter.setBrush(px(118, 19, 32));
-    painter.drawEllipse(QRectF(510, 58, 205, 140));
-    pixelRect(painter, 0, 350, 1200, 210, px(35, 12, 23, 160));
+    const QColor ink = px(8, 9, 13);
+    const QColor red = px(166, 37, 52);
+    const QColor deepRed = px(81, 22, 33);
+    const QColor ivory = px(242, 232, 204);
+    const QColor gold = px(255, 212, 0);
+    const QColor teal = px(31, 112, 111);
+    const QColor indigo = px(38, 36, 63);
+    const QColor amber = px(240, 174, 43);
 
-    for (int index = 0; index < 7; ++index) {
-        const qreal x = 20.0 + static_cast<qreal>(index) * 185.0;
-        pixelRect(painter, x, 378, 58, 125, px(9, 8, 13));
-        pixelRect(painter, x - 12, 358, 82, 20, px(9, 8, 13));
-        pixelRect(painter, x - 4, 342, 66, 16, px(9, 8, 13));
+    painter.fillRect(QRectF(0, 0, 320, 200), ink);
+    pixelRect(painter, 0, 0, 320, 36, indigo);
+    pixelRect(painter, 0, 36, 320, 2, gold);
+    pixelRect(painter, 0, 39, 320, 12, deepRed);
+    pixelRect(painter, 4, 53, 44, 82, teal);
+    pixelRect(painter, 272, 53, 44, 82, deepRed);
+
+    // Small arcade skyline, using only the locked eight-color palette.
+    for (int column = 0; column < 8; ++column) {
+        const qreal x = 52.0 + static_cast<qreal>(column) * 27.0;
+        const int height = 8 + ((column * 7 + 3) % 15);
+        pixelRect(painter, x, 51.0 + static_cast<qreal>(20 - height), 10, height, indigo);
+        pixelRect(painter, x + 3, 49.0 + static_cast<qreal>(20 - height), 2, 2, red);
     }
-    blockText(painter, QRectF(0, 20, 1200, 40), QStringLiteral("CROWN//FOUR"), 32, px(255, 221, 58));
-    blockText(painter, QRectF(0, 68, 1200, 26),
-              QStringLiteral("THE FOUR-MOVE PIXEL CHESS PUZZLE"), 15, px(244, 232, 207));
-    blockText(painter, QRectF(430, 126, 340, 26),
-              QStringLiteral("KAIRO  VS  MADARA"), 16, px(255, 244, 210));
-    pixelRect(painter, 370, 148, 460, 3, px(255, 212, 0));
+    pixelRect(painter, 108, 48, 104, 2, gold);
+    pixelRect(painter, 116, 51, 88, 1, amber);
+
+    blockText(painter, QRectF(0, 4, 320, 12), QStringLiteral("CROWN//FOUR"), 10, gold);
+    blockText(painter, QRectF(0, 19, 320, 9), QStringLiteral("8-BIT MATE IN FOUR"), 6, ivory);
+    blockText(painter, QRectF(84, 40, 152, 9), QStringLiteral("KAIRO  VS  MADARA"), 7, ivory);
 }
 
 void CrownFourWindow::drawCharacter(QPainter &painter, bool kairo) const
 {
-    if (!kairo) {
-        // Madara: deliberately stylized as a game sprite rather than portrait art.
-        pixelRect(painter, 62, 310, 206, 206, px(30, 19, 24));
-        pixelRect(painter, 88, 248, 155, 108, px(21, 15, 22));
-        pixelRect(painter, 104, 228, 120, 48, px(21, 15, 22));
-        pixelRect(painter, 91, 272, 28, 86, px(21, 15, 22));
-        pixelRect(painter, 204, 274, 34, 82, px(21, 15, 22));
-        pixelRect(painter, 106, 284, 116, 102, px(226, 186, 149));
-        pixelRect(painter, 98, 365, 134, 122, px(134, 32, 42));
-        pixelRect(painter, 73, 386, 72, 62, px(155, 40, 43));
-        pixelRect(painter, 184, 386, 72, 62, px(155, 40, 43));
-        pixelRect(painter, 128, 320, 18, 7, px(25, 14, 18));
-        pixelRect(painter, 185, 320, 18, 7, px(25, 14, 18));
-        pixelRect(painter, 174, 345, 22, 8, px(155, 22, 35));
-        blockText(painter, QRectF(54, 526, 222, 26), QStringLiteral("UCHIHA MADARA"), 14, px(245, 210, 197));
-        return;
+    static constexpr std::array<std::string_view, 24> kairoSprite{{
+        "................",
+        "................",
+        "......BBBB......",
+        ".....BBBBBB.....",
+        "....BBBBABBB....",
+        "...BBBBBAAAA....",
+        "..BBBBBAAAAA....",
+        "..BBBBBBAAAA....",
+        "...BBBIIIIBBB...",
+        "...BII0000IIB...",
+        "...BII0II0IIB...",
+        "....IIIIIIII....",
+        ".....IIIIII.....",
+        "....TTTTTTTT....",
+        "...TTTTTTTTTT...",
+        "..TTTTTTTTTTTT..",
+        "..TTTTGGTTTTTT..",
+        ".TTTTTTTTTTTTTT.",
+        ".TTTTTTTTTTTTTT.",
+        "..TTTTTTTTTTTT..",
+        "...BBBBBBBBBB...",
+        "...BBB....BBB...",
+        "..BBBB....BBBB..",
+        "...BBB....BBB..."
+    }};
+    static constexpr std::array<std::string_view, 24> madaraSprite{{
+        "....D......D....",
+        "...DDD....DDD...",
+        "..DDDDDDDDDDDD..",
+        ".DDDDDDDDDDDDDD.",
+        "...DDRRRRRRDD...",
+        "...RRRRRRRRRR...",
+        "..RRRIIIRRRR....",
+        "..RRII0000IIRR..",
+        "..RII0II0IIRRR..",
+        "..RIIIIIIIIIRR..",
+        "...IIIIIIIIII...",
+        "....IIIIIIII....",
+        "....DDDDDDDD....",
+        "...DDDDDDDDDD...",
+        "..DDRRDDDDRRDD..",
+        "..DDRRDDDDRRDD..",
+        "...DDDDDDDDDD...",
+        "...DDDDDDDDDD...",
+        "....DDDDDDDD....",
+        ".....DDRRDD.....",
+        ".....DDRRDD.....",
+        "....DD....DD....",
+        "...DDD....DDD...",
+        "...DD......DD..."
+    }};
+
+    const QColor ink = px(8, 9, 13);
+    const QColor red = px(166, 37, 52);
+    const QColor deepRed = px(81, 22, 33);
+    const QColor ivory = px(242, 232, 204);
+    const QColor gold = px(255, 212, 0);
+    const QColor teal = px(31, 112, 111);
+    const QColor indigo = px(38, 36, 63);
+    const QColor amber = px(240, 174, 43);
+    const auto &sprite = kairo ? kairoSprite : madaraSprite;
+    const int x = kairo ? 8 : 280;
+    constexpr int y = 72;
+
+    pixelRect(painter, static_cast<qreal>(x - 2), static_cast<qreal>(y - 2),
+              36, 52, kairo ? indigo : deepRed);
+    painter.setPen(QPen(gold, 1));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRect(x - 2, y - 2, 35, 51));
+
+    for (std::size_t row = 0; row < sprite.size(); ++row) {
+        for (std::size_t column = 0; column < sprite[row].size(); ++column) {
+            QColor color;
+            switch (sprite[row][column]) {
+            case '0': color = ink; break;
+            case 'R': color = red; break;
+            case 'D': color = deepRed; break;
+            case 'I': color = ivory; break;
+            case 'G': color = gold; break;
+            case 'T': color = teal; break;
+            case 'B': color = indigo; break;
+            case 'A': color = amber; break;
+            default: continue;
+            }
+            pixelRect(painter,
+                      static_cast<qreal>(x) + static_cast<qreal>(column * 2U),
+                      static_cast<qreal>(y) + static_cast<qreal>(row * 2U),
+                      2, 2, color);
+        }
     }
 
-    // Kairo is a fictional, anonymized rival: short indigo hair, amber pixel fringe,
-    // angular visor and a teal/charcoal jacket replace the source person's appearance.
-    pixelRect(painter, 954, 312, 188, 206, px(27, 36, 42));
-    pixelRect(painter, 970, 246, 150, 120, px(217, 166, 126));
-    pixelRect(painter, 962, 235, 170, 58, px(28, 27, 49));
-    pixelRect(painter, 954, 264, 35, 75, px(28, 27, 49));
-    pixelRect(painter, 1093, 251, 33, 46, px(28, 27, 49));
-    pixelRect(painter, 1047, 249, 32, 24, px(240, 174, 43));
-    pixelRect(painter, 982, 285, 68, 27, px(24, 26, 36));
-    pixelRect(painter, 1055, 285, 50, 27, px(24, 26, 36));
-    pixelRect(painter, 978, 325, 136, 14, px(32, 24, 35));
-    pixelRect(painter, 964, 359, 164, 136, px(31, 112, 111));
-    pixelRect(painter, 944, 376, 56, 78, px(28, 85, 92));
-    pixelRect(painter, 1094, 376, 56, 78, px(28, 85, 92));
-    pixelRect(painter, 986, 394, 35, 18, px(255, 212, 0));
-    pixelRect(painter, 1062, 394, 35, 18, px(255, 212, 0));
-    pixelRect(painter, 1006, 438, 81, 8, px(11, 23, 30));
-    blockText(painter, QRectF(948, 526, 198, 26), QStringLiteral("KAIRO"), 16, px(255, 221, 58));
+    blockText(painter, QRectF(kairo ? 2 : 274, 126, 44, 8),
+              kairo ? QStringLiteral("KAIRO") : QStringLiteral("MADARA"),
+              6, kairo ? gold : ivory);
+    if (!kairo && opponentThinking_) {
+        blockText(painter, QRectF(298, 60, 12, 10), QStringLiteral("?"), 8, amber);
+    }
+    if (kairo && state_.checkmate) {
+        pixelRect(painter, 34, 68, 4, 4, gold);
+        pixelRect(painter, 38, 72, 4, 4, amber);
+    } else if (kairo && state_.failed) {
+        pixelRect(painter, 34, 68, 4, 4, red);
+    }
+    if (!kairo && state_.checkmate) {
+        pixelRect(painter, 278, 68, 4, 4, amber);
+    } else if (!kairo && state_.failed) {
+        pixelRect(painter, 278, 68, 4, 4, gold);
+    }
 }
 
 void CrownFourWindow::drawPiece(QPainter &painter, std::uint8_t square,
@@ -343,29 +423,44 @@ void CrownFourWindow::drawPiece(QPainter &painter, std::uint8_t square,
     const int column = static_cast<int>(square % 5U);
     const qreal x = kBoardX + static_cast<qreal>(column) * kCell;
     const qreal y = kBoardY + static_cast<qreal>(row) * kCell;
-    const QColor main = piece.side == Side::Light ? px(255, 239, 198) : px(150, 37, 48);
-    const QColor shadow = piece.side == Side::Light ? px(190, 156, 98) : px(65, 18, 29);
-    painter.setPen(QPen(px(7, 8, 13), 3));
-    painter.setBrush(shadow);
-    if (piece.kind == Kind::King) {
-        painter.drawRect(QRectF(x + 25, y + 42, 38, 27));
-        painter.fillRect(QRectF(x + 19, y + 31, 50, 12), main);
-        painter.fillRect(QRectF(x + 26, y + 20, 36, 11), main);
-        painter.fillRect(QRectF(x + 41, y + 9, 7, 12), px(255, 212, 0));
-    } else if (piece.kind == Kind::Tower) {
-        painter.drawRect(QRectF(x + 24, y + 35, 40, 33));
-        painter.fillRect(QRectF(x + 18, y + 25, 52, 14), main);
-        painter.fillRect(QRectF(x + 22, y + 15, 10, 12), main);
-        painter.fillRect(QRectF(x + 39, y + 15, 10, 12), main);
-        painter.fillRect(QRectF(x + 56, y + 15, 10, 12), main);
+    const bool light = piece.side == Side::Light;
+    const QColor main = light ? px(31, 112, 111) : px(81, 22, 33);
+    const QColor trim = light ? px(38, 36, 63) : px(166, 37, 52);
+    const QColor highlight = light ? px(255, 212, 0) : px(242, 232, 204);
+    const QColor ink = px(8, 9, 13);
+
+    if (piece.kind == dak::games::crown_four::Kind::King) {
+        pixelRect(painter, x + 7, y + 1, 2, 4, highlight);
+        pixelRect(painter, x + 5, y + 4, 6, 2, main);
+        pixelRect(painter, x + 4, y + 6, 8, 6, main);
+        pixelRect(painter, x + 5, y + 8, 6, 2, trim);
+        pixelRect(painter, x + 3, y + 12, 10, 2, trim);
+        pixelRect(painter, x + 2, y + 14, 12, 1, ink);
+    } else if (piece.kind == dak::games::crown_four::Kind::Tower) {
+        pixelRect(painter, x + 2, y + 2, 12, 2, main);
+        pixelRect(painter, x + 3, y + 4, 10, 8, main);
+        pixelRect(painter, x + 5, y + 6, 6, 4, trim);
+        pixelRect(painter, x + 2, y + 12, 12, 2, trim);
+        pixelRect(painter, x + 1, y + 14, 14, 1, ink);
+        pixelRect(painter, x + 3, y + 1, 2, 3, highlight);
+        pixelRect(painter, x + 7, y + 1, 2, 3, highlight);
+        pixelRect(painter, x + 11, y + 1, 2, 3, highlight);
     }
 }
 
 void CrownFourWindow::drawBoard(QPainter &painter) const
 {
-    painter.setPen(QPen(px(255, 212, 0), 5));
-    painter.setBrush(px(20, 17, 20));
-    painter.drawRect(QRectF(kBoardX - 10, kBoardY - 10, kBoardExtent + 20, kBoardExtent + 20));
+    const QColor ink = px(8, 9, 13);
+    const QColor red = px(166, 37, 52);
+    const QColor ivory = px(242, 232, 204);
+    const QColor gold = px(255, 212, 0);
+    const QColor teal = px(31, 112, 111);
+
+    pixelRect(painter, kBoardX - 2, kBoardY - 2, kBoardExtent + 4, kBoardExtent + 4,
+              px(81, 22, 33));
+    painter.setPen(QPen(gold, 1));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRectF(kBoardX - 2, kBoardY - 2, kBoardExtent + 4, kBoardExtent + 4));
 
     const Move hint = dak::games::crown_four::hintFor(state_.playerMoves);
     for (std::uint8_t square = 0U; square < dak::games::crown_four::kSquareCount; ++square) {
@@ -374,21 +469,25 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
         const qreal x = kBoardX + static_cast<qreal>(column) * kCell;
         const qreal y = kBoardY + static_cast<qreal>(row) * kCell;
         const bool lightCell = ((row + column) % 2) == 0;
-        painter.fillRect(QRectF(x, y, kCell, kCell),
-                         lightCell ? px(233, 218, 179) : px(83, 38, 42));
-        painter.setPen(QPen(px(22, 16, 18, 120), 1));
+        pixelRect(painter, x, y, kCell, kCell, lightCell ? ivory : red);
+        painter.setPen(QPen(ink, 1));
         painter.drawRect(QRectF(x, y, kCell, kCell));
 
         if (hintVisible_ && (square == hint.from || square == hint.to)) {
-            painter.fillRect(QRectF(x + 4, y + 4, kCell - 8, kCell - 8), px(255, 212, 0, 115));
+            pixelRect(painter, x + 1, y + 1, kCell - 2, 1, gold);
+            pixelRect(painter, x + 1, y + kCell - 2, kCell - 2, 1, gold);
+            pixelRect(painter, x + 1, y + 1, 1, kCell - 2, gold);
+            pixelRect(painter, x + kCell - 2, y + 1, 1, kCell - 2, gold);
         }
         if (selectedSquare_ == static_cast<int>(square)) {
-            painter.fillRect(QRectF(x + 6, y + 6, kCell - 12, kCell - 12), px(20, 183, 166, 130));
+            pixelRect(painter, x + 2, y + 2, kCell - 4, 2, teal);
+            pixelRect(painter, x + 2, y + kCell - 4, kCell - 4, 2, teal);
         }
         if (cursorSquare_ == static_cast<int>(square)) {
-            painter.setPen(QPen(px(20, 183, 166), 4));
-            painter.setBrush(Qt::NoBrush);
-            painter.drawRect(QRectF(x + 3, y + 3, kCell - 6, kCell - 6));
+            pixelRect(painter, x + 1, y + 1, kCell - 2, 1, gold);
+            pixelRect(painter, x + 1, y + kCell - 2, kCell - 2, 1, gold);
+            pixelRect(painter, x + 1, y + 1, 1, kCell - 2, gold);
+            pixelRect(painter, x + kCell - 2, y + 1, 1, kCell - 2, gold);
         }
     }
 
@@ -398,92 +497,128 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
             if (move.from != static_cast<std::uint8_t>(selectedSquare_)) continue;
             const qreal x = kBoardX + static_cast<qreal>(move.to % 5U) * kCell;
             const qreal y = kBoardY + static_cast<qreal>(move.to / 5U) * kCell;
-            painter.fillRect(QRectF(x + 34, y + 34, 20, 20), px(255, 212, 0, 210));
+            pixelRect(painter, x + 6, y + 6, 4, 4, teal);
+        }
+    }
+
+    for (std::uint8_t square = 0U; square < dak::games::crown_four::kSquareCount; ++square) {
+        if (state_.board[square].kind != dak::games::crown_four::Kind::Empty) {
+            drawPiece(painter, square, state_.board[square]);
         }
     }
 
     if (dak::games::crown_four::inCheck(state_, Side::Dark)) {
         const auto king = std::find_if(state_.board.begin(), state_.board.end(),
-            [](const auto &piece) { return piece.kind == Kind::King && piece.side == Side::Dark; });
+            [](const auto &piece) { return piece.kind == dak::games::crown_four::Kind::King
+                && piece.side == Side::Dark; });
         if (king != state_.board.end()) {
             const auto square = static_cast<std::uint8_t>(std::distance(state_.board.begin(), king));
             const qreal x = kBoardX + static_cast<qreal>(square % 5U) * kCell;
             const qreal y = kBoardY + static_cast<qreal>(square / 5U) * kCell;
-            painter.setPen(QPen(px(255, 212, 0), 5));
-            painter.setBrush(Qt::NoBrush);
-            painter.drawRect(QRectF(x + 2, y + 2, kCell - 4, kCell - 4));
+            pixelRect(painter, x + 1, y + 1, kCell - 2, 2, gold);
+            pixelRect(painter, x + 1, y + kCell - 3, kCell - 2, 2, gold);
+            pixelRect(painter, x + 1, y + 1, 2, kCell - 2, gold);
+            pixelRect(painter, x + kCell - 3, y + 1, 2, kCell - 2, gold);
         }
-    }
-
-    for (std::uint8_t square = 0U; square < dak::games::crown_four::kSquareCount; ++square) {
-        if (state_.board[square].kind != Kind::Empty) drawPiece(painter, square, state_.board[square]);
     }
 
     for (int column = 0; column < 5; ++column) {
         const QString file = QString(QChar('A' + column));
-        blockText(painter, QRectF(kBoardX + static_cast<qreal>(column) * kCell, 560, kCell, 20),
-                  file, 12, px(255, 224, 94));
+        blockText(painter, QRectF(kBoardX + static_cast<qreal>(column) * kCell,
+                                  kBoardY + kBoardExtent + 2, kCell, 8),
+                  file, 5, gold);
     }
     for (int row = 0; row < 5; ++row) {
-        blockText(painter, QRectF(375, kBoardY + static_cast<qreal>(row) * kCell + 25, 24, 26),
-                  QString::number(5 - row), 12, px(255, 224, 94));
+        blockText(painter, QRectF(kBoardX - 12, kBoardY + static_cast<qreal>(row) * kCell + 4,
+                                  8, 8),
+                  QString::number(5 - row), 5, gold);
     }
 }
 
 void CrownFourWindow::drawOverlay(QPainter &painter) const
 {
-    pixelRect(painter, 42, 590, 1116, 2, px(255, 212, 0));
-    blockText(painter, QRectF(62, 600, 420, 32),
-              QStringLiteral("KAIRO MOVES: %1 / 4").arg(state_.playerMoves), 19, px(255, 221, 58),
+    const QColor deepRed = px(81, 22, 33);
+    const QColor ivory = px(242, 232, 204);
+    const QColor gold = px(255, 212, 0);
+    const QColor teal = px(31, 112, 111);
+    const QColor indigo = px(38, 36, 63);
+    const QColor red = px(166, 37, 52);
+
+    pixelRect(painter, 4, 154, 312, 1, gold);
+    blockText(painter, QRectF(6, 157, 82, 10),
+              QStringLiteral("KAIRO %1/4").arg(state_.playerMoves), 7, gold,
               Qt::AlignLeft | Qt::AlignVCenter);
-    const QString status = state_.checkmate ? QStringLiteral("CHECKMATE!")
-        : state_.failed ? QStringLiteral("LINE LOST — PRESS R TO RETRY")
-        : opponentThinking_ ? QStringLiteral("MADARA IS THINKING…")
-        : QStringLiteral("SELECT A TOWER AND FIND THE FOUR-MOVE MATE");
-    blockText(painter, QRectF(500, 600, 640, 32), status, 14,
-              state_.failed ? px(255, 105, 105) : px(244, 232, 207),
-              Qt::AlignRight | Qt::AlignVCenter);
+
+    QString status = QStringLiteral("TRAP THE KING IN FOUR MOVES");
+    if (state_.checkmate) status = QStringLiteral("CHECKMATE!");
+    else if (state_.failed) status = QStringLiteral("LINE LOST");
+    else if (opponentThinking_) status = QStringLiteral("MADARA THINKS...");
+    else if (selectedSquare_ >= 0) status = QStringLiteral("SELECT DESTINATION");
+    else if (hintVisible_) status = QStringLiteral("FOLLOW THE GOLD MARKS");
+    blockText(painter, QRectF(92, 157, 222, 10), status, 6,
+              state_.failed ? red : ivory, Qt::AlignRight | Qt::AlignVCenter);
 
     const std::array<QRectF, 4U> buttons{{
-        QRectF(72, 676, 160, 48), QRectF(250, 676, 160, 48),
-        QRectF(932, 676, 120, 48), QRectF(1064, 676, 120, 48)
+        QRectF(6, 181, 68, 15), QRectF(80, 181, 56, 15),
+        QRectF(224, 181, 44, 15), QRectF(274, 181, 40, 15)
     }};
     const std::array<QString, 4U> labels{{
-        QStringLiteral("HINT  [H]"), QStringLiteral("RULES  [T]"),
-        QStringLiteral("RESTART [R]"),
-        audio_.available() ? (soundEnabled_ ? QStringLiteral("SOUND ON") : QStringLiteral("SOUND OFF"))
+        QStringLiteral("HINT [H]"), QStringLiteral("RULES [T]"),
+        QStringLiteral("RETRY [R]"),
+        audio_.available() ? (soundEnabled_ ? QStringLiteral("SOUND") : QStringLiteral("MUTED"))
                            : QStringLiteral("NO AUDIO")
     }};
-    for (std::size_t index = 0U; index < buttons.size(); ++index) {
-        painter.setPen(QPen(px(255, 212, 0), 2));
-        painter.setBrush(px(19, 19, 23));
+    for (std::size_t index = 0; index < buttons.size(); ++index) {
+        pixelRect(painter, buttons[index].x(), buttons[index].y(),
+                  buttons[index].width(), buttons[index].height(), indigo);
+        painter.setPen(QPen(index == 3U && !audio_.available() ? deepRed : gold, 1));
+        painter.setBrush(Qt::NoBrush);
         painter.drawRect(buttons[index]);
-        blockText(painter, buttons[index], labels[index], index == 2U ? 12 : 13,
-                  index == 3U && !audio_.available() ? px(130, 130, 130) : px(255, 221, 58));
+        blockText(painter, buttons[index], labels[index], 5,
+                  index == 3U && !audio_.available() ? deepRed : gold);
     }
 
-    if (state_.checkmate) {
-        painter.fillRect(QRectF(345, 230, 510, 250), px(5, 5, 9, 238));
-        painter.setPen(QPen(px(255, 212, 0), 5));
-        painter.drawRect(QRectF(345, 230, 510, 250));
-        blockText(painter, QRectF(365, 270, 470, 70), QStringLiteral("KAIRO WINS!"), 42, px(255, 221, 58));
-        blockText(painter, QRectF(365, 350, 470, 38), QStringLiteral("CHECKMATE IN FOUR"), 21, px(255, 239, 198));
-        blockText(painter, QRectF(365, 405, 470, 34), QStringLiteral("MADARA  0  —  KAIRO  1"), 19, px(255, 255, 255));
+    if (state_.checkmate || state_.failed) {
+        const QColor panel = state_.checkmate ? indigo : deepRed;
+        pixelRect(painter, 54, 54, 212, 88, panel);
+        painter.setPen(QPen(gold, 2));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(QRectF(54, 54, 212, 88));
+        blockText(painter, QRectF(64, 66, 192, 14),
+                  state_.checkmate ? QStringLiteral("KAIRO WINS!") : QStringLiteral("LINE LOST"),
+                  10, gold);
+        blockText(painter, QRectF(64, 86, 192, 10),
+                  state_.checkmate ? QStringLiteral("CHECKMATE IN FOUR") : QStringLiteral("TRY THE PUZZLE AGAIN"),
+                  7, ivory);
+        blockText(painter, QRectF(64, 106, 192, 10),
+                  state_.checkmate ? QStringLiteral("PRESS R TO PLAY AGAIN") : QStringLiteral("H FOR A HINT  /  R TO RETRY"),
+                  6, teal);
     }
 
     if (rulesVisible_) {
-        painter.fillRect(QRectF(300, 205, 600, 330), px(5, 5, 9, 245));
-        painter.setPen(QPen(px(255, 212, 0), 3));
-        painter.drawRect(QRectF(300, 205, 600, 330));
-        blockText(painter, QRectF(330, 224, 540, 42), QStringLiteral("THREE RULES. FOUR MOVES."), 23, px(255, 221, 58));
-        blockText(painter, QRectF(335, 286, 530, 38), QStringLiteral("KING  = one square in any direction"), 17, px(255, 239, 198),
+        pixelRect(painter, 48, 44, 224, 104, indigo);
+        painter.setPen(QPen(gold, 2));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(QRectF(48, 44, 224, 104));
+        blockText(painter, QRectF(56, 49, 208, 12),
+                  QStringLiteral("THREE RULES. FOUR MOVES."), 8, gold);
+        blockText(painter, QRectF(57, 65, 206, 9),
+                  QStringLiteral("KING: ONE SQUARE IN ANY DIRECTION"), 6, ivory,
                   Qt::AlignLeft | Qt::AlignVCenter);
-        blockText(painter, QRectF(335, 335, 530, 38), QStringLiteral("TOWER = straight lines, no jumping"), 17, px(255, 239, 198),
+        blockText(painter, QRectF(57, 77, 206, 9),
+                  QStringLiteral("TOWER: STRAIGHT, NO JUMPING"), 6, ivory,
                   Qt::AlignLeft | Qt::AlignVCenter);
-        blockText(painter, QRectF(335, 384, 530, 56), QStringLiteral("Move the two towers to trap Madara's king.\nThe dark king replies automatically."), 16,
-                  px(255, 239, 198), Qt::AlignLeft | Qt::AlignVCenter);
-        blockText(painter, QRectF(335, 454, 530, 40), QStringLiteral("Press T or click RULES to close."), 14, px(255, 221, 58));
-        blockText(painter, QRectF(335, 490, 530, 26), QStringLiteral("ARROWS + ENTER TO PLAY  ·  R TO RETRY"), 13, px(20, 183, 166));
+        blockText(painter, QRectF(57, 89, 206, 9),
+                  QStringLiteral("MADARA MAKES THE FORCED REPLY"), 6, ivory,
+                  Qt::AlignLeft | Qt::AlignVCenter);
+        blockText(painter, QRectF(57, 101, 206, 9),
+                  QStringLiteral("MOUSE: PIECE, THEN DESTINATION"), 6, ivory,
+                  Qt::AlignLeft | Qt::AlignVCenter);
+        blockText(painter, QRectF(57, 113, 206, 9),
+                  QStringLiteral("ARROWS + ENTER  /  H = HINT  /  R = RETRY"), 6, teal,
+                  Qt::AlignLeft | Qt::AlignVCenter);
+        blockText(painter, QRectF(57, 130, 206, 9),
+                  QStringLiteral("PRESS T TO CLOSE"), 6, gold);
     }
 }
 
