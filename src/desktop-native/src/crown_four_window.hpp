@@ -40,7 +40,7 @@ private:
     int selectedSquare_ = -1;
     int cursorSquare_ = 7;
     bool hintVisible_ = false;
-    bool rulesVisible_ = false;
+    bool rulesVisible_ = true;
     bool opponentThinking_ = false;
     bool soundEnabled_ = true;
 };
