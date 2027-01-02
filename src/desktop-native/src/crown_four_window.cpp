@@ -83,6 +83,7 @@ std::uint8_t CrownFourWindow::squareAt(const QPointF &point) const
 
 void CrownFourWindow::restart()
 {
+    ++turnGeneration_;
     state_ = dak::games::crown_four::newGame();
     selectedSquare_ = -1;
     cursorSquare_ = 7;
@@ -126,7 +127,9 @@ void CrownFourWindow::handleSquare(std::uint8_t square)
                 ? CrownFourAudio::Cue::Check : CrownFourAudio::Cue::Move);
             opponentThinking_ = true;
             update();
-            QTimer::singleShot(420, this, [this] {
+            const std::uint64_t generation = turnGeneration_;
+            QTimer::singleShot(420, this, [this, generation] {
+                if (generation != turnGeneration_) return;
                 opponentThinking_ = false;
                 if (!dak::games::crown_four::applyOpponentReply(state_)) {
                     state_.failed = true;
